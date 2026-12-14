@@ -1,3 +1,4 @@
+import { StopBy } from './Routines'
 import { MeetCook } from './Cook'
 import { JoinTable } from './Table'
 import { attended } from '../sim/table'
@@ -57,6 +58,7 @@ export function Canal({ w }: { w: World }) {
       <FamilyWalk w={w} />
       <Neighbors w={w} />
       <MeetCook w={w} />
+      <StopBy w={w} />
       {w.panel === 'allotment' && <Allotment w={w} />}
       {w.panel === 'bank' && <Pond w={w} />}
       {(w.panel === 'bank' || w.panel === 'landing') && <Path w={w} />}

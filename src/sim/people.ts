@@ -195,7 +195,7 @@ export function meetingSpot(w: World, who: Person) {
 
 export function cookSpot(w: World) {
   if (w.town?.cook.duty) return { x: 180, y: 287, location: 'counter' as const }
-  if (w.tick < cookEnd) return { x: 1096, y: 210, location: 'bindery' as const }
+  if (w.tick < cookEnd) return { x: 1111, y: 235, location: 'bindery' as const }
   if (w.tick < 660 * minute) return { x: 1742, y: 211, location: 'allotment' as const }
   return { x: 1488, y: 379, location: 'bridge' as const }
 }

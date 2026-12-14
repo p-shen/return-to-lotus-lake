@@ -1,3 +1,4 @@
+import { LocalSchedule } from './Routines'
 import { minute, night } from '../content'
 import { act, panel } from '../game/session'
 import { nearby, townPlaces } from '../sim/map'
@@ -58,6 +59,7 @@ export function TownBook({ w }: { w: World }) {
           </div>
         </div>
       ))}
+      <LocalSchedule w={w} />
     </details>
   )
 }

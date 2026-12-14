@@ -1,3 +1,4 @@
+import { AfterVisit, Terrace, QuietBench } from './Routines'
 import { Cook } from './Cook'
 import { Table, SeasonPicture } from './Table'
 import { calendar } from '../sim/calendar'
@@ -70,7 +71,12 @@ function Page({ w }: { w: World }) {
           </div>
         </>
       )
+    case 'visit':
+      return <AfterVisit w={w} />
+    case 'terrace':
+      return <Terrace w={w} />
     case 'inspect':
+      return w.town ? <QuietBench w={w} /> : <ByTheLake w={w} />
     case 'seeds':
       return <ByTheLake w={w} />
     case 'supper':
@@ -130,7 +136,7 @@ function Page({ w }: { w: World }) {
 export function Chapter({ w }: { w: World }) {
   const festive = w.panel === 'table' && w.town?.table.plan?.place === 'bridge'
   const room = w.panel === 'family' && w.town?.family.step !== 'outing'
-  const lakeside = w.panel === 'seeds' || w.panel === 'inspect'
+  const lakeside = w.panel === 'seeds' || (w.panel === 'inspect' && !w.town)
   const supper = ['supper', 'stool', 'meal', 'linger'].includes(w.panel)
   const introduction = w.panel === 'intro' || w.panel === 'ask'
   return (

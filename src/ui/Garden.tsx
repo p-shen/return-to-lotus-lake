@@ -1,3 +1,4 @@
+import { StopBy } from './Routines'
 import { marketGoods, forSale, stockName, prices } from '../sim/cart'
 import { calendar } from '../sim/calendar'
 import { type Supply, supplies, night } from '../content'
@@ -97,6 +98,7 @@ export function Supplier({ w }: { w: World }) {
       })}
       {w.town && (
         <>
+          <StopBy w={w} />
           <div className="line">
             <p className="kicker">{calendar(w).season} · From local growers</p>
             <h3>Seasonal basket</h3>

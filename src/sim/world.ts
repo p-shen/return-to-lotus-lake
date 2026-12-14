@@ -1,3 +1,4 @@
+import { grandmaPlace, catchUp, type VisitAction } from './routines'
 import { market, type MarketAction } from './cart'
 import { kitchen, type KitchenAction } from './cook'
 import { gather, type TableAction } from './table'
@@ -52,6 +53,7 @@ export type Action =
   | TableAction
   | KitchenAction
   | MarketAction
+  | VisitAction
   | BedAction
   | { type: 'buy'; item: Supply; count: number }
   | { type: 'trial'; method: Bun }
@@ -60,7 +62,7 @@ export type Action =
   | { type: 'tick' }
   | { type: 'panel'; page: World['panel'] }
   | { type: 'handover' | 'rest' | 'open' | 'close' | 'wait' | 'dusk' }
-  | { type: 'panFry' }
+  | { type: 'panFry' | 'lunch' }
   | { type: 'batch'; method: Food }
   | { type: 'accept' | 'pack' | 'brew' | 'serve' | 'cancel'; id: string }
 
@@ -120,6 +122,7 @@ export function apply(w: World, a: Action): World {
     if (a.type === 'panel' && a.page === 'ask') return { ...w, panel: 'ask' }
     return w
   }
+  if (w.panel === 'visit') return a.type === 'panel' ? catchUp(w, a, waitFor) : w
   if (w.panel === 'table') {
     return a.type === 'panel' ||
       a.type === 'invite' ||
@@ -207,6 +210,26 @@ export function apply(w: World, a: Action): World {
         : 'Back in the courtyard.'
       return waitFor({ ...w, ...dest, town, panel: '', message }, w.tick + 3 * minute)
     }
+    case 'lunch':
+      if (
+        !w.town ||
+        w.panel !== 'home' ||
+        w.service ||
+        w.tick >= 360 * minute ||
+        w.preorder?.day === w.day
+      )
+        return w
+      return waitFor(
+        {
+          ...w,
+          panel: '',
+          message:
+            grandmaPlace(w, 360 * minute).location === 'terrace'
+              ? 'Grandma is taking tea at the courtyard tables.'
+              : 'Grandma is taking tea under the eaves at the bookbindery.',
+        },
+        360 * minute,
+      )
     case 'dusk':
       if (w.panel !== 'home' || w.service || w.tick >= lanterns || w.preorder?.day === w.day)
         return w
@@ -221,6 +244,8 @@ export function apply(w: World, a: Action): World {
     case 'pass':
     case 'linger':
       return share(w, a)
+    case 'visitNeighbor':
+      return catchUp(w, a, waitFor)
     case 'market':
       return at === 'supplier' ? market(w, a) : w
     case 'buy':

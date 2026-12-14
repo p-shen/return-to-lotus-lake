@@ -129,7 +129,8 @@ export function handover(w: World, id: string, actor: Actor): World {
     panel: first && actor === 'player' ? 'shared' : w.panel,
     awayReceipt:
       w.awayReceipt ??
-      (actor === 'helper' && ['lane', 'bench', 'garden', 'supplier'].includes(receipt.playerZone)
+      (actor === 'helper' &&
+      ['lane', 'bench', 'garden', 'supplier', 'terrace'].includes(receipt.playerZone)
         ? receipt
         : null),
     message: receipt.detail + ' · +' + receipt.delta + ' coins',

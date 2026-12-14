@@ -1,3 +1,4 @@
+import { visitsValid } from './routines'
 import { cookValid, cookFee } from './cook'
 import { tableValid } from './table'
 import { familyValid } from './family'
@@ -29,6 +30,8 @@ export function reachable(w: World, panel: World['panel']) {
       return !!w.town && site === shoreline(w).start
     case 'improve':
       return site === 'counter' && !!w.town && !w.service
+    case 'visit':
+      return !!w.town?.visiting
     case 'cook':
       return !!w.town?.cook.hired
     case 'table':
@@ -59,6 +62,7 @@ export function reachable(w: World, panel: World['panel']) {
     case 'bank':
     case 'bridge':
     case 'garden':
+    case 'terrace':
     case 'supplier':
       return site === panel
     case 'inspect':
@@ -134,7 +138,7 @@ function transactions(w: World) {
       a.actor !== 'helper' ||
       a.kind !== 'sale' ||
       !w.helper.hired ||
-      !['bench', 'lane', 'supplier', 'garden'].includes(a.playerZone)
+      !['bench', 'lane', 'supplier', 'garden', 'terrace'].includes(a.playerZone)
     )
       return false
     if (a.day >= w.day - 7) {
@@ -255,7 +259,7 @@ export function consistent(w: World) {
     return false
   const site = nearby(w)?.id
   if (!peopleValid(w, site) || !familyValid(w, site) || !tableValid(w, site)) return false
-  if (!cookValid(w)) return false
+  if (!visitsValid(w, site) || !cookValid(w)) return false
   if (!reachable(w, w.panel) || !plan(w) || !transactions(w)) return false
   if (
     w.preorder &&

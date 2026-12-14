@@ -1,3 +1,4 @@
+import { locals, localPlace } from './routines'
 import { cookSpot, meetingSpot, residents } from './people'
 import type { World } from './model'
 import canal from '../maps/canal.json'
@@ -10,6 +11,7 @@ const labels = {
     name: 'Kitchen garden',
     text: 'The scallions have filled out. There’s room for another row along the edge.',
   },
+  terrace: { name: 'Courtyard tables', text: 'Four stools for a pause between errands.' },
   bench: {
     name: 'Lakeside bench',
     text: 'A breeze turns the lotus leaves silver. From here you can hear the kettle in the courtyard.',
@@ -46,7 +48,11 @@ export const places = sites(layout, labels, 0)
 export const townPlaces = sites(canal, street, 960)
 export const allSites = [...places, ...townPlaces]
 export const inTown = (p: Point) => p.x >= 960
-const walls = [...allSites, ...layout.layers.find((l) => l.name === 'collision')!.objects]
+// The gaps between the two tables stay walkable. Their legs have dedicated collision shapes.
+const walls = [
+  ...allSites.filter((p) => p.id !== 'terrace'),
+  ...layout.layers.find((l) => l.name === 'collision')!.objects,
+]
 function distance(x: number, y: number, p: Point & { width: number; height: number }) {
   return Math.hypot(
     Math.max(0, p.x - x, x - p.x - p.width),
@@ -145,6 +151,10 @@ export function route(start: Point, end: Point): Point[] {
 export function personPoint(w: World, x: number, y: number) {
   const hit = (px: number, py: number) => Math.abs(px - x) < 22 && y <= py + 5 && y >= py - 70
   if (w.town) {
+    for (const who of locals) {
+      const spot = localPlace(w, who)
+      if (spot && hit(spot.x, spot.y)) return spot.location
+    }
     const cook = cookSpot(w)
     if (hit(cook.x, cook.y)) return cook.location
   }
@@ -155,7 +165,7 @@ export function personPoint(w: World, x: number, y: number) {
     }
   }
   if (hit(187, 416)) return 'supplier'
-  if ((w.day > 1 || w.story.lotus) && hit(670, 194)) return 'bench'
+  if (!w.town && (w.day > 1 || w.story.lotus) && hit(670, 194)) return 'bench'
   if (w.day === 1 && w.household.usual && !w.story.lotus && hit(594, 336)) return 'bench'
   if (!w.helper.hired && w.successful >= 2 && hit(458, 284)) return 'counter'
 }

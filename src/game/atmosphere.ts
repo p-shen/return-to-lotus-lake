@@ -42,12 +42,13 @@ const lanterns = [
 const markers = {
   counter: [348, 304],
   bench: [638, 172],
+  terrace: [675, 318],
   garden: [722, 275],
   supplier: [138, 399],
   bindery: [1150, 214],
   allotment: [1696, 215],
   landing: [1163, 345],
-  bridge: [1440, 337],
+  bridge: [1440, 302],
   bank: [1664, 349],
 } as const
 // Only tick-driven decorative effects. The painted scene and its characters keep

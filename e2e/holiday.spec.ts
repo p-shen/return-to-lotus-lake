@@ -34,6 +34,7 @@ test('a covered holiday afternoon fills the four seats and the fifth customer bu
     await wait()
   }
   await expect(page.getByText(/4 paid/)).toBeVisible()
+  await expect(page.locator('time')).toHaveText(/^13:2[23]$/)
   await page.screenshot({ path: 'test-results/full.png' })
   await click(/^Ledger$/)
   await page.getByText('Today’s visitors').click()

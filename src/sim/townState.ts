@@ -1,3 +1,4 @@
+import { routinesSchema, visitingSchema } from './routines'
 import { cartSchema } from './cart'
 import { cookSchema } from './cook'
 import { tableSchema } from './table'
@@ -18,6 +19,8 @@ export const townState = z.strictObject({
   table: tableSchema,
   cook: cookSchema,
   cart: cartSchema,
+  routines: routinesSchema,
+  visiting: visitingSchema,
   improvements: z.array(z.enum(Object.keys(fixtures) as (keyof typeof fixtures)[])).default([]),
   learned: z.array(z.enum(specialties)).max(specialties.length).default([]),
   lesson: z
