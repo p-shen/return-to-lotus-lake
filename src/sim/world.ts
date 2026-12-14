@@ -1,3 +1,4 @@
+import { market, type MarketAction } from './cart'
 import { kitchen, type KitchenAction } from './cook'
 import { gather, type TableAction } from './table'
 import { atHome, type FamilyAction } from './family'
@@ -50,6 +51,7 @@ export type Action =
   | FamilyAction
   | TableAction
   | KitchenAction
+  | MarketAction
   | BedAction
   | { type: 'buy'; item: Supply; count: number }
   | { type: 'trial'; method: Bun }
@@ -219,6 +221,8 @@ export function apply(w: World, a: Action): World {
     case 'pass':
     case 'linger':
       return share(w, a)
+    case 'market':
+      return at === 'supplier' ? market(w, a) : w
     case 'buy':
       return at === 'supplier' ? buy(w, a.item, a.count) : w
     case 'shore':

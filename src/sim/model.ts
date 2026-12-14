@@ -36,6 +36,7 @@ const lot = z.strictObject({
   id,
   method: food,
   pan: z.literal(true).optional(),
+  cart: z.literal(true).optional(),
   qty: positive,
   born: positive,
   cost: nat,
@@ -45,6 +46,7 @@ const job = z.strictObject({
   method,
   commission: z.boolean().optional(),
   pan: z.literal(true).optional(),
+  cart: z.literal(true).optional(),
   ready: positive,
   link: id.nullable(),
   cost: nat,
@@ -409,7 +411,7 @@ function valid(w: World) {
     return false
   if (
     [...w.jobs, ...w.lots].some((item) => item.pan && item.method !== 'tuanzi') ||
-    w.jobs.some((j) => j.pan && j.commission)
+    w.jobs.some((j) => (j.pan || j.cart) && j.commission)
   )
     return false
   if (w.jobs.some((j) => slots(w, j.method, j.pan) < 0)) return false

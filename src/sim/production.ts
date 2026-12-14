@@ -1,3 +1,4 @@
+import { forSale, cartPremium } from './cart'
 import {
   methods,
   skillet,
@@ -50,8 +51,16 @@ export function unavailable(w: World, method: Food, pan = false) {
   if (spaces(w) < 1) return 'Make room on the shelf before starting another batch.'
   if (method === 'tuanzi') return !w.stock.kit ? 'Pick up a kit from the supplier.' : ''
   if (isSpecial(method)) {
-    if (isBake(method) && !w.town?.land.basket[fillings[method]])
-      return 'Bring ' + cropNames[fillings[method]].toLowerCase() + ' to the kitchen.'
+    if (isBake(method)) {
+      const filling = fillings[method]
+      if (!w.town?.land.basket[filling] && !w.town?.cart[filling])
+        return (
+          'Bring ' +
+          cropNames[filling].toLowerCase() +
+          ' to the kitchen.' +
+          (forSale(w, filling) ? ' The cart has some today.' : '')
+        )
+    }
     const input = specialInputs[method]
     return w.town && w.stock[input]
       ? ''
@@ -66,14 +75,21 @@ export function startBatch(w: World, method: Food, pan = false): World {
   const m = methods[method]
   let plan = w.plan
   let town = w.town
+  let bought = false
   if (method === 'tuanzi') stock.kit--
   else if (isSpecial(method)) {
     if (!w.town?.learned.includes(method)) return w
     stock[specialInputs[method]]--
     if (isBake(method) && town) {
+      const filling = fillings[method]
       const basket = { ...town.land.basket }
-      basket[fillings[method]]--
-      town = { ...town, land: { ...town.land, basket } }
+      if (basket[filling]) {
+        basket[filling]--
+        town = { ...town, land: { ...town.land, basket } }
+      } else {
+        bought = true
+        town = { ...town, cart: { ...town.cart, [filling]: town.cart[filling] - 1 } }
+      }
     }
     if (!w.service) plan = { ...w.plan, special: method }
   } else {
@@ -83,7 +99,7 @@ export function startBatch(w: World, method: Food, pan = false): World {
     stock.flour -= recipe.flour
     stock.scallion -= recipe.scallion
   }
-  let cost: number = m.cost
+  let cost: number = m.cost + (bought && isBake(method) ? cartPremium(method) : 0)
   if (usesFlour(method) && town?.craft.milled) {
     town = { ...town, craft: { ...town.craft, milled: town.craft.milled - 1 } }
     cost -= 100
@@ -100,6 +116,7 @@ export function startBatch(w: World, method: Food, pan = false): World {
       {
         id: 'j' + w.next,
         method,
+        ...(bought ? { cart: true as const } : {}),
         ...(pan ? { pan: true as const } : {}),
         ready: w.tick + (pan ? skillet.duration : m.duration) * minute,
         link: null,
@@ -185,6 +202,7 @@ export function finishDue(w: World): World {
         {
           id: 'l' + result.next++,
           method: job.method,
+          ...(job.cart ? { cart: true as const } : {}),
           ...(job.pan ? { pan: true as const } : {}),
           qty: m.yield,
           born: w.day,

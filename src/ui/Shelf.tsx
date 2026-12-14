@@ -49,7 +49,8 @@ export function Shelf({ w }: { w: World }) {
                   ? 'Steamed tuanzi'
                   : methods[l.method].name}
             </b>{' '}
-            · {l.qty} portions · {held} held · {l.cost / 100} cost each
+            · {l.qty} portions · {held} held · {l.cart ? 'Cart filling · ' : ''}
+            {l.cost / 100} cost each
             <br />
             {w.day === l.born ? 'Fresh · use by tomorrow' : 'Stored · use today'}
           </p>

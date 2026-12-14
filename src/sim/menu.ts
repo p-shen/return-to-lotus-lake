@@ -1,4 +1,13 @@
-import { isCraftDrink, isCoffee, isTea, isSpecial, specialInputs, methods } from '../content'
+import { cartPremium } from './cart'
+import {
+  isBake,
+  isCraftDrink,
+  isCoffee,
+  isTea,
+  isSpecial,
+  specialInputs,
+  methods,
+} from '../content'
 import type { World, Food, Drink } from './model'
 
 export type Item = keyof World['plan']['board']
@@ -27,8 +36,9 @@ export const usesFlour = (method: Food | Drink) =>
   method === 'light' ||
   method === 'generous' ||
   (isSpecial(method) && specialInputs[method] === 'flour')
-export function validCost(w: World, method: Food | Drink, cost: number) {
-  const regular = methods[method].cost
+export function validCost(w: World, method: Food | Drink, cost: number, cart = false) {
+  if (cart && (!w.town || !isBake(method))) return false
+  const regular = methods[method].cost + (cart && isBake(method) ? cartPremium(method) : 0)
   return (
     cost === regular ||
     (!!w.town?.craft.records.includes('mill') && usesFlour(method) && cost === regular - 100)

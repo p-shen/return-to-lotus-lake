@@ -1,3 +1,4 @@
+import { cartPremium } from '../sim/cart'
 import { cropNames } from '../sim/land'
 import {
   methods,
@@ -242,6 +243,15 @@ export function Breakfasts({ w }: { w: World }) {
                 {supplies[input].name.toLowerCase()} ({w.stock[input]} left) · {m.yield} portions ·{' '}
                 {m.duration} min
               </p>
+              {isBake(method) && (
+                <p className="note">
+                  {w.town!.land.basket[fillings[method]]} from home ·{' '}
+                  {w.town!.cart[fillings[method]]} from the cart
+                  {!w.town!.land.basket[fillings[method]] &&
+                    !!w.town!.cart[fillings[method]] &&
+                    ' · +' + cartPremium(method) / 100 + ' cost per portion'}
+                </p>
+              )}
               <button
                 disabled={!!reason}
                 onClick={() => act(known ? { type: 'batch', method } : { type: 'learn', method })}

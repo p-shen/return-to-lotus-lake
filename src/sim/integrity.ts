@@ -270,14 +270,14 @@ export function consistent(w: World) {
   )
     return false
   for (const l of w.lots) {
-    if (!knownId(w, l.id, 'l') || !validCost(w, l.method, l.cost) || !recorded(w, l.method))
+    if (!knownId(w, l.id, 'l') || !validCost(w, l.method, l.cost, l.cart) || !recorded(w, l.method))
       return false
   }
   return w.jobs.every(
     (j) =>
       knownId(w, j.id, 'j') &&
       j.ready <= w.tick + technique(j).duration * minute &&
-      (j.commission ? j.cost === 0 : validCost(w, j.method, j.cost)) &&
+      (j.commission ? j.cost === 0 : validCost(w, j.method, j.cost, j.cart)) &&
       recorded(w, j.method),
   )
 }

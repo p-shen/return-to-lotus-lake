@@ -1,3 +1,5 @@
+import { marketGoods, forSale, stockName, prices } from '../sim/cart'
+import { calendar } from '../sim/calendar'
 import { type Supply, supplies, night } from '../content'
 import { act } from '../game/session'
 import { spendable } from '../sim/economy'
@@ -93,6 +95,39 @@ export function Supplier({ w }: { w: World }) {
           </div>
         )
       })}
+      {w.town && (
+        <>
+          <div className="line">
+            <p className="kicker">{calendar(w).season} · From local growers</p>
+            <h3>Seasonal basket</h3>
+            <p>
+              “I can bring the filling when you’re busy. The cook can use your own harvest first.”
+            </p>
+          </div>
+          {marketGoods
+            .filter((item) => forSale(w, item))
+            .map((item) => {
+              const qty = item === 'scallion' ? w.stock.scallion : w.town!.cart[item]
+              return (
+                <div className="line row" key={item}>
+                  <div>
+                    <b>{stockName(item)}</b>
+                    <br />
+                    {item === 'scallion'
+                      ? qty + ' on hand'
+                      : qty + ' ' + (qty === 1 ? 'batch' : 'batches') + ' in the pantry'}
+                  </div>
+                  <button
+                    disabled={w.tick === night || spendable(w) < prices[item]}
+                    onClick={() => act({ type: 'market', item })}
+                  >
+                    Buy {stockName(item).toLowerCase()} · {prices[item]}
+                  </button>
+                </div>
+              )
+            })}
+        </>
+      )}
     </>
   )
 }
