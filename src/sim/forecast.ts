@@ -2,7 +2,7 @@ import { minute } from '../content'
 import { forthcoming, preference, starts } from './demand'
 import type { World, Ticket } from './model'
 import { openService } from './service'
-import { step, waitFor } from './world'
+import { step, atOpening } from './world'
 import { accept, brew, pack, handover, complete } from './tickets'
 
 // Assume immediate button presses when the player is responsible. A drink
@@ -29,7 +29,7 @@ export function forecast(w: World) {
   const end = start + w.plan.duration * minute
   const arrivals = forthcoming(w).filter((v) => v.at < end)
   const ticketsByTime = new Map<number, Ticket>()
-  let preview = openService(waitFor({ ...w, panel: '' }, start))
+  let preview = openService(atOpening(w))
   while (preview.service && preview.tick < end) {
     preview = step(preview, 0, 0)
     const ticket = preview.tickets.at(-1)

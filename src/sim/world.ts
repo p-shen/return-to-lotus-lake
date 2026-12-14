@@ -111,6 +111,12 @@ export function waitFor(w: World, target: number) {
   while (!next.panel && next.tick < target && next.tick < night) next = step(next, 0, 0)
   return next
 }
+// Opening from the chalkboard includes the walk of the clock to the chosen period.
+// A preview returns a new world. The session only adopts it when the player opens.
+export function atOpening(w: World) {
+  return waitFor({ ...w, panel: '' }, starts(w))
+}
+
 export function nextEvent(w: World) {
   const arrival = w.service ? (forthcoming(w)[0]?.at ?? 0) : 0
   const ticks = [
@@ -345,8 +351,7 @@ export function apply(w: World, a: Action): World {
     case 'batch':
       return startBatch(w, a.method)
     case 'open': {
-      const active: World = { ...w, panel: '' }
-      const ready = waitFor(active, starts(w))
+      const ready = atOpening(w)
       const opened = openService(ready)
       return opened === ready ? w : opened
     }

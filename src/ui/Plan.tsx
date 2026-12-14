@@ -1,3 +1,4 @@
+import { atOpening } from '../sim/world'
 import { calendar } from '../sim/calendar'
 import { installed } from '../sim/equipment'
 import { Cover } from './Staff'
@@ -112,7 +113,8 @@ const names = { tuanzi: 'Tuanzi', bun: 'Scallion bun', tea: 'Tea', coffee: 'Coff
 export function Plan({ w }: { w: World }) {
   const { board, period, duration } = w.plan
   const start = starts(w)
-  const issue = openProblem(w)
+  const ready = atOpening(w)
+  const issue = openProblem(ready)
   return (
     <>
       <p className="kicker">Service plan · Time paused</p>
@@ -210,7 +212,7 @@ export function Plan({ w }: { w: World }) {
                 >
                   {options.map((id) => (
                     <option key={id} value={id}>
-                      {methods[id].name} · {stockFor(w, id)}
+                      {methods[id].name} · {stockFor(ready, id)}
                     </option>
                   ))}
                 </select>
@@ -218,19 +220,21 @@ export function Plan({ w }: { w: World }) {
             )
           })}
           <div className="board-head">
-            <span>Item · stock</span>
+            <span>Item · at opening</span>
             <span>Offer</span>
             <span>Price</span>
           </div>
           {items(w).map((item) => {
             const m = product(w, item),
               line = board[item],
-              stock = stockFor(w, m)
+              now = stockFor(w, m),
+              stock = stockFor(ready, m),
+              listed = available(ready, m)
             const name = item === 'special' || isCraftDrink(m) ? methods[m].name : names[item]
             const unit = priceOf(w, m)
-            const portions = isDrink(m) ? [] : allot(w, m, available(w, m))
+            const portions = isDrink(m) ? [] : allot(ready, m, listed)
             const margins = portions.map(
-              (h) => unit * 100 - w.lots.find((l) => l.id === h.lot)!.cost,
+              (h) => unit * 100 - ready.lots.find((l) => l.id === h.lot)!.cost,
             )
             const min = margins.length ? Math.min(...margins) : unit * 100 - methods[m].cost
             const max = margins.length ? Math.max(...margins) : min
@@ -270,10 +274,15 @@ export function Plan({ w }: { w: World }) {
                   ))}
                 </select>
                 <small>
-                  {!covered(w, m)
+                  {now !== stock && (
+                    <>
+                      {now} now · {stock} by {time(start)} ·{' '}
+                    </>
+                  )}
+                  {!covered(ready, m)
                     ? 'Untrained · off board during shift'
-                    : available(w, m)
-                      ? available(w, m) +
+                    : listed
+                      ? listed +
                         ' listed · +' +
                         margin +
                         ' each before wages · ' +
@@ -303,7 +312,7 @@ export function Plan({ w }: { w: World }) {
               their order.
             </p>
           )}
-          {!issue && <Estimate w={w} />}
+          {!issue && <Estimate w={ready} />}
           {issue ? (
             <p className="notice">{issue}</p>
           ) : (
