@@ -1,3 +1,4 @@
+import { Bakery } from './Craft'
 import { methods, time, minute, morningStart, morningEnd, night } from '../content'
 import { act, panel } from '../game/session'
 import { busy, freePortions, spaces } from '../sim/production'
@@ -70,11 +71,19 @@ export function Counter({ w }: { w: World }) {
           Steam 4 tuanzi
         </button>
       </div>
+      <Bakery w={w} />
       <div className="line">
         <h3>Preparation shelf</h3>
         <p>
           {available} tuanzi free · {w.stock.tea} servings of tea · {spaces(w)} empty slots
         </p>
+        {w.lots
+          .filter((l) => l.method !== 'tuanzi')
+          .map((l) => (
+            <p key={l.id}>
+              {methods[l.method].name} · {l.qty} left
+            </p>
+          ))}
         <Jobs w={w} />
       </div>
       <div className="actions">
@@ -103,7 +112,9 @@ export function Jobs({ w }: { w: World }) {
 export function Plan({ w }: { w: World }) {
   const start = Math.max(morningStart, w.tick)
   const canOpen =
-    !w.openedToday && start + 60 * minute <= morningEnd && freePortions(w, 'tuanzi') >= 2
+    !w.openedToday &&
+    start + 60 * minute <= morningEnd &&
+    w.lots.some((l) => freePortions(w, l.method) > 0)
   return (
     <>
       <p className="kicker">Morning service</p>

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { methods, night } from '../content'
+import { methods, night, filling } from '../content'
 import { free } from './map'
 
 export const nat = z.int().nonnegative()
@@ -37,13 +37,41 @@ const entry = z.strictObject({
   detail: z.string(),
 })
 const opened = z.strictObject({ id, start: nat, until: positive, sold: nat })
+const bed = z.enum(['empty', 'planted', 'watered', 'mature'])
+const bun = z.enum(['light', 'generous'])
+const recipe = z.strictObject({
+  method: bun,
+  station: z.literal('Oven'),
+  duration: positive,
+  yield: positive,
+  scallion: positive,
+  flour: positive,
+  flavor: z.string(),
+  folds: z.tuple([z.literal('left'), z.literal('right')]),
+})
 const record = z.strictObject({
   day: positive,
   tick: nat.max(night),
   x: z.number(),
   y: z.number(),
   next: positive,
-  panel: z.enum(['', 'intro', 'ask', 'inspect', 'counter', 'plan', 'journal', 'home', 'shared']),
+  panel: z.enum([
+    '',
+    'intro',
+    'ask',
+    'inspect',
+    'counter',
+    'plan',
+    'journal',
+    'home',
+    'shared',
+    'garden',
+    'trial',
+    'supplier',
+  ]),
+  beds: z.tuple([bed, bed]),
+  recipes: z.array(recipe).max(2),
+  trial: z.strictObject({ method: bun, stage: nat.max(3) }).nullable(),
   stock: z.strictObject({ kit: nat, tea: nat, coffee: nat, flour: nat, seed: nat, scallion: nat }),
   cups: z.strictObject({ tea: nat, coffee: nat }),
   cash: nat,
@@ -76,6 +104,9 @@ export function newGame(): World {
     y: 330,
     next: 1,
     panel: 'intro',
+    beds: ['mature', 'empty'],
+    recipes: [],
+    trial: null,
     stock: { kit: 1, tea: 2, coffee: 0, flour: 1, seed: 1, scallion: 0 },
     cups: { tea: 0, coffee: 0 },
     cash: 12,
@@ -94,6 +125,19 @@ export const isDrink = (m: Job['method']): m is Drink => m === 'tea' || m === 'c
 
 function valid(w: World) {
   if (!free(w.x, w.y)) return false
+  if ((w.panel === 'trial') !== !!w.trial) return false
+  if (new Set(w.recipes.map((r) => r.method)).size !== w.recipes.length) return false
+  if (
+    w.recipes.some(
+      (r) =>
+        r.scallion !== filling[r.method].amount ||
+        r.flour !== 1 ||
+        r.duration !== methods[r.method].duration ||
+        r.yield !== methods[r.method].yield ||
+        r.flavor !== filling[r.method].flavor,
+    )
+  )
+    return false
   const ids = [...w.lots, ...w.jobs, ...w.tickets, ...(w.service ? [w.service] : [])].map(
     (o) => o.id,
   )

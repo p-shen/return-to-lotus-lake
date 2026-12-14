@@ -31,3 +31,15 @@ export function breakfast() {
   const ready = tick(w, 600)
   return until(play(ready, { type: 'open' }), (a) => a.tickets.length > 0)
 }
+
+import { places, route } from '../src/sim/map'
+export function walk(w: World, to: (typeof places)[number]['id']) {
+  if (w.panel) w = play(w, { type: 'panel', page: '' })
+  const end = places.find((p) => p.id === to)!.approach
+  for (const p of route(w, end)) {
+    for (let i = 0; i < 250 && (w.x !== p.x || w.y !== p.y); i++) w = step(w, 0, 0, p)
+  }
+  expect(w.x).toBe(end.x)
+  expect(w.y).toBe(end.y)
+  return w
+}

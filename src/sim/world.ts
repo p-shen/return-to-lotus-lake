@@ -1,7 +1,9 @@
-import { minute, morningStart, night } from '../content'
+import { minute, morningStart, night, type Bun, type Supply } from '../content'
 import { move, nearby, moveAtMost, type Point } from './map'
 import { type World, type Food } from './model'
-import { startBatch, finishDue } from './production'
+import { grow, tendBed, type BedAction } from './garden'
+import { buy } from './economy'
+import { startBatch, finishDue, experiment, recordBun } from './production'
 import {
   accept,
   pack,
@@ -16,6 +18,11 @@ import {
 export { newGame, type World } from './model'
 export { free, nearby, places } from './map'
 export type Action =
+  | BedAction
+  | { type: 'buy'; item: Supply; count: number }
+  | { type: 'trial'; method: Bun }
+  | { type: 'spread' | 'bake' }
+  | { type: 'fold'; side: 'left' | 'right' }
   | { type: 'tick' }
   | { type: 'panel'; page: World['panel'] }
   | { type: 'handover' | 'rest' | 'open' | 'close' | 'wait' }
@@ -38,6 +45,7 @@ function rest(w: World): World {
     y: 330,
     panel: '',
     day: a.day + 1,
+    beds: grow(a.beds),
     tick: 0,
     openedToday: false,
     jobs: a.jobs.map((j) => ({ ...j, ready: j.ready - a.tick })),
@@ -52,7 +60,9 @@ export function waitFor(w: World, target: number) {
   return next
 }
 export function nextEvent(w: World) {
-  const arrival = w.service ? w.service.start + 5 * minute : 0
+  const arrival = w.service
+    ? w.service.start + (w.tick < w.service.start + 5 * minute ? 5 : 20) * minute
+    : 0
   const ticks = [...w.jobs.map((j) => j.ready), arrival, w.service?.until ?? 0]
   return Math.min(...ticks.filter((t) => t > w.tick && t <= night))
 }
@@ -64,7 +74,23 @@ export function apply(w: World, a: Action): World {
     if (a.type === 'panel' && a.page === 'ask') return { ...w, panel: 'ask' }
     return w
   }
+  if (w.trial) {
+    const { stage } = w.trial
+    if (
+      (a.type === 'spread' && stage === 0) ||
+      (a.type === 'fold' &&
+        ((a.side === 'left' && stage === 1) || (a.side === 'right' && stage === 2)))
+    ) {
+      return { ...w, trial: { ...w.trial, stage: stage + 1 } }
+    }
+    if (a.type === 'bake') return recordBun(w)
+    return a.type === 'panel' ? { ...w, trial: null, panel: 'counter' } : w
+  }
   switch (a.type) {
+    case 'buy':
+      return at === 'supplier' ? buy(w, a.item, a.count) : w
+    case 'bed':
+      return at === 'garden' ? tendBed(w, a) : w
     case 'handover':
       return w
     case 'tick':
@@ -82,6 +108,12 @@ export function apply(w: World, a: Action): World {
   }
   if (at !== 'counter') return w
   switch (a.type) {
+    case 'trial':
+      return experiment(w, a.method)
+    case 'fold':
+    case 'spread':
+    case 'bake':
+      return w
     case 'batch':
       return startBatch(w, a.method)
     case 'open': {

@@ -24,7 +24,7 @@ test('24 active minutes stop at 22:00', () => {
 })
 test('reach the garden and stop at the bed', () => {
   let w = begun()
-  for (let i = 0; i < 12; i++) w=step(w,0,-1)
+  for (let i = 0; i < 12; i++) w = step(w, 0, -1)
   for (let i = 0; i < 100; i++) w = step(w, 1, 0)
   expect(nearby(w)?.name).toBe('Kitchen garden')
   expect(w.x).toBeLessThan(705)

@@ -1,3 +1,4 @@
+import { plants } from './game/garden'
 import { cast } from './game/characters'
 import { pointOfInterest } from './sim/map'
 import Phaser from 'phaser'
@@ -42,6 +43,7 @@ const down = (a: string, b: string) => Number(held.has(a) || held.has(b))
 
 class Lake extends Phaser.Scene {
   private lastDrawn?: ReturnType<typeof current>
+  private drawBeds!: ReturnType<typeof plants>
   private drawCast!: ReturnType<typeof cast>
   preload() {
     this.load.image('lake', '/art/courtyard.webp')
@@ -52,6 +54,7 @@ class Lake extends Phaser.Scene {
     this.cameras.main.setZoom(2).centerOn(480, 270)
     this.add.image(480, 270, 'lake').setDisplaySize(960, 540)
     this.drawCast = cast(this)
+    this.drawBeds = plants(this)
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       const pos = this.cameras.main.getWorldPoint(p.x, p.y)
       travel(pos.x, pos.y)
@@ -71,6 +74,7 @@ class Lake extends Phaser.Scene {
     if (n) advance(n, dx, dy)
     if (n || current() !== this.lastDrawn || useHud.getState().mode !== 'live' || current().panel) {
       this.drawCast(current())
+      this.drawBeds(current())
       this.lastDrawn = current()
     }
   }

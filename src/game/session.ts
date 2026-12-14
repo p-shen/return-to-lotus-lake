@@ -184,7 +184,7 @@ export function panel(page: World['panel']) {
 }
 export function inspect() {
   const target = nearby(world)
-  if (!world.panel && target) panel(target.id === 'counter' ? 'counter' : 'inspect')
+  if (!world.panel && target) panel(target.id === 'bench' ? 'inspect' : target.id)
 }
 export function back() {
   if (!world.panel) mode('pause')

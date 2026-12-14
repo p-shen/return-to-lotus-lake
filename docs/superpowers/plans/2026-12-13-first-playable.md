@@ -105,7 +105,7 @@ test('reserve the last portion once', () => {
 
 **Files** — `src/sim/garden.ts`, `src/sim/production.ts`, `src/sim/world.ts`, `src/content.ts`, `src/view.ts`, `src/main.tsx`, `src/save.ts`, `test/play.ts` and `test/craft.test.ts`.
 
-- [ ] Add this test to `test/craft.test.ts` with the referenced imports and fixtures.
+- [x] Add this test to `test/craft.test.ts` with the referenced imports and fixtures.
 
 ```ts
 test('repeat a discovered method', () => {
@@ -117,12 +117,12 @@ test('repeat a discovered method', () => {
 })
 ```
 
-- [ ] Run `pnpm exec vitest run test/craft.test.ts`. Expect failure at the missing feature or assertion.
-- [ ] Add tendBed(world,bedId,action) → World in garden.ts for planting, watering and harvesting. Provide a separate mature bed. Try maturity at the next morning after tending. Yield four scallions. Record seed cost on harvest.
-- [ ] Implement recordBun(world,filling,folds) → World in production.ts. Pause for spread and two guided folds via drag or highlighted clicks. Light uses one scallion, generous two. Save flavor, quantities, yield, station, fold pattern and duration. Confirm to schedule normal baking. Pin the active variation per menu and keep old lots distinct.
-- [ ] Run `pnpm exec vitest run test/craft.test.ts` and `pnpm test`. Expect zero failures.
-- [ ] Reload after one fold. Finish without time pressure, repeat without folding, and sell a bun made from the newly planted bed. Check the generous version consumes two.
-- [ ] Review the task diff and commit only its files with `git commit -m "Grow and record a scallion bun"` after staging them.
+- [x] Run `pnpm exec vitest run test/craft.test.ts`. Expect failure at the missing feature or assertion.
+- [x] Add tendBed(world,bedId,action) → World in garden.ts for planting, watering and harvesting. Provide a separate mature bed. Try maturity at the next morning after tending. Yield four scallions. Record seed cost on harvest.
+- [x] Implement recordBun(world,filling,folds) → World in production.ts. Pause for spread and two guided folds via drag or highlighted clicks. Light uses one scallion, generous two. Save flavor, quantities, yield, station, fold pattern and duration. Confirm to schedule normal baking. Pin the active variation per menu and keep old lots distinct.
+- [x] Run `pnpm exec vitest run test/craft.test.ts` and `pnpm test`. Expect zero failures.
+- [x] Reload after one fold. Finish without time pressure, repeat without folding, and sell a bun made from the newly planted bed. Check the generous version consumes two.
+- [x] Review the task diff and commit only its files with `git commit -m "Grow and record a scallion bun"` after staging them.
 
 ### Task 5: Plan finite service and household pickup
 

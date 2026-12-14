@@ -42,3 +42,17 @@ export function time(tick: number) {
   )
 }
 export const coins = (cents: number) => String(cents / 100)
+
+export const supplies = {
+  kit: { name: 'Tuanzi kit', price: 8, unit: '4 portions' },
+  tea: { name: 'Prepared tea', price: 1, unit: '1 cup' },
+  coffee: { name: 'Roasted coffee', price: 2, unit: '1 cup' },
+  flour: { name: 'Flour', price: 6, unit: '1 batch' },
+  seed: { name: 'Scallion seeds', price: 4, unit: '1 bed' },
+} as const
+export type Supply = keyof typeof supplies
+export const filling = {
+  light: { amount: 1, flavor: 'Mild' },
+  generous: { amount: 2, flavor: 'Pronounced' },
+} as const
+export type Bun = keyof typeof filling

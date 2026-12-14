@@ -1,3 +1,5 @@
+import { Garden, Supplier } from './Garden'
+import { Trial } from './Craft'
 import { act, back, panel } from '../game/session'
 import { nearby, type World } from '../sim/world'
 import { time } from '../content'
@@ -55,6 +57,12 @@ function Page({ w }: { w: World }) {
           </div>
         </>
       )
+    case 'garden':
+      return <Garden w={w} />
+    case 'supplier':
+      return <Supplier w={w} />
+    case 'trial':
+      return <Trial w={w} />
     case 'counter':
       return <Counter w={w} />
     case 'plan':

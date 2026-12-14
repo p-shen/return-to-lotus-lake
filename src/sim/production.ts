@@ -1,4 +1,4 @@
-import { methods, minute, night } from '../content'
+import { methods, minute, night, filling, type Bun } from '../content'
 import { isDrink, type World, type Food, type Hold, type Job } from './model'
 
 export function holds(w: World) {
@@ -24,21 +24,62 @@ export const spaces = (w: World) =>
 export const busy = (w: World, method: Job['method']) =>
   w.jobs.some((j) => methods[j.method].station === methods[method].station)
 
+export function unavailable(w: World, method: Food) {
+  if (w.tick === night) return 'The kitchen is closed for the night.'
+  if (busy(w, method)) return methods[method].station + ' in use.'
+  if (spaces(w) < 1) return 'Make room on the shelf before starting another batch.'
+  if (method === 'tuanzi') return !w.stock.kit ? 'Pick up a kit from the supplier.' : ''
+  if (w.stock.scallion < filling[method].amount) return 'Harvest scallions in the kitchen garden.'
+  return !w.stock.flour ? 'Pick up flour from the supplier.' : ''
+}
 export function startBatch(w: World, method: Food): World {
-  if (w.tick >= night || busy(w, method) || spaces(w) < 1 || method !== 'tuanzi' || w.stock.kit < 1)
-    return w
+  if (unavailable(w, method)) return w
+  const stock = { ...w.stock }
   const m = methods[method]
+  if (method === 'tuanzi') stock.kit--
+  else {
+    const recipe = w.recipes.find((r) => r.method === method)
+    if (!recipe) return w
+    stock.flour -= recipe.flour
+    stock.scallion -= recipe.scallion
+  }
   return {
     ...w,
     next: w.next + 1,
     panel: '',
-    stock: { ...w.stock, kit: w.stock.kit - 1 },
+    stock,
     jobs: [
       ...w.jobs,
       { id: 'j' + w.next, method, ready: w.tick + m.duration * minute, link: null, cost: m.cost },
     ],
-    message: 'Grandma points out the kitchen garden while the steam builds.',
+    message:
+      w.day === 1 && !w.household.usual
+        ? 'Grandma points out the garden while the steam builds.'
+        : m.name + ' started.',
   }
+}
+
+export function experiment(w: World, method: Bun): World {
+  if (unavailable(w, method)) return w
+  return { ...w, panel: 'trial', trial: { method, stage: 0 } }
+}
+export function recordBun(w: World): World {
+  if (!w.trial || w.trial.stage !== 3) return w
+  const method = w.trial.method
+  if (unavailable(w, method)) return w
+  const { station, duration, yield: portions } = methods[method]
+  const recipe: World['recipes'][number] = {
+    method,
+    station,
+    duration,
+    yield: portions,
+    flour: 1,
+    scallion: filling[method].amount,
+    flavor: filling[method].flavor,
+    folds: ['left', 'right'],
+  }
+  const recipes = [...w.recipes.filter((r) => r.method !== method), recipe]
+  return startBatch({ ...w, recipes, trial: null }, method)
 }
 
 export function finishDue(w: World): World {

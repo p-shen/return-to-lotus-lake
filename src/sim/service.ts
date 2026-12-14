@@ -117,7 +117,7 @@ export function openService(w: World): World {
     w.service ||
     w.openedToday ||
     w.tick > morningEnd - 60 * minute ||
-    freePortions(w, 'tuanzi') < 2
+    !w.lots.some((l) => freePortions(w, l.method) > 0)
   )
     return w
   const start = Math.max(w.tick, morningStart)
@@ -144,6 +144,28 @@ export function closeService(w: World): World {
 export function serviceTick(w: World): World {
   if (!w.service) return w
   if (w.tick >= w.service.until) return closeService(w)
+  if (w.tick === w.service.start + 20 * minute) {
+    const food = freePortions(w, 'light')
+      ? 'light'
+      : freePortions(w, 'generous')
+        ? 'generous'
+        : null
+    if (!food) return w
+    const t: Ticket = {
+      id: 't' + w.next,
+      guest: 'Walker',
+      actor: null,
+      food,
+      qty: 1,
+      price: 6,
+      drink: null,
+      drinkPrice: 0,
+      holds: [],
+      packed: false,
+      cup: 'none',
+    }
+    return { ...w, tickets: [...w.tickets, t], next: w.next + 1 }
+  }
   if (w.tick !== w.service.start + 5 * minute || freePortions(w, 'tuanzi') < 2) return w
   const tea = w.stock.tea + w.cups.tea > 0
   const t: Ticket = {
