@@ -133,6 +133,8 @@ export function time(tick: number) {
   )
 }
 export const coins = (cents: number) => String(cents / 100)
+export const countLabel = (value: number, unit: string) =>
+  value + ' ' + unit + (Math.abs(value) === 1 ? '' : 's')
 
 export const supplies = {
   kit: { name: 'Tuanzi kit', price: 8, unit: '4 portions' },

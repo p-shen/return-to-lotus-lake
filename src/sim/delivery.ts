@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { supplies, wage, night, type Supply } from '../content'
+import { countLabel, supplies, wage, night, type Supply } from '../content'
 import type { World } from './model'
 import { purchase } from './purchase'
 
@@ -54,6 +54,6 @@ export function deliver(w: World) {
   return {
     ...paid,
     stock,
-    message: 'Morning delivery · ' + due.detail + ' · −' + due.price + ' coins',
+    message: 'Morning delivery · ' + due.detail + ' · −' + countLabel(due.price, 'coin'),
   }
 }

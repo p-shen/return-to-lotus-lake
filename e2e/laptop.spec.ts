@@ -27,6 +27,16 @@ test('the small laptop layout keeps the chalkboard and ticket clear of floating 
   expect.soft(await overlap('.page-plan', '.date')).toBe(false)
   expect.soft(await overlap('.page-plan', '.tools')).toBe(false)
   expect.soft(await screen.evaluate((s) => s.scrollWidth - s.clientWidth)).toBe(0)
+  await page.getByLabel('Counter coverage').selectOption('full')
+  await page.getByText('Visitor preferences').click()
+  for (const width of [1024, 1184, 1280, 1440]) {
+    await page.setViewportSize({ width, height: Math.round((width * 9) / 16) })
+    expect.soft(await overlap('.page-plan', '.date'), 'date at ' + width).toBe(false)
+    expect.soft(await overlap('.page-plan', '.tools'), 'tools at ' + width).toBe(false)
+    expect.soft(await screen.evaluate((s) => s.scrollWidth - s.clientWidth)).toBe(0)
+  }
+  await page.setViewportSize({ width: 960, height: 600 })
+  await page.getByLabel('Counter coverage').selectOption('self')
   await click(/Open at/)
   await wait()
   await page.screenshot({ path: 'test-results/laptop-ticket.png' })

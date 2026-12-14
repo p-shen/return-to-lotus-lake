@@ -1,4 +1,4 @@
-import { drinks, commissionFee, methods, shelfCost, night } from '../content'
+import { drinks, commissionFee, methods, shelfCost, night, countLabel } from '../content'
 import { act } from '../game/session'
 import { canRecover, spendable } from '../sim/economy'
 import { capacity } from '../sim/equipment'
@@ -49,7 +49,7 @@ export function Shelf({ w }: { w: World }) {
                   ? 'Steamed tuanzi'
                   : methods[l.method].name}
             </b>{' '}
-            · {l.qty} portions · {held} held · {l.cart ? 'Cart filling · ' : ''}
+            · {countLabel(l.qty, 'portion')} · {held} held · {l.cart ? 'Cart filling · ' : ''}
             {l.cost / 100} cost each
             <br />
             {w.day === l.born ? 'Fresh · use by tomorrow' : 'Stored · use today'}

@@ -6,7 +6,7 @@ import { TownBook } from './People'
 import { anyWork } from '../sim/processing'
 import { NextChapter } from './Canal'
 import { FamilyNotes, Invitation } from './Family'
-import { minute, coins, time, lanterns } from '../content'
+import { minute, coins, time, lanterns, countLabel } from '../content'
 import { act, panel } from '../game/session'
 import { closeBooks, spendable } from '../sim/economy'
 import type { Summary, World } from '../sim/model'
@@ -65,7 +65,7 @@ export function Ledger({ w }: { w: World }) {
   return (
     <>
       <p className="kicker">
-        Day {w.day} · {w.cash} coins
+        Day {w.day} · {countLabel(w.cash, 'coin')}
       </p>
       <h2>Shop ledger</h2>
       <Result s={closeBooks(w)} />
@@ -91,6 +91,7 @@ export function Ledger({ w }: { w: World }) {
       <FamilyNotes w={w} />
       <TownBook w={w} />
       <h3>Recent entries</h3>
+      <p className="note">Each entry shows who handled it and where you were at the time.</p>
       {!w.ledger.length && <p>Your first sale or purchase will appear here.</p>}
       <div className="entries">
         {w.ledger
@@ -102,7 +103,7 @@ export function Ledger({ w }: { w: World }) {
                 <b>{e.detail}</b>
                 <span>
                   {e.delta > 0 ? '+' : ''}
-                  {e.delta} coins
+                  {countLabel(e.delta, 'coin')}
                 </span>
               </div>
               <small>
@@ -158,7 +159,7 @@ export function Home({ w }: { w: World }) {
       <p className="kicker">
         Day {w.day} · {time(w.tick)}
       </p>
-      <h2>Home for the evening</h2>
+      <h2>{w.tick < 660 * minute ? 'At home' : 'Home for the evening'}</h2>
       <Invitation w={w} />
       <NextChapter w={w} />
       <FamilyButton w={w} />
@@ -167,8 +168,8 @@ export function Home({ w }: { w: World }) {
       <Result s={closeBooks(w)} />
       {w.service && (
         <p>
-          Resting closes the counter and releases {w.tickets.length} unfinished orders.{' '}
-          {w.shift ? 'Your assistant will receive the full ' + w.shift.wage + ' coins.' : ''}
+          Resting closes the counter and releases {countLabel(w.tickets.length, 'unfinished order')}
+          . {w.shift ? 'Your assistant will receive the full ' + w.shift.wage + ' coins.' : ''}
         </p>
       )}
       {w.preorder && (
@@ -184,7 +185,7 @@ export function Home({ w }: { w: World }) {
       <div className="actions">
         <button onClick={() => act({ type: 'rest' })}>Rest until morning</button>
         <button className="soft" onClick={() => panel('')}>
-          Stay up
+          {w.tick < 660 * minute ? 'Back to the day' : 'Stay up'}
         </button>
         {w.town && !w.service && w.preorder?.day !== w.day && w.tick < 360 * minute && (
           <button className="soft" onClick={() => act({ type: 'lunch' })}>

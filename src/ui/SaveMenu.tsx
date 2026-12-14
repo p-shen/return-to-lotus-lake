@@ -1,4 +1,4 @@
-import { time } from '../content'
+import { time, countLabel } from '../content'
 import { Preferences } from './Preferences'
 import { newGame } from '../sim/world'
 import {
@@ -73,8 +73,8 @@ export function SaveMenu() {
           <>
             <h2>Replace this game?</h2>
             <p className="notice">
-              Day {pending.day} · {time(pending.tick)} · {pending.cash} coins · {pending.successful}{' '}
-              completed services with sales
+              Day {pending.day} · {time(pending.tick)} · {countLabel(pending.cash, 'coin')} ·{' '}
+              {countLabel(pending.successful, 'completed service')} with sales
             </p>
             <p>
               Your current session will be replaced. Export a copy first if you want to keep it.

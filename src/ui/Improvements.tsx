@@ -1,4 +1,4 @@
-import { night } from '../content'
+import { night, countLabel } from '../content'
 import { act, panel } from '../game/session'
 import { fixtures, fixturesList, installed, missing } from '../sim/equipment'
 import type { World } from '../sim/model'
@@ -9,8 +9,8 @@ export function Improvements({ w }: { w: World }) {
       <p className="kicker">Courtyard improvements</p>
       <h2>Room to grow</h2>
       <p role="status">
-        {w.cash} coins available. Each purchase is permanent for this save. Keep enough for staples
-        and wages.
+        {countLabel(w.cash, 'coin')} available. Each purchase is permanent for this save. Keep
+        enough for staples and wages.
       </p>
       <div className="plot-grid">
         {fixturesList.map((key) => {

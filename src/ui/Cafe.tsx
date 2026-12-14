@@ -4,7 +4,7 @@ import { Household } from './Plan'
 import { Bakery } from './Craft'
 import { slots } from '../sim/equipment'
 import { processes } from '../sim/processing'
-import { methods, familyTable, skillet, time, minute, night } from '../content'
+import { methods, familyTable, skillet, time, minute, night, countLabel } from '../content'
 import { act, panel } from '../game/session'
 import { busy, spaces } from '../sim/production'
 import { ticketLines, total } from '../sim/service'
@@ -113,7 +113,7 @@ export function Counter({ w }: { w: World }) {
         <Dish method="tuanzi" />
         <h3>Grandma’s tuanzi</h3>
         <p>{familyTable.tuanzi}</p>
-        <p>{w.stock.kit} kits · 4 portions per kit</p>
+        <p>{countLabel(w.stock.kit, 'kit')} · 4 portions per kit</p>
         <button
           disabled={!w.stock.kit || steam || !spaces(w) || w.tick === night}
           onClick={() => act({ type: 'batch', method: 'tuanzi' })}

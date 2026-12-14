@@ -1021,7 +1021,7 @@ summary:focus-visible {
 .game {
   container-type: inline-size;
 }
-@container (max-width: 82rem) {
+@container (max-width: 96rem) {
   .shade:has(.page-plan, .page-specialties, .page-workshop, .page-improve, .page-allotment) {
     padding-top: calc(4.7rem + 1.7cqw);
   }

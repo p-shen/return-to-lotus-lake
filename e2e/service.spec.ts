@@ -11,6 +11,7 @@ test('take the apron, brew a household tea, reload mid-ticket and collect once',
   await button(/Ask about/).click()
   await button(/Take the apron/).click()
   await button(/Breakfast counter/).click()
+  await expect(page.getByRole('dialog')).toContainText('1 kit · 4 portions per kit')
   await button(/Steam 4 tuanzi/).click()
   await button(/Wait until/).click()
   await button(/Breakfast counter/).click()

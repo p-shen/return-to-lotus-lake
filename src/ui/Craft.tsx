@@ -1,5 +1,5 @@
 import { Dish } from './Dish'
-import { type Bun, filling, methods, time, minute, night } from '../content'
+import { type Bun, filling, methods, time, minute, night, countLabel } from '../content'
 import { act } from '../game/session'
 import type { World } from '../sim/model'
 import { unavailable } from '../sim/production'
@@ -10,7 +10,7 @@ export function Bakery({ w }: { w: World }) {
       <Dish method="light" />
       <h3>Scallion buns</h3>
       <p>
-        {w.stock.scallion} scallions · {w.stock.flour} flour · 4 buns in 25 min
+        {countLabel(w.stock.scallion, 'scallion')} · {w.stock.flour} flour · 4 buns in 25 min
       </p>
       <div className="actions">
         {(['light', 'generous'] as const).map((method) => {

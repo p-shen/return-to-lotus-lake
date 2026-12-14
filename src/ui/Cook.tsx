@@ -1,4 +1,4 @@
-import { methods, minute, time } from '../content'
+import { methods, minute, time, countLabel } from '../content'
 import { act, panel } from '../game/session'
 import {
   canTeach,
@@ -98,7 +98,7 @@ export function Cook({ w }: { w: World }) {
             time(active.ready) +
             ' · ' +
             (active.pan ? 'Pan-fried tuanzi' : methods[active.method].name)
-          : spendable(w) + ' coins available after reservations'}
+          : countLabel(spendable(w), 'coin') + ' available after reservations'}
       </p>
       {!canTeach(w) && (
         <p className="note">

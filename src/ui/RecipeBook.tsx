@@ -9,6 +9,7 @@ import {
   skillet,
   specialInputs,
   supplies,
+  countLabel,
 } from '../content'
 import { cropNames } from '../sim/land'
 import { recorded } from '../sim/menu'
@@ -45,7 +46,7 @@ function Instructions({ w, method }: { w: World; method: Food | Drink }) {
           <p>Use one measure of {supplies[method].name.toLowerCase()} from the cart.</p>
         )}
         <p>
-          {w.stock[method]} measures · {w.cups[method]} brewed
+          {countLabel(w.stock[method], 'measure')} · {w.cups[method]} brewed
           {w.helper.hired &&
             (w.helper[method] ? ' · Assistant trained' : ' · Teach the assistant at the counter')}
         </p>
@@ -59,7 +60,7 @@ function Instructions({ w, method }: { w: World; method: Food | Drink }) {
           1 kit · Steam for {methods.tuanzi.duration} min or pan-fry for {skillet.duration} min.
           Either finish fills a household basket.
         </p>
-        <p className="note">{w.stock.kit} kits in the pantry</p>
+        <p className="note">{countLabel(w.stock.kit, 'kit')} in the pantry</p>
       </>
     )
   if (method === 'light' || method === 'generous') {
@@ -73,7 +74,7 @@ function Instructions({ w, method }: { w: World; method: Food | Drink }) {
           {bun.flavor} · Fold {bun.folds.join(', then ')}.
         </p>
         <p className="note">
-          {w.stock.flour} flour and {w.stock.scallion} scallions in the pantry
+          {w.stock.flour} flour and {countLabel(w.stock.scallion, 'scallion')} in the pantry
         </p>
       </>
     )
@@ -91,7 +92,8 @@ function Instructions({ w, method }: { w: World; method: Food | Drink }) {
       <p className="note">
         {w.stock[ingredient]} {supplies[ingredient].name.toLowerCase()} in the pantry
         {filling &&
-          ' · ' + (w.town!.land.basket[filling] + w.town!.cart[filling]) + ' filling portions'}
+          ' · ' +
+            countLabel(w.town!.land.basket[filling] + w.town!.cart[filling], 'filling portion')}
       </p>
     </>
   )

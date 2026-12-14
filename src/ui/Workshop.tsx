@@ -1,5 +1,5 @@
 import { Dish } from './Dish'
-import { isCraftDrink } from '../content'
+import { isCraftDrink, countLabel } from '../content'
 import { act, panel } from '../game/session'
 import type { World } from '../sim/model'
 import { processList, processes, workshopProblem } from '../sim/processing'
@@ -51,7 +51,7 @@ export function Workshop({ w }: { w: World }) {
   }
   return (
     <>
-      <p className="kicker">The workshop · {spendable(w)} coins available</p>
+      <p className="kicker">The workshop · {countLabel(spendable(w), 'coin')} available</p>
       <h2>Mill, tea & roaster</h2>
       <Basket w={w} />
       <p>

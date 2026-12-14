@@ -3,7 +3,7 @@ import { Dish } from './Dish'
 import { StopBy } from './Routines'
 import { marketGoods, forSale, stockName, prices } from '../sim/cart'
 import { calendar } from '../sim/calendar'
-import { type Supply, supplies, night } from '../content'
+import { type Supply, supplies, night, countLabel } from '../content'
 import { act } from '../game/session'
 import { spendable } from '../sim/economy'
 import type { World } from '../sim/model'
@@ -19,7 +19,8 @@ export function Garden({ w }: { w: World }) {
       <Dish method="scallion" />
       <h2>Scallion beds</h2>
       <p>
-        {w.stock.seed} seed packets · {w.stock.scallion} scallions in the pantry
+        {countLabel(w.stock.seed, 'seed packet')} · {countLabel(w.stock.scallion, 'scallion')} in
+        the pantry
       </p>
       {([0, 1] as const).map((i) => {
         const name = i === 0 ? 'North' : 'South'
@@ -79,7 +80,7 @@ export function Supplier({ w }: { w: World }) {
         Supplier
       </p>
       <h2>The morning cart</h2>
-      <p>{spendable(w)} coins available · Purchases go straight to the kitchen.</p>
+      <p>{countLabel(spendable(w), 'coin')} available · Purchases go straight to the kitchen.</p>
       <Deliveries w={w} />
       {(Object.keys(supplies) as Supply[]).map((item) => {
         if (!w.town && item === 'noodleKit') return null

@@ -1,5 +1,5 @@
 import type { Job, World } from './model'
-import { methods, skillet } from '../content'
+import { countLabel, methods, skillet } from '../content'
 import { calendar } from './calendar'
 
 export const fixtures = {
@@ -53,6 +53,7 @@ export function missing(w: World, key: Fixture) {
   if (key === 'press' && (!installed(w, 'glasshouse') || !installed(w, 'roaster')))
     return 'Needs a glasshouse and a roaster.'
   if (w.service) return 'Choose improvements between services.'
-  if (w.cash < fixtures[key].price) return 'Save ' + (fixtures[key].price - w.cash) + ' more coins.'
+  if (w.cash < fixtures[key].price)
+    return 'Save ' + countLabel(fixtures[key].price - w.cash, 'more coin') + '.'
   return ''
 }

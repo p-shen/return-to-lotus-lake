@@ -54,3 +54,25 @@ test('optional scenery never downloads or blocks a new breakfast', async ({ page
   await expect(page.getByRole('button', { name: /Take the apron/ })).toBeVisible({ timeout: 3000 })
   expect(optional).toEqual([])
 })
+
+test('the tab has a local lotus icon and opening the game has no missing resources', async ({
+  page,
+}) => {
+  const problems: string[] = []
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push(m.text())
+  })
+  page.on('response', (res) => {
+    if (res.status() >= 400) problems.push(res.url())
+  })
+  const { start, click } = player(page)
+  await start()
+  await click(/Breakfast counter/)
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/lotus.svg', {
+    timeout: 800,
+  })
+  const icon = await page.request.get('/lotus.svg')
+  expect(icon.ok()).toBe(true)
+  expect(icon.headers()['content-type']).toMatch(/image\/svg\+xml/)
+  expect(problems).toEqual([])
+})

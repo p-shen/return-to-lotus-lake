@@ -9,7 +9,7 @@ import { preload } from 'react-dom'
 import { available } from '../sim/demand'
 import { act, inspect, mode, panel, useHud } from '../game/session'
 import { nearby } from '../sim/world'
-import { time, night, crossingMinutes, lastCrossing } from '../content'
+import { time, night, crossingMinutes, lastCrossing, countLabel } from '../content'
 import { SaveMenu } from './SaveMenu'
 import { Chapter } from './Chapter'
 import { Icon } from './Icons'
@@ -109,10 +109,13 @@ export function App() {
                     (atCounter ? ' · Finish at the counter' : ' · Return to the counter')
                   : w.shift
                     ? 'Covered · ' +
-                      (available(w, 'tuanzi') +
-                        available(w, w.plan.bun) +
-                        available(w, w.plan.special)) +
-                      ' portions free · ' +
+                      countLabel(
+                        available(w, 'tuanzi') +
+                          available(w, w.plan.bun) +
+                          available(w, w.plan.special),
+                        'portion',
+                      ) +
+                      ' free · ' +
                       w.service!.sold +
                       ' paid · until ' +
                       time(w.shift.until)

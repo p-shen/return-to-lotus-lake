@@ -1,4 +1,4 @@
-import { night, wage } from '../content'
+import { night, wage, countLabel } from '../content'
 import { act } from '../game/session'
 import { basketNames, baskets, order, quoteDelivery } from '../sim/delivery'
 import { closeService } from '../sim/service'
@@ -18,7 +18,7 @@ export function Tomorrow({ w }: { w: World }) {
             ? 'Skipping tomorrow to keep ' +
               wage +
               ' coins for the assistant. The order stays in place.'
-            : 'Tomorrow at 06:00 · ' + due.detail + ' · −' + due.price + ' coins'}
+            : 'Tomorrow at 06:00 · ' + due.detail + ' · −' + countLabel(due.price, 'coin')}
       </p>
       <button className="soft" onClick={() => act({ type: 'standing', list: null })}>
         Cancel standing order
@@ -35,9 +35,9 @@ export function Deliveries({ w }: { w: World }) {
       <summary>Standing order · {assigned ? baskets[assigned].name : 'Off'}</summary>
       <p>“I pass the kitchen at six. I can fill in what’s missing, at the same prices as here.”</p>
       <p className="note">
-        Choose one pantry list. After each rest, the cart will buy only what you need to reach those
-        quantities. It skips the entire list if that would leave less than {wage} coins. Check
-        tomorrow’s bill or cancel at Home.
+        Choose one list. Each morning the supplier replaces only the missing ingredients. If the
+        bill would leave you less than {wage} coins, the delivery waits. Check the cost or cancel at
+        Home.
       </p>
       {basketNames.map((list) => {
         const { price, detail } = order(list)

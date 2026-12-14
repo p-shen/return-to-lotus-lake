@@ -1,0 +1,18 @@
+# Preserve the supplied handoff byte for byte.
+AGENTS.md
+agent.md
+docs/lotus-lake/README.md
+docs/lotus-lake/conversation-handoff.md
+docs/lotus-lake/design-brief.md
+docs/lotus-lake/engineering-kickoff.md
+
+# Keep the original on-disk JSON from the previous release for migration tests.
+test/fixtures/v1-*.json
+
+# Generated output and package data
+.pnpm-store/
+.superpowers/
+dist/
+test-results/
+playwright-report/
+pnpm-lock.yaml
