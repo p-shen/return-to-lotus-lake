@@ -139,6 +139,12 @@ export function Plan({ w }: { w: World }) {
           </select>
         </label>
       </div>
+      {calendar(w).festival && !w.anchors.afternoon && (
+        <p className="notice">
+          Holiday afternoon · Six more diners hope for tuanzi at 6 coins or less. When all four
+          seats fill, they’ll take their food to the bridge.
+        </p>
+      )}
       {calendar(w).rain && (
         <p className="notice">
           {installed(w, 'canopy')

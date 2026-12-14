@@ -177,12 +177,31 @@ const alongCanal = (period: Period) =>
 const expanded = { morning: alongCanal('morning'), afternoon: alongCanal('afternoon') }
 const shelter: Visit = { name: 'Sheltering traveler', offset: 32, drink: [['tea', 4]], dine: true }
 const sheltered = [...expanded.morning, shelter].sort((a, b) => a.offset - b.offset)
+const visitors: Visit[] = [
+  'Lantern painter',
+  'Basket maker',
+  'Ferry pilot',
+  'Musician',
+  'Flower seller',
+  'Teacher',
+].map((name, i) => ({
+  name,
+  offset: [4, 8, 12, 16, 21, 25][i],
+  food: [['tuanzi', 6]],
+  dine: true,
+}))
+const holiday = [...expanded.afternoon, ...visitors].sort((a, b) => a.offset - b.offset)
 function pattern(w: World) {
   if (!w.town) return visits[w.plan.period]
+  const { festival, rain } = calendar(w)
   const base =
-    w.plan.period === 'morning' && installed(w, 'canopy') && calendar(w).rain
-      ? sheltered
-      : expanded[w.plan.period]
+    w.plan.period === 'afternoon'
+      ? festival
+        ? holiday
+        : expanded.afternoon
+      : installed(w, 'canopy') && rain
+        ? sheltered
+        : expanded.morning
   const { tea, coffee } = w.plan
   if (tea === 'tea' && coffee === 'coffee') return base
   const list = base.map((v): Visit => ({

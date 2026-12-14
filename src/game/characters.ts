@@ -42,6 +42,18 @@ export function cast(scene: Phaser.Scene) {
     Neighbor: 6,
     Diner: 6,
     Commuter: 7,
+    'Lantern painter': 6,
+    'Basket maker': 3,
+    'Ferry pilot': 7,
+    Musician: 5,
+    'Flower seller': 3,
+    Teacher: 6,
+    'Net mender': 7,
+    'Early shift': 6,
+    'Ferry household': 3,
+    'Ferry passenger': 7,
+    Potter: 6,
+    Calligrapher: 7,
   }
   const stools = [634, 716, 796, 876]
   const trays = stools.map((x) => scene.add.ellipse(x, 345, 18, 7, 0xf4d7a1).setDepth(356))
