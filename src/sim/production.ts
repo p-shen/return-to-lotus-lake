@@ -20,7 +20,11 @@ export function allot(w: World, food: Food, qty: number, fresh = false) {
 export const amount = (items: Hold[]) => items.reduce((n, h) => n + h.qty, 0)
 export const freePortions = (w: World, food: Food) => amount(allot(w, food, Infinity))
 export const spaces = (w: World) =>
-  2 - w.lots.length - w.jobs.filter((j) => !isDrink(j.method)).length
+  2 +
+  Number(w.shelf) -
+  Number(w.commission === 'ready') -
+  w.lots.length -
+  w.jobs.filter((j) => !isDrink(j.method)).length
 export const busy = (w: World, method: Job['method']) =>
   w.jobs.some((j) => methods[j.method].station === methods[method].station)
 
@@ -90,7 +94,10 @@ export function finishDue(w: World): World {
     if (job.ready > w.tick) continue
     const m = methods[job.method]
     result.message = m.name + ' ready.'
-    if (isDrink(job.method)) {
+    if (job.commission) {
+      result.commission = 'ready'
+      result.message = 'A household is here to collect their breakfast.'
+    } else if (isDrink(job.method)) {
       const cup = job.method
       if (job.link)
         result.tickets = result.tickets.map((t) => (t.id === job.link ? { ...t, cup: 'ready' } : t))

@@ -1,0 +1,167 @@
+import { coins, time } from '../content'
+import { act, panel } from '../game/session'
+import { closeBooks, spendable } from '../sim/economy'
+import type { Summary, World } from '../sim/model'
+import { places } from '../sim/map'
+
+const expense = (n: number) => (n ? '−' + n : '0')
+
+function Result({ s }: { s: Summary }) {
+  return (
+    <div className="result">
+      <div>
+        <div className="row">
+          Sales <b>{s.sales}</b>
+        </div>
+        <div className="row">
+          Ingredients used <b>{expense(s.inputs / 100)}</b>
+        </div>
+        <div className="row">
+          Wages paid <b>{expense(s.wages)}</b>
+        </div>
+        {s.loss > 0 && (
+          <div className="row">
+            Expired stock <b>−{coins(s.loss)}</b>
+          </div>
+        )}
+        <div className="row subtotal">
+          Operating result <b>{coins(s.operating)}</b>
+        </div>
+      </div>
+      <div>
+        <div className="row">
+          Opening cash <b>{s.closing - s.cashChange}</b>
+        </div>
+        <div className="row">
+          Stock bought <b>{expense(s.purchases)}</b>
+        </div>
+        <div className="row">
+          Improvements <b>{expense(s.improvements)}</b>
+        </div>
+        <div className="row subtotal">
+          Cash change{' '}
+          <b>
+            {s.cashChange > 0 ? '+' : ''}
+            {s.cashChange}
+          </b>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function Ledger({ w }: { w: World }) {
+  const assistant = w.ledger.filter(
+    (e) => e.day === w.day && e.kind === 'sale' && e.actor === 'helper',
+  )
+  return (
+    <>
+      <p className="kicker">
+        Day {w.day} · {w.cash} coins
+      </p>
+      <h2>Shop ledger</h2>
+      <Result s={closeBooks(w)} />
+      {w.shift && (
+        <p className="notice">
+          {w.shift.wage} reserved until {time(w.shift.until)} · {spendable(w)} spendable
+        </p>
+      )}
+      <p className="note">
+        Buying supplies changes cash today. Their cost follows each portion until it sells or
+        expires.
+      </p>
+      {assistant.length > 0 && (
+        <div className="line">
+          <b>Assistant report</b> · {assistant.length} paid ·{' '}
+          {assistant.reduce((s, e) => s + e.delta, 0)} coins
+        </div>
+      )}
+      <h3>Recent entries</h3>
+      {!w.ledger.length && <p>Your first sale or purchase will appear here.</p>}
+      <div className="entries">
+        {w.ledger
+          .slice()
+          .reverse()
+          .map((e) => (
+            <section className="line" key={e.key}>
+              <div className="row">
+                <b>{e.detail}</b>
+                <span>
+                  {e.delta > 0 ? '+' : ''}
+                  {e.delta} coins
+                </span>
+              </div>
+              <small>
+                Day {e.day} · {time(e.tick)} · {e.actor === 'helper' ? 'Assistant' : 'You'} ·{' '}
+                {places.find((p) => p.id === e.playerZone)?.name ??
+                  (e.playerZone === 'lane' ? 'Waterside lane' : 'Courtyard')}
+                {e.cost ? ' · Cost ' + coins(e.cost) : ''}
+              </small>
+            </section>
+          ))}
+      </div>
+      {!!w.visits.length && (
+        <details>
+          <summary>Today’s visitors</summary>
+          {w.visits.map((v) => (
+            <div className="row" key={v.at}>
+              <b>
+                {time(v.at)} · {v.name}
+              </b>
+              {v.reason}
+            </div>
+          ))}
+        </details>
+      )}
+      {!!w.history.length && (
+        <details>
+          <summary>Daily records</summary>
+          {w.history
+            .slice()
+            .reverse()
+            .map((s) => (
+              <div key={s.day} className="line">
+                <b>
+                  Day {s.day} · {s.closing} at close
+                </b>
+                <Result s={s} />
+              </div>
+            ))}
+        </details>
+      )}
+    </>
+  )
+}
+
+export function Home({ w }: { w: World }) {
+  return (
+    <>
+      <p className="kicker">
+        Day {w.day} · {time(w.tick)}
+      </p>
+      <h2>Home for the evening</h2>
+      <Result s={closeBooks(w)} />
+      {w.service && (
+        <p>
+          Resting closes the counter and releases {w.tickets.length} unfinished orders.{' '}
+          {w.shift ? 'Your assistant will receive the full ' + w.shift.wage + ' coins.' : ''}
+        </p>
+      )}
+      {w.preorder && (
+        <p>
+          {w.preorder.day === w.day
+            ? 'Resting now will miss the household pickup.'
+            : 'Tomorrow morning · 3 portions promised to the household.'}
+        </p>
+      )}
+      {w.lots.some((l) => l.born < w.day) && <p>Stored portions from yesterday expire tonight.</p>}
+      {!!w.jobs.length && <p>Running batches will pick up at 06:00 tomorrow.</p>}
+      <div className="actions">
+        <button onClick={() => act({ type: 'rest' })}>Rest until morning</button>
+        <button className="soft" onClick={() => panel('')}>
+          Stay up
+        </button>
+      </div>
+    </>
+  )
+}

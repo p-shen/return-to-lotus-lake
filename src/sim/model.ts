@@ -11,7 +11,14 @@ const drink = z.enum(['tea', 'coffee'])
 const method = z.enum(['tuanzi', 'light', 'generous', 'tea', 'coffee'])
 const hold = z.strictObject({ lot: id, qty: positive })
 const lot = z.strictObject({ id, method: food, qty: positive, born: positive, cost: nat })
-const job = z.strictObject({ id, method, ready: positive, link: id.nullable(), cost: nat })
+const job = z.strictObject({
+  id,
+  method,
+  commission: z.boolean().optional(),
+  ready: positive,
+  link: id.nullable(),
+  cost: nat,
+})
 const ticket = z.strictObject({
   id,
   guest: z.string(),
@@ -61,6 +68,18 @@ const recipe = z.strictObject({
   flavor: z.string(),
   folds: z.tuple([z.literal('left'), z.literal('right')]),
 })
+const summary = z.strictObject({
+  day: positive,
+  sales: nat,
+  inputs: nat,
+  wages: nat,
+  purchases: nat,
+  improvements: nat,
+  loss: nat,
+  cashChange: z.int(),
+  operating: z.int(),
+  closing: nat,
+})
 const record = z.strictObject({
   day: positive,
   tick: nat.max(night),
@@ -89,6 +108,9 @@ const record = z.strictObject({
   cups: z.strictObject({ tea: nat, coffee: nat }),
   cash: nat,
   ledger: z.array(entry),
+  shelf: z.boolean(),
+  commission: z.enum(['none', 'accepted', 'cooking', 'ready', 'paid']),
+  history: z.array(summary).max(30),
   jobs: z.array(job),
   lots: z.array(lot),
   tickets: z.array(ticket),
@@ -116,6 +138,7 @@ const record = z.strictObject({
   message: z.string(),
 })
 
+export type Summary = z.infer<typeof summary>
 export type World = z.infer<typeof record>
 export type Food = z.infer<typeof food>
 export type Drink = z.infer<typeof drink>
@@ -141,6 +164,9 @@ export function newGame(): World {
     cups: { tea: 0, coffee: 0 },
     cash: 12,
     ledger: [],
+    shelf: false,
+    commission: 'none',
+    history: [],
     jobs: [],
     lots: [],
     tickets: [],
@@ -175,6 +201,19 @@ export const isDrink = (m: Job['method']): m is Drink => m === 'tea' || m === 'c
 
 function valid(w: World) {
   if (!free(w.x, w.y)) return false
+  if (
+    w.jobs.some((j) => j.commission && j.method !== 'tuanzi') ||
+    w.jobs.some((j) => j.commission) !== (w.commission === 'cooking')
+  )
+    return false
+  if (
+    w.lots.length +
+      w.jobs.filter((j) => !isDrink(j.method)).length +
+      Number(w.commission === 'ready') >
+    2 + Number(w.shelf)
+  )
+    return false
+  if (w.lots.some((l) => l.born + 1 < w.day)) return false
   if (
     w.shift &&
     (!w.helper.hired ||

@@ -1,3 +1,4 @@
+import { Ledger, Home } from './Ledger'
 import { Staff } from './Staff'
 import { Garden, Supplier } from './Garden'
 import { Trial } from './Craft'
@@ -72,44 +73,9 @@ function Page({ w }: { w: World }) {
     case 'plan':
       return <Plan w={w} />
     case 'journal':
-      return (
-        <>
-          <p className="kicker">
-            Day {w.day} · {w.cash} coins
-          </p>
-          <h2>Shop ledger</h2>
-          {!w.ledger.length && <p>Your first handover at the counter will go here.</p>}
-          {w.ledger
-            .slice()
-            .reverse()
-            .map((e) => (
-              <div className="line" key={e.key}>
-                <b>
-                  Day {e.day} · {time(e.tick)} · {e.actor === 'helper' ? 'Assistant' : 'You'} ·{' '}
-                  {e.playerZone === 'bench' ? 'Lakeside bench' : e.playerZone}
-                </b>
-                <p>{e.detail}</p>
-                <p>
-                  {e.delta} coins · Supplies {e.cost / 100}
-                </p>
-              </div>
-            ))}
-        </>
-      )
+      return <Ledger w={w} />
     case 'home':
-      return (
-        <>
-          <p className="kicker">
-            Day {w.day} · {time(w.tick)}
-          </p>
-          <h2>Home for the evening</h2>
-          <p>
-            {w.service ? 'Resting will close the counter and release unfinished orders. ' : ''}Any
-            unfinished batches will pick up tomorrow at 06:00.
-          </p>
-          <button onClick={() => act({ type: 'rest' })}>Rest until morning</button>
-        </>
-      )
+      return <Home w={w} />
     default:
       return (
         <>

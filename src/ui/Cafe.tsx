@@ -1,3 +1,4 @@
+import { Commission, Shelf } from './Shelf'
 import { Household } from './Plan'
 import { Bakery } from './Craft'
 import { methods, time, minute, night } from '../content'
@@ -71,12 +72,12 @@ export function TicketCard({ w }: { w: World }) {
 }
 
 export function Counter({ w }: { w: World }) {
-  const available = freePortions(w, 'tuanzi')
   const steam = busy(w, 'tuanzi')
   return (
     <>
       <p className="kicker">Family kitchen</p>
       <h2>Breakfast counter</h2>
+      <Commission w={w} />
       {!w.service && w.successful >= 2 && (
         <button className="soft" onClick={() => panel('staff')}>
           {w.helper.hired ? 'Staff & training' : 'Meet the assistant'}
@@ -94,20 +95,8 @@ export function Counter({ w }: { w: World }) {
         </button>
       </div>
       <Bakery w={w} />
-      <div className="line">
-        <h3>Preparation shelf</h3>
-        <p>
-          {available} tuanzi free · {w.stock.tea} servings of tea · {spaces(w)} empty slots
-        </p>
-        {w.lots
-          .filter((l) => l.method !== 'tuanzi')
-          .map((l) => (
-            <p key={l.id}>
-              {methods[l.method].name} · {l.qty} left
-            </p>
-          ))}
-        <Jobs w={w} />
-      </div>
+      <Shelf w={w} />
+      <Jobs w={w} />
       <div className="actions">
         {!w.service ? (
           <button onClick={() => panel('plan')}>

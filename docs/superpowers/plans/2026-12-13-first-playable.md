@@ -175,7 +175,7 @@ test('last tick settles exactly once', () => {
 
 **Files** — `src/sim/economy.ts`, `src/sim/world.ts`, `src/sim/production.ts`, `src/content.ts`, `src/view.ts`, `src/main.tsx`, `src/save.ts`, `test/play.ts` and `test/economy.test.ts`.
 
-- [ ] Add this test to `test/economy.test.ts` with the referenced imports and fixtures.
+- [x] Add this test to `test/economy.test.ts` with the referenced imports and fixtures.
 
 ```ts
 test('recover only once per day', () => {
@@ -186,12 +186,12 @@ test('recover only once per day', () => {
 })
 ```
 
-- [ ] Run `pnpm exec vitest run test/economy.test.ts`. Expect failure at the missing feature or assertion.
-- [ ] Add buy(world,itemId,count) → World and closeBooks(world) → Summary in economy.ts. Sell staples and seed at the supplier. Protect reserved wages. Start with two finished food slots, add one optional shelf slot. Show fresh today, stored tomorrow, expire at following dawn. Reconcile cash and operating results separately.
-- [ ] Implement commission(world) → World for an unaffordable service with no sellable food. Supply restricted inputs for one on-site batch and pay one basic batch cost on pickup. Persist the daily limit. Define emptyPantryFixture() with zero cash and inputs. Add a funded shelf test for capacity 2 → 3 and a normal service test covering replacement stock and wage.
-- [ ] Run `pnpm exec vitest run test/economy.test.ts` and `pnpm test`. Expect zero failures.
-- [ ] Run a short profitable service using ordinary demand. Compare receipts with cash and consumed costs. Spend down to recovery, save during the commission and restart regular service without buying furniture.
-- [ ] Review the task diff and commit only its files with `git commit -m "Keep a small café solvent"` after staging them.
+- [x] Run `pnpm exec vitest run test/economy.test.ts`. Expect failure at the missing feature or assertion.
+- [x] Add buy(world,itemId,count) → World and closeBooks(world) → Summary in economy.ts. Sell staples and seed at the supplier. Protect reserved wages. Start with two finished food slots, add one optional shelf slot. Show fresh today, stored tomorrow, expire at following dawn. Reconcile cash and operating results separately.
+- [x] Implement commission(world) → World for an unaffordable service with no sellable food. Supply restricted inputs for one on-site batch and pay one basic batch cost on pickup. Persist the daily limit. Define emptyPantryFixture() with zero cash and inputs. Add a funded shelf test for capacity 2 → 3 and a normal service test covering replacement stock and wage.
+- [x] Run `pnpm exec vitest run test/economy.test.ts` and `pnpm test`. Expect zero failures.
+- [x] Run a short profitable service using ordinary demand. Compare receipts with cash and consumed costs. Spend down to recovery, save during the commission and restart regular service without buying furniture.
+- [x] Review the task diff and commit only its files with `git commit -m "Keep a small café solvent"` after staging them.
 
 ### Task 8: Reach the family table at a relaxed pace
 

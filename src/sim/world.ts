@@ -4,7 +4,7 @@ import { night, type Bun, type Supply } from '../content'
 import { move, nearby, moveAtMost, type Point } from './map'
 import { type World, type Food } from './model'
 import { grow, tendBed, type BedAction } from './garden'
-import { buy } from './economy'
+import { buy, finishDay, improve, supplyOrder, type EconomyAction } from './economy'
 import { startBatch, finishDue, experiment, recordBun } from './production'
 import {
   accept,
@@ -20,6 +20,7 @@ import {
 export { newGame, type World } from './model'
 export { free, nearby, places } from './map'
 export type Action =
+  | EconomyAction
   | StaffAction
   | PlanAction
   | { type: 'promise' | 'decline' }
@@ -43,7 +44,7 @@ export function step(w: World, dx: number, dy: number, to?: Point): World {
 }
 
 function rest(w: World): World {
-  const a = closeService(w)
+  const a = finishDay(closeService(w))
   return {
     ...a,
     x: 400,
@@ -116,6 +117,12 @@ export function apply(w: World, a: Action): World {
   }
   if (at !== 'counter') return w
   switch (a.type) {
+    case 'shelf':
+      return improve(w)
+    case 'commission':
+    case 'prepare':
+    case 'collect':
+      return supplyOrder(w, a.type)
     case 'hire':
     case 'train':
     case 'coverage':

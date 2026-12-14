@@ -1,0 +1,67 @@
+import { commissionFee, methods, shelfCost, night } from '../content'
+import { act } from '../game/session'
+import { canRecover, spendable } from '../sim/economy'
+import { spaces, holds } from '../sim/production'
+import type { World } from '../sim/model'
+
+export function Commission({ w }: { w: World }) {
+  if (!canRecover(w) && ['none', 'paid'].includes(w.commission)) return null
+  return (
+    <div className="notice">
+      <h3>Household commission</h3>
+      <p>“We have the ingredients. Could you steam breakfast for us?”</p>
+      <p>{commissionFee} coins on collection · Once per day · One steamer and shelf space</p>
+      {w.commission === 'none' && (
+        <button onClick={() => act({ type: 'commission' })}>Accept commission</button>
+      )}
+      {w.commission === 'accepted' && (
+        <button disabled={w.tick === night} onClick={() => act({ type: 'prepare' })}>
+          Prepare their breakfast
+        </button>
+      )}
+      {w.commission === 'cooking' && <p>In the steamer. Return when it’s ready.</p>}
+      {w.commission === 'ready' && (
+        <button disabled={w.tick === night} onClick={() => act({ type: 'collect' })}>
+          Hand over commission · +{commissionFee}
+        </button>
+      )}
+    </div>
+  )
+}
+
+export function Shelf({ w }: { w: World }) {
+  return (
+    <details className="line">
+      <summary>
+        Preparation shelf · {spaces(w)} of {w.shelf ? 3 : 2} spaces free
+      </summary>
+      {w.lots.map((l) => {
+        const held = holds(w)
+          .filter((h) => h.lot === l.id)
+          .reduce((n, h) => n + h.qty, 0)
+        return (
+          <p key={l.id}>
+            <b>{methods[l.method].name}</b> · {l.qty} portions · {held} held
+            <br />
+            {w.day === l.born ? 'Fresh · use by tomorrow' : 'Stored · use today'}
+          </p>
+        )
+      })}
+      <p>
+        {w.stock.tea} tea · {w.stock.coffee} coffee · {w.cups.tea + w.cups.coffee} brewed cups
+      </p>
+      {!w.shelf && (
+        <>
+          <p>An extra slot holds one more batch. You can hire without it.</p>
+          <button
+            className="soft"
+            disabled={spendable(w) < shelfCost || w.tick === night}
+            onClick={() => act({ type: 'shelf' })}
+          >
+            Add shelf space · {shelfCost} coins
+          </button>
+        </>
+      )}
+    </details>
+  )
+}

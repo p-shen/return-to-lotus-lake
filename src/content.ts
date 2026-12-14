@@ -58,3 +58,5 @@ export const filling = {
 export type Bun = keyof typeof filling
 
 export const wage = 10
+export const shelfCost = 18
+export const commissionFee = 8
