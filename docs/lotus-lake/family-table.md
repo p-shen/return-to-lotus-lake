@@ -19,3 +19,14 @@ The shopping kit is a unit of inventory. One kit can go to the steamer or the sk
 For the first crowded supper, the fictional family shares grass carp with seasonal vegetables. A later gathering can have a different pot. Changing the gathering menu, specific season pairings and lines of dialogue are authored for this fictional town. Do not infer a family ritual or a preferred recipe from those scenes.
 
 Names, kinship terms for localization, exact ingredient measures and further family history remain open.
+
+## At the counter and the table
+
+| On the first morning | Across the canal |
+|---|---|
+| ![The counter offers steaming and pan-frying for the same mildly spicy tuanzi](screens/tuanzi.webp) | ![Broad, flat noodles wait for stewed beef and light broth](screens/noodle-lesson.webp) |
+| Choose either method for the household order. The receipt records how the tuanzi were prepared. | Learn the three-bowl batch. The book keeps the instructions for later breakfasts. |
+
+![Grandma and her grandson prepare a lantern beside the grass carp hotpot on a summer morning](screens/gathering.webp)
+
+The player chose grass carp and brought a handful of lotus seeds on this visit. The [seasonal gatherings](the-long-way-home.md#recurring-visits) allow other menus and times of day.

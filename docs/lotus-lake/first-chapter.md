@@ -39,7 +39,9 @@ Use a high three-quarter view with a continuous walkable lane. Keep important si
 3. The regular asks for two tuanzi to bring home and a tea for the walk. Accept, set aside two portions, brew the tea and hand the complete order across. The receipt shows quantities and payment. The notebook records the two-portion household routine separately from the optional tea.
 4. Grandma takes her cup around to the customer side. Offer “Keep serving” and “Close after this order.” Either way the next morning belongs to the player. On later mornings find Grandma walking or visiting, available to talk without requiring a purchase.
 
-All lines are fictional drafts. Use role labels and a covered steamer until family-specific recipes, names and kinship language are settled.
+![The first household ticket includes two tuanzi to take home and a tea for the walk](screens/ticket.webp)
+
+All lines are fictional drafts. The [family table](family-table.md) records the player’s December 14 clarifications. The kitchen uses those preparations. Role labels and the covered steamer leave the names, kinship language and tuanzi shape open.
 
 ## A day the player can rearrange
 
@@ -61,7 +63,7 @@ Start with 12 coins, one tuanzi batch kit, two portions of tea leaves, one flour
 
 | Method | Inputs and batch cost | Yield | Duration | Low / usual / high per portion |
 |---|---|---:|---:|---|
-| Grandma’s tuanzi | One kit, 8 | 4 | 20 | 5 / 6 / 7 |
+| Grandma’s tuanzi | One kit, 8 | 4 | 20 steamed or 16 pan-fried | 5 / 6 / 7 |
 | Scallion bun | Flour 6 plus 1 or 2 scallions, 7 or 8 | 4 | 25 | 5 / 6 / 7 |
 | House tea | Prepared tea, 1 | 1 | 4 | 2 / 3 / 4 |
 | Simple coffee | Roasted coffee, 2 | 1 | 6 | 3 / 4 / 5 |
@@ -77,7 +79,7 @@ Try two windows, 07:00–11:00 and 13:00–16:00, with one hour or more of servi
 | Morning +35 | Neighbor, one tuanzi up to 7 | One generous bun up to 7 |
 | Morning +50 | Commuter, coffee up to 4 | Tea up to 3 |
 | Afternoon +10 | Visitor, generous bun up to 7 and tea up to 4 | Buy just the available line |
-| Afternoon +30 | Diner, coffee up to 5 | Tea up to 3 |
+| Afternoon +30 | Diner, coffee up to 5 | Leave politely |
 | Afternoon +45 | Walker, mild bun up to 5 | Leave politely |
 
 Accept the first available preference within budget. Let a waiting customer see a sold-out board and choose once. No infinite seat turnover. A diner occupies one of four seats for 20 minutes plus two for clearing. When full, offer takeaway before accepting.
@@ -95,17 +97,19 @@ Morning       07:00–08:00                 Courtyard pickup
 Tuanzi        4 ready     0 held          6 coins each
 Tea           Off                         Training available
 Assistant     Covers all listed items     10 coins reserved
-At 3 sales    +2 after food and wages     1 portion left
+At 3 tickets  +6 after food and wages     0 portions left
               [Change menu]               [Open with helper]
 ```
 
-Four standard portions earn 24, use 8 in ingredients and cover 10 in wages, leaving 6. Two sales leave an operating loss of 2 and two portions in stock. Fresh food keeps through tomorrow. Show old stock first and prevent a promise past expiry. Pay the agreed wage even if closing early. An unaffordable shift leaves solo service available.
+Three tickets can sell four standard portions because the household takes two. They earn 24, use 8 in ingredients and cover 10 in wages, leaving 6. Selling only the two household portions leaves an operating loss of 2 and two portions in stock. Fresh food keeps through tomorrow. Show old stock first and prevent a promise past expiry. Pay the agreed wage even if closing early. An unaffordable shift leaves solo service available.
 
 When a service cannot be funded and no food or affordable drink route remains, offer one supplied breakfast commission per day. Restrict its inputs to the ticket. Collection pays 8, enough to restart with a kit. If both spaces are occupied by unfinished batches, show their ready times and allow them to finish. Prevent a stranded preorder by allowing its collection before considering recovery.
 
 The lane shows “Covered · 2 portions left” after the household pickup. Inspecting the report shows time, actor, ticket contents, payment and remaining stock. Never invent income when leaving the map. Test that the assistant completes a new order while the player walks, stops during dialogue and resumes after the last pause clears.
 
 ## From service to supper
+
+![Sharing a bowl of fresh lotus seeds on the bench with Grandma](screens/lotus.webp)
 
 - **Recognition** comes from meeting the household buyer. The notebook remembers the usual breakfast. Spending does not award affection.
 - **Sharing** becomes available after the handover. At the bench Grandma opens a bowl of fresh lotus seeds. Choose to sit quietly or talk about her morning. Let the sound of water return after the conversation. Remember the choice in a later line.
@@ -116,7 +120,7 @@ Treat eight days as an observation window. Test the brief’s route and a slower
 
 ## Where the full game grows
 
-Once a player willingly leaves the counter, extend the breakfast menu with youtiao and rice noodles. Confirm family preparations before detailed art. Introduce seasonal produce and foraging through new household needs. Let orchard, tea, lotus and roasting work replace selected purchases while preserving reliable suppliers. Expand the neighborhood through recurring visits, invitations and shared meals. Give each prospective partner routines independent of the shop. Dating begins by explicit choice, marriage preserves occupations and children remain optional. Keep a modest one-service café viable throughout.
+The optional [canal chapter](the-long-way-home.md) now implements the later menu, seasonal production, additional paid help, town relationships and family decisions on the same save. The [playtest record](playtest.md) separates observed routes from outstanding questions about pacing and trust.
 
 ## Playtest decisions
 
