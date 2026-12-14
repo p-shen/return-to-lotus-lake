@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { cookEnd, methods, minute, skillet, specialties } from '../content'
+import { receiptDays, cookEnd, methods, minute, skillet, specialties } from '../content'
 import { nearby, zone } from './map'
 import { recorded } from './menu'
 import type { Entry, World } from './model'
@@ -118,7 +118,7 @@ export function cookValid(w: World) {
   const recipe = c.learned.find((m) => foodFor(m) === j.method && (m === 'pan') === !!j.pan)
   if (!recipe) return false
   const payment = w.ledger.find((e) => e.key === 'cook/' + j.id)
-  if (!payment) return duty.day < w.day - 7
+  if (!payment) return duty.day < w.day - receiptDays
   return (
     payment.day === duty.day &&
     payment.detail === 'Cook · ' + kitchenName(recipe) &&

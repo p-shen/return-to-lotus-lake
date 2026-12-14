@@ -1,9 +1,13 @@
+import { closeBooks } from './economy'
 import { visitsValid } from './routines'
 import { cookValid, cookFee } from './cook'
 import { tableValid } from './table'
 import { familyValid } from './family'
 import {
   methods,
+  openingCash,
+  receiptDays,
+  summaryDays,
   cookEnd,
   craftedDrinks,
   minute,
@@ -141,23 +145,32 @@ function transactions(w: World) {
       !['bench', 'lane', 'supplier', 'garden', 'terrace'].includes(a.playerZone)
     )
       return false
-    if (a.day >= w.day - 7) {
+    if (a.day >= w.day - receiptDays) {
       const copy = w.ledger.find((e) => e.key === a.key)
       if (!copy || Object.keys(a).some((k) => copy[k as keyof Entry] !== a[k as keyof Entry]))
         return false
     }
   }
-  const recorded = w.history
-  if (
-    recorded.some(
-      (s, i) =>
-        s.day !== w.day - recorded.length + i ||
-        s.operating !== (s.sales - s.wages) * 100 - s.inputs - s.loss ||
-        s.cashChange !== s.sales - s.wages - s.purchases - s.improvements,
+  // Reconcile the till with yesterday's closing cash. Old, rotated receipts
+  // can be checked only through the chain of the remaining daily summaries.
+  if (w.history.length !== Math.min(w.day - 1, summaryDays)) return false
+  if (w.ledger.some((e) => e.day < w.day - receiptDays)) return false
+  let prior: number | undefined = w.day <= summaryDays + 1 ? openingCash : undefined
+  for (const [i, s] of w.history.entries()) {
+    if (
+      s.day !== w.day - w.history.length + i ||
+      s.operating !== (s.sales - s.wages) * 100 - s.inputs - s.loss ||
+      s.cashChange !== s.sales - s.wages - s.purchases - s.improvements ||
+      (prior !== undefined && s.closing !== prior + s.cashChange)
     )
-  )
-    return false
-  return true
+      return false
+    if (s.day >= w.day - receiptDays) {
+      const actual = closeBooks({ ...w, day: s.day, cash: s.closing })
+      if ((Object.keys(s) as (keyof typeof s)[]).some((k) => s[k] !== actual[k])) return false
+    }
+    prior = s.closing
+  }
+  return prior !== undefined && w.cash === prior + closeBooks(w).cashChange
 }
 
 function plan(w: World) {
@@ -187,6 +200,7 @@ function plan(w: World) {
       anchor === null ||
       anchor > service.start ||
       !knownId(w, service.id, 's') ||
+      service.until !== service.start + plan.duration * minute ||
       service.until > (plan.period === 'morning' ? morningEnd : afternoonEnd)
     )
       return false
@@ -195,15 +209,41 @@ function plan(w: World) {
       (shift.id !== service.id ||
         shift.wage !== wage ||
         shift.start !== service.start ||
+        shift.until !== (plan.coverage === 'hour' ? service.start + 60 * minute : service.until) ||
+        shift.nextAt < shift.start ||
+        shift.nextAt > w.tick + minute ||
         plan.coverage === 'self')
     )
       return false
-    if (!shift && plan.coverage !== 'self' && !w.ledger.some((e) => e.key === 'wage/' + service.id))
+    const wageEntry = w.ledger.find((e) => e.key === 'wage/' + service.id)
+    if (
+      !shift &&
+      plan.coverage !== 'self' &&
+      (plan.coverage !== 'hour' ||
+        wageEntry?.day !== w.day ||
+        wageEntry.tick !== service.start + 60 * minute)
+    )
+      return false
+    if (plan.coverage === 'self' && wageEntry) return false
+    const serial = Number(service.id.slice(1))
+    if (
+      service.sold !==
+      w.ledger.filter(
+        (e) => e.day === w.day && e.key.startsWith('sale/t') && Number(e.key.slice(6)) > serial,
+      ).length
+    )
       return false
   }
+  if (new Set(w.tickets.map((t) => t.arrived)).size !== w.tickets.length) return false
   const count = { ...w.sold }
   for (const t of w.tickets) {
     if (!knownId(w, t.id, 't') || !service || t.arrived < service.start || t.arrived > w.tick)
+      return false
+    if (
+      !w.visits.some(
+        (v) => v.at === t.arrived && v.name === t.guest && !v.reason.startsWith('Passed'),
+      )
+    )
       return false
     if ((t.panFried ?? 0) !== (t.actor ? finishCount(w, t.holds) : 0)) return false
     if (t.actor === 'helper' && t.drink && !w.helper[t.drink]) return false

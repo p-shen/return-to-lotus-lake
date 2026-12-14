@@ -192,3 +192,74 @@ test('forty modest one-hour mornings fund their own replacements with bounded hi
   expect(w.ledger.every((e) => e.day >= w.day - 7)).toBe(true)
   expect(w.ledger.some((e) => e.key === receipt)).toBe(false)
 })
+
+test('the till must reconcile with both retained transactions and prior closing balances', () => {
+  const w = until(walk(staffed(hire()), 'bench'), (s) => !s.service)
+  expect(reload(w)).toEqual(w)
+  reject(w, (b) => {
+    b.cash++
+  })
+  reject(w, (b) => {
+    b.ledger.at(-1)!.delta = -1
+  })
+  reject(w, (b) => {
+    b.history[0].closing++
+  })
+  reject(w, (b) => {
+    b.ledger[0].cost++
+  })
+  reject(w, (b) => {
+    b.history.shift()
+  })
+  reject(w, (b) => {
+    b.ledger.pop()
+  })
+})
+
+test('a save cannot silently shorten a booked shift, stall a helper or add another receipt to the count', () => {
+  const w = until(staffed(hire()), (s) => !!s.service?.sold)
+  expect(reload(w)).toEqual(w)
+  reject(w, (b) => {
+    b.shift!.until--
+  })
+  reject(w, (b) => {
+    b.shift!.nextAt = b.shift!.until + 1
+  })
+  reject(w, (b) => {
+    b.service!.sold++
+  })
+  reject(w, (b) => {
+    b.plan.duration = 120
+  })
+  const long = play(
+    hire(),
+    { type: 'duration', minutes: 120 },
+    { type: 'coverage', coverage: 'hour' },
+    { type: 'open' },
+  )
+  const handedOver = until(long, (s) => !s.shift)
+  expect(reload(handedOver)).toEqual(handedOver)
+  reject(handedOver, (b) => {
+    b.ledger.at(-1)!.tick--
+  })
+  reject(handedOver, (b) => {
+    b.plan.coverage = 'full'
+  })
+})
+
+test('the queue cannot claim duplicate arrivals, missing visitors or more chairs than the courtyard has', () => {
+  const first = breakfast()
+  reject(first, (b) => {
+    b.visits = []
+  })
+  reject(first, (b) => {
+    b.tickets[0].guest = 'Visitor'
+  })
+  reject(first, (b) => {
+    b.tickets.push({ ...b.tickets[0], id: 't' + b.next++ })
+  })
+  const diner = until(first, (s) => s.tickets.some((t) => t.dine))
+  reject(diner, (b) => {
+    b.seats = [0, 1, 2, 3].map((seat) => ({ seat, guest: 'Neighbor', at: b.tick }))
+  })
+})

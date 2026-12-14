@@ -149,6 +149,9 @@ export const filling = {
 } as const
 export type Bun = keyof typeof filling
 
+export const openingCash = 12
+export const receiptDays = 7
+export const summaryDays = 30
 export const wage = 10
 export const shelfCost = 18
 export const commissionFee = 8

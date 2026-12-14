@@ -7,6 +7,8 @@ import {
   methods,
   minute,
   shelfCost,
+  receiptDays,
+  summaryDays,
   commissionFee,
 } from '../content'
 import { fixtures, missing, type Fixture } from './equipment'
@@ -163,7 +165,7 @@ export function closeBooks(w: World): Summary {
 export function finishDay(w: World): World {
   const spoiled = w.lots.filter((l) => l.born < w.day).reduce((n, l) => n + l.cost * l.qty, 0)
   const loss = spoiled + drinks.reduce((total, id) => total + w.cups[id] * methods[id].cost, 0)
-  const ledger = w.ledger.filter((e) => e.day > w.day - 7)
+  const ledger = w.ledger.filter((e) => e.day > w.day - receiptDays)
   if (loss)
     ledger.push({
       key: 'loss/' + w.day,
@@ -182,6 +184,6 @@ export function finishDay(w: World): World {
     lots: w.lots.filter((l) => l.born === w.day),
     cups: emptyCups(),
     commission: w.commission === 'paid' ? 'none' : w.commission,
-    history: [...w.history, closeBooks({ ...w, ledger })].slice(-30),
+    history: [...w.history, closeBooks({ ...w, ledger })].slice(-summaryDays),
   }
 }

@@ -8,6 +8,8 @@ import {
   night,
   filling,
   specialties,
+  openingCash,
+  summaryDays,
   drinks,
   teas,
   coffees,
@@ -180,7 +182,7 @@ const record = z.strictObject({
   ledger: z.array(entry),
   shelf: z.boolean(),
   commission: z.enum(['none', 'accepted', 'cooking', 'ready', 'paid']),
-  history: z.array(summary).max(30),
+  history: z.array(summary).max(summaryDays),
   jobs: z.array(job),
   lots: z.array(lot),
   tickets: z.array(ticket),
@@ -250,7 +252,7 @@ export function newGame(): World {
     trial: null,
     stock: { kit: 1, ...emptyCups(), tea: 2, flour: 1, seed: 1, scallion: 0, noodleKit: 0 },
     cups: emptyCups(),
-    cash: 12,
+    cash: openingCash,
     ledger: [],
     shelf: false,
     commission: 'none',
@@ -371,7 +373,7 @@ function valid(w: World) {
     return false
   const held = new Map<string, number>()
   if (
-    w.seats.length > seats(w) ||
+    w.seats.length + w.tickets.filter((t) => t.dine).length > seats(w) ||
     new Set(w.seats.map((s) => s.seat)).size !== w.seats.length ||
     w.seats.some((s) => s.at > w.tick)
   )

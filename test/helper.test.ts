@@ -66,17 +66,35 @@ test('untrained coffee stays off a covered menu and training earns the same unit
   ).toEqual([3, 4])
 })
 
+// Hold the only kettle with a late tea. The commuter's six-minute coffee
+// can then finish at the shift bell, or a minute into the owner's turn.
+function closingCoffee(handover: boolean) {
+  const trained = play(restock(hire(), 'coffee'), { type: 'train', drink: 'coffee' })
+  const active = handover
+    ? play(
+        trained,
+        { type: 'duration', minutes: 120 },
+        { type: 'coverage', coverage: 'hour' },
+        { type: 'open' },
+      )
+    : staffed(trained)
+  const first = until(active, (w) => !!w.tickets.length)
+  const id = first.tickets[0].id
+  const packed = play(first, { type: 'accept', id }, { type: 'pack', id })
+  const commuter = until(packed, (w) => w.tickets.some((t) => t.guest === 'Commuter'))
+  const withTea = play(tick(commuter, handover ? minute : 0), { type: 'brew', id })
+  const ready = until(withTea, (w) => w.tickets.find((t) => t.id === id)?.cup === 'ready')
+  const served = play(ready, { type: 'serve', id })
+  const before = tick(served, served.shift!.until - served.tick - 1)
+  expect(before.tickets).toMatchObject([{ actor: 'helper', drink: 'coffee', cup: 'brewing' }])
+  expect(before.jobs[0].ready).toBe(before.shift!.until + (handover ? minute : 0))
+  return reload(before)
+}
+
 test('final scheduled handover settles before closing and pays both exactly once', () => {
-  const brewing = until(staffed(hire()), (w) => w.tickets[0]?.cup === 'brewing')
-  const end = brewing.tick + 1
-  const fixture = {
-    ...brewing,
-    jobs: [{ ...brewing.jobs[0], ready: end }],
-    service: { ...brewing.service!, until: end },
-    shift: { ...brewing.shift!, until: end, nextAt: end },
-  }
-  const w = tick(reload(fixture), 1)
-  expect(w.cash).toBe(brewing.cash + 15 - 10)
+  const brewing = closingCoffee(false)
+  const w = tick(brewing, 1)
+  expect(w.cash).toBe(brewing.cash + 4 - 10)
   expect(w.ledger.slice(-2).map((e) => e.key)).toEqual([
     'sale/' + brewing.tickets[0].id,
     'wage/' + brewing.shift!.id,
@@ -86,19 +104,15 @@ test('final scheduled handover settles before closing and pays both exactly once
 })
 
 test('a shorter shift returns an unfinished ticket without re-reserving ingredients', () => {
-  const active = play(
-    hire(),
-    { type: 'duration', minutes: 120 },
-    { type: 'coverage', coverage: 'hour' },
-    { type: 'open' },
-  )
-  const brewing = until(active, (w) => w.tickets[0]?.cup === 'brewing')
-  const w = tick({ ...brewing, shift: { ...brewing.shift!, until: brewing.tick + 1 } }, 1)
+  const brewing = closingCoffee(true)
+  const w = tick(brewing, 1)
   expect(w.service).not.toBeNull()
   expect(w.shift).toBeNull()
   expect(w.tickets[0].actor).toBe('player')
-  const ready = tick(reload(w), 4 * minute)
+  expect(w.cash).toBe(brewing.cash - 10)
+  const ready = tick(reload(w), minute)
   const sold = play(ready, { type: 'serve', id: ready.tickets[0].id })
-  expect(sold.stock.tea).toBe(1)
-  expect(sold.lots[0].qty).toBe(2)
+  expect(sold.stock.coffee).toBe(0)
+  expect(sold.cash).toBe(brewing.cash - 10 + 4)
+  expect(sold.lots).toHaveLength(0)
 })
