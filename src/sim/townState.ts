@@ -1,7 +1,15 @@
+import { specialties } from '../content'
 import { z } from 'zod'
 
-export const townState = z.strictObject({ since: z.int().positive() })
+export const townState = z.strictObject({
+  since: z.int().positive(),
+  learned: z.array(z.enum(specialties)).max(specialties.length).default([]),
+  lesson: z
+    .strictObject({ method: z.enum(specialties), stage: z.int().min(0).max(2) })
+    .nullable()
+    .default(null),
+})
 export type Town = z.infer<typeof townState>
 export function startTown(day: number): Town {
-  return { since: day }
+  return townState.parse({ since: day })
 }

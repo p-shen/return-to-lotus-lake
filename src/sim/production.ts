@@ -1,4 +1,14 @@
-import { methods, minute, night, filling, type Bun } from '../content'
+import {
+  methods,
+  minute,
+  night,
+  filling,
+  isSpecial,
+  specialInputs,
+  supplies,
+  type Special,
+  type Bun,
+} from '../content'
 import { isDrink, type World, type Food, type Hold, type Job } from './model'
 
 export function holds(w: World) {
@@ -33,6 +43,12 @@ export function unavailable(w: World, method: Food) {
   if (busy(w, method)) return methods[method].station + ' in use.'
   if (spaces(w) < 1) return 'Make room on the shelf before starting another batch.'
   if (method === 'tuanzi') return !w.stock.kit ? 'Pick up a kit from the supplier.' : ''
+  if (isSpecial(method)) {
+    const input = specialInputs[method]
+    return w.town && w.stock[input]
+      ? ''
+      : 'Pick up ' + supplies[input].name.toLowerCase() + ' from the supplier.'
+  }
   if (w.stock.scallion < filling[method].amount) return 'Harvest scallions in the kitchen garden.'
   return !w.stock.flour ? 'Pick up flour from the supplier.' : ''
 }
@@ -40,8 +56,14 @@ export function startBatch(w: World, method: Food): World {
   if (unavailable(w, method)) return w
   const stock = { ...w.stock }
   const m = methods[method]
+  let plan = w.plan
   if (method === 'tuanzi') stock.kit--
-  else {
+  else if (isSpecial(method)) {
+    if (!w.town?.learned.includes(method)) return w
+    stock[specialInputs[method]]--
+    if (!w.service) plan = { ...w.plan, special: method }
+  } else {
+    if (!w.service) plan = { ...w.plan, bun: method }
     const recipe = w.recipes.find((r) => r.method === method)
     if (!recipe) return w
     stock.flour -= recipe.flour
@@ -51,7 +73,7 @@ export function startBatch(w: World, method: Food): World {
     ...w,
     next: w.next + 1,
     panel: '',
-    plan: method === 'tuanzi' || w.service ? w.plan : { ...w.plan, bun: method },
+    plan,
     stock,
     jobs: [
       ...w.jobs,
@@ -62,6 +84,28 @@ export function startBatch(w: World, method: Food): World {
         ? 'Grandma points out the garden while the steam builds.'
         : m.name + ' started.',
   }
+}
+
+export type LessonAction =
+  { type: 'learn'; method: Special } | { type: 'practice'; step: number } | { type: 'record' }
+
+export function lesson(w: World, a: LessonAction): World {
+  if (!w.town || w.panel !== 'specialties' || w.service) return w
+  const { lesson, learned } = w.town
+  if (a.type === 'learn') {
+    if (lesson || learned.includes(a.method) || unavailable(w, a.method)) return w
+    return { ...w, town: { ...w.town, lesson: { method: a.method, stage: 0 } } }
+  }
+  if (!lesson) return w
+  if (a.type === 'practice') {
+    if (lesson.stage !== a.step || lesson.stage >= 2) return w
+    return { ...w, town: { ...w.town, lesson: { ...lesson, stage: lesson.stage + 1 } } }
+  }
+  if (lesson.stage !== 2 || unavailable(w, lesson.method)) return w
+  return startBatch(
+    { ...w, town: { ...w.town, learned: [...learned, lesson.method], lesson: null } },
+    lesson.method,
+  )
 }
 
 export function experiment(w: World, method: Bun): World {

@@ -18,7 +18,13 @@ export function effects(w: World, reduced: boolean) {
   }
 }
 
-const pots = { Steamer: [224, 194], Oven: [168, 205], Kettle: [206, 239] } as const
+const pots = {
+  Steamer: [224, 194],
+  Oven: [168, 205],
+  Kettle: [206, 239],
+  Fryer: [309, 242],
+  'Assembly bench': [271, 233],
+} as const
 const lanterns = [
   [122, 172],
   [353, 165],

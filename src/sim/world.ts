@@ -8,7 +8,14 @@ import { inTown, move, nearby, moveAtMost, type Point } from './map'
 import { type World, type Food } from './model'
 import { grow, tendBed, type BedAction } from './garden'
 import { buy, finishDay, improve, supplyOrder, type EconomyAction } from './economy'
-import { startBatch, finishDue, experiment, recordBun } from './production'
+import {
+  startBatch,
+  finishDue,
+  experiment,
+  recordBun,
+  lesson,
+  type LessonAction,
+} from './production'
 import {
   accept,
   pack,
@@ -25,6 +32,7 @@ export { free, nearby, places } from './map'
 export type Action =
   | { type: 'explore' | 'cross' }
   | StoryAction
+  | LessonAction
   | EconomyAction
   | StaffAction
   | PlanAction
@@ -87,6 +95,11 @@ export function apply(w: World, a: Action): World {
     if (a.type === 'handover')
       return { ...w, panel: '', message: 'Grandma has set a steamer and tea by the counter.' }
     if (a.type === 'panel' && a.page === 'ask') return { ...w, panel: 'ask' }
+    return w
+  }
+  if (w.town?.lesson) {
+    if (a.type === 'panel') return { ...w, town: { ...w.town, lesson: null } }
+    if (a.type === 'practice' || a.type === 'record') return lesson(w, a)
     return w
   }
   if (w.trial) {
@@ -165,6 +178,11 @@ export function apply(w: World, a: Action): World {
     case 'train':
     case 'coverage':
       return staff(w, a)
+    case 'learn':
+    case 'practice':
+    case 'record':
+      return lesson(w, a)
+    case 'special':
     case 'period':
     case 'menu':
     case 'bun':

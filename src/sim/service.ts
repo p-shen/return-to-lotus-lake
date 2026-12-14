@@ -18,7 +18,7 @@ export function openService(w: World): World {
         ? { ...w.story, breakfast: w.plan.coverage === 'self' ? 'player' : 'helper' }
         : w.story,
     next: w.next + 1,
-    sold: { tuanzi: 0, bun: 0, tea: 0, coffee: 0 },
+    sold: { tuanzi: 0, bun: 0, special: 0, tea: 0, coffee: 0 },
     anchors: { ...w.anchors, [period]: w.anchors[period] ?? start },
     message: 'The counter is open.',
     service: { id: 's' + w.next, start, until: start + w.plan.duration * minute, sold: 0 },
@@ -33,7 +33,7 @@ export function closeService(w: World): World {
     plan: w.recipes.length === 1 ? { ...w.plan, bun: w.recipes[0].method } : w.plan,
     successful: w.successful + Number(w.service.sold > 0),
     service: null,
-    sold: { tuanzi: 0, bun: 0, tea: 0, coffee: 0 },
+    sold: { tuanzi: 0, bun: 0, special: 0, tea: 0, coffee: 0 },
     message: 'The shutters are down. Your ledger is ready.',
   }
 }

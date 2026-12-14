@@ -5,6 +5,7 @@ import type { World, Entry, Summary } from './model'
 
 export const spendable = (w: World) => w.cash - (w.shift?.wage ?? 0)
 export function buy(w: World, item: Supply, count: number): World {
+  if (item === 'noodleKit' && !w.town) return w
   const s = supplies[item]
   const price = s.price * count
   if (w.tick >= night || !Number.isSafeInteger(count) || count < 1 || price > spendable(w)) return w
@@ -63,6 +64,7 @@ export function canRecover(w: World) {
     !w.lots.length &&
     !w.jobs.length &&
     !w.stock.kit &&
+    !(w.town && (w.stock.noodleKit || w.stock.flour)) &&
     !w.stock.tea &&
     !w.stock.coffee &&
     !w.cups.tea &&

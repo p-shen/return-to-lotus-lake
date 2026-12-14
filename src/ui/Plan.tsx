@@ -152,24 +152,42 @@ export function Plan({ w }: { w: World }) {
               </select>
             </label>
           )}
+          {w.town && w.town.learned.length > 1 && (
+            <label>
+              Today’s specialty
+              <select
+                value={w.plan.special}
+                onChange={(e) =>
+                  act({ type: 'special', method: e.target.value as typeof w.plan.special })
+                }
+              >
+                {w.town.learned.map((id) => (
+                  <option key={id} value={id}>
+                    {methods[id].name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <div className="board-head">
             <span>Item · stock</span>
             <span>Offer</span>
             <span>Price</span>
           </div>
-          {items.map((item) => {
+          {items(w).map((item) => {
             const m = product(w, item),
               line = board[item],
               stock = stockFor(w, m)
+            const name = item === 'special' ? methods[m].name : names[item]
             const unit = priceOf(w, m),
               margin = coins(unit * 100 - methods[m].cost)
             return (
               <div key={item} className="board-row">
                 <strong>
-                  {names[item]} · {stock}
+                  {name} · {stock}
                 </strong>
                 <select
-                  aria-label={names[item] + ' quantity'}
+                  aria-label={name + ' quantity'}
                   value={line.limit}
                   onChange={(e) => act({ type: 'menu', item, limit: Number(e.target.value) })}
                 >
@@ -187,7 +205,7 @@ export function Plan({ w }: { w: World }) {
                   )}
                 </select>
                 <select
-                  aria-label={names[item] + ' price'}
+                  aria-label={name + ' price'}
                   value={line.price}
                   onChange={(e) => act({ type: 'menu', item, price: Number(e.target.value) })}
                 >

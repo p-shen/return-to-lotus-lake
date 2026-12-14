@@ -3,7 +3,7 @@ import { inTown } from '../sim/map'
 import { useGameFocus } from '../game/focus'
 import { invitation } from './Family'
 import { useEffect } from 'react'
-import { freePortions } from '../sim/production'
+import { available } from '../sim/demand'
 import { act, inspect, mode, panel, useHud } from '../game/session'
 import { nearby } from '../sim/world'
 import { time, night } from '../content'
@@ -88,7 +88,9 @@ export function App() {
                     (atCounter ? ' · Finish at the counter' : ' · Return to the counter')
                   : w.shift
                     ? 'Covered · ' +
-                      (freePortions(w, 'tuanzi') + freePortions(w, w.plan.bun)) +
+                      (available(w, 'tuanzi') +
+                        available(w, w.plan.bun) +
+                        available(w, w.plan.special)) +
                       ' portions free · ' +
                       w.service!.sold +
                       ' paid · until ' +

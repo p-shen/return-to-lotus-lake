@@ -7,21 +7,22 @@ import {
   methods,
   minute,
   type Bun,
+  type Special,
 } from '../content'
 import { type World, type Ticket, type Drink, type Food, isDrink } from './model'
 import { allot, amount, freePortions } from './production'
 
+import { items, itemFor, product, type Item } from './menu'
+
 export type Period = World['plan']['period']
-export type Item = keyof World['plan']['board']
-export const items: Item[] = ['tuanzi', 'bun', 'tea', 'coffee']
-export const product = (w: World, i: Item) => (i === 'bun' ? w.plan.bun : i)
-export const itemFor = (m: Food | Drink): Item => (m === 'light' || m === 'generous' ? 'bun' : m)
+export { items, itemFor, product, type Item }
 export const priceOf = (w: World, m: Food | Drink) =>
   methods[m].price + w.plan.board[itemFor(m)].price
 export type PlanAction =
   | { type: 'period'; period: Period }
   | { type: 'duration'; minutes: number }
   | { type: 'bun'; method: Bun }
+  | { type: 'special'; method: Special }
   | { type: 'menu'; item: Item; price?: number; limit?: number }
 export function configure(w: World, a: PlanAction): World {
   if (w.service) return w
@@ -38,7 +39,12 @@ export function configure(w: World, a: PlanAction): World {
       if (!w.recipes.some((r) => r.method === a.method)) return w
       plan.bun = a.method
       break
+    case 'special':
+      if (!w.town?.learned.includes(a.method)) return w
+      plan.special = a.method
+      break
     case 'menu': {
+      if (!items(w).includes(a.item)) return w
       const line = plan.board[a.item]
       const limit = a.limit ?? line.limit,
         price = a.price ?? line.price
@@ -74,6 +80,7 @@ export function available(w: World, m: Food | Drink) {
 export type Visit = {
   name: string
   offset: number
+  qty?: number
   food?: [Food, number][]
   drink?: [Drink, number][]
   dine?: boolean
@@ -114,13 +121,52 @@ const visits: Record<Period, Visit[]> = {
     { name: 'Walker', offset: 45, food: [['light', 5]], dine: true },
   ],
 }
+const canalVisits: Record<Period, Visit[]> = {
+  morning: [
+    { name: 'Ferry household', offset: 12, qty: 2, food: [['youtiao', 4]] },
+    {
+      name: 'Net mender',
+      offset: 27,
+      food: [
+        ['noodles', 7],
+        ['youtiao', 4],
+      ],
+      dine: true,
+    },
+    {
+      name: 'Early shift',
+      offset: 42,
+      food: [
+        ['noodles', 8],
+        ['youtiao', 5],
+      ],
+      dine: true,
+    },
+  ],
+  afternoon: [
+    {
+      name: 'Ferry passenger',
+      offset: 20,
+      food: [
+        ['noodles', 7],
+        ['youtiao', 4],
+      ],
+      dine: true,
+    },
+  ],
+}
+const alongCanal = (period: Period) =>
+  [...visits[period], ...canalVisits[period]].sort((a, b) => a.offset - b.offset)
+const expanded = { morning: alongCanal('morning'), afternoon: alongCanal('afternoon') }
+const pattern = (w: World) => (w.town ? expanded : visits)[w.plan.period]
+
 export const starts = (w: World) =>
   Math.max(w.tick, w.plan.period === 'morning' ? morningStart : afternoonStart)
 export const ends = (w: World) => (w.plan.period === 'morning' ? morningEnd : afternoonEnd)
 export const dueToday = (w: World) => w.preorder?.day === w.day && w.plan.period === 'morning'
 export function schedule(w: World) {
   const anchor = w.anchors[w.plan.period] ?? starts(w)
-  return visits[w.plan.period].map((v) => ({ ...v, at: anchor + minute * v.offset }))
+  return pattern(w).map((v) => ({ ...v, at: anchor + minute * v.offset }))
 }
 export function forthcoming(w: World) {
   return schedule(w).filter((v) => v.at > w.tick && v.at < (w.service?.until ?? ends(w)))
@@ -131,7 +177,7 @@ export function openProblem(w: World) {
     return 'Choose solo service or set aside ' + wage + ' coins for help.'
   if (starts(w) + w.plan.duration * minute > ends(w)) return 'Choose an earlier or shorter service.'
   if (!forthcoming(w).length) return 'Everyone has visited this window. Try another period.'
-  if (!dueToday(w) && !items.some((item) => available(w, product(w, item))))
+  if (!dueToday(w) && !items(w).some((item) => available(w, product(w, item))))
     return 'Choose an item with stock before opening.'
   return ''
 }
@@ -151,7 +197,7 @@ export function nextVisit(w: World): World {
   if (!w.service) return w
   const elapsed = w.tick - w.anchors[w.plan.period]!
   if (elapsed % minute) return w
-  const v = visits[w.plan.period].find((v) => v.offset * minute === elapsed)
+  const v = pattern(w).find((v) => v.offset * minute === elapsed)
   if (!v) return w
   return quoteVisit(w, v)
 }
@@ -168,8 +214,10 @@ export function preference(v: Visit) {
               ? 'a generous bun'
               : m === 'tuanzi'
                 ? 'one tuanzi'
-                : m
-        return name + ' up to ' + budget
+                : m === 'noodles'
+                  ? 'rice noodles'
+                  : m
+        return (v.qty ? v.qty + ' × ' : '') + name + ' up to ' + budget + (v.qty ? ' each' : '')
       })
       .join(' or ')
   }
@@ -181,7 +229,7 @@ export function preference(v: Visit) {
 export function quoteVisit(w: World, v: Visit): World {
   const regular = v.name === 'Household'
   const pickup = regular && dueToday(w) ? w.preorder : null
-  const qty = regular ? 2 : 1
+  const qty = regular ? 2 : (v.qty ?? 1)
   const food = pickup
     ? 'tuanzi'
     : (v.food?.find(([m, budget]) => priceOf(w, m) <= budget && available(w, m) >= qty)?.[0] ??

@@ -75,6 +75,7 @@ export function Supplier({ w }: { w: World }) {
       <h2>The morning cart</h2>
       <p>{spendable(w)} coins available · Purchases go straight to the kitchen.</p>
       {(Object.keys(supplies) as Supply[]).map((item) => {
+        if (!w.town && item === 'noodleKit') return null
         const s = supplies[item]
         return (
           <div key={item} className="line row">

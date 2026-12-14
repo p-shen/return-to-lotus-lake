@@ -1,16 +1,16 @@
 import { townState } from './townState'
 import { consistent } from './integrity'
 import { z } from 'zod'
-import { methods, night, filling } from '../content'
+import { methods, night, filling, specialties } from '../content'
 import { free } from './map'
 
 export const nat = z.int().nonnegative()
 const positive = nat.positive()
 const id = z.string().min(1).max(64)
 const actor = z.enum(['player', 'helper'])
-const food = z.enum(['tuanzi', 'light', 'generous'])
+const food = z.enum(['tuanzi', 'light', 'generous', ...specialties])
 const drink = z.enum(['tea', 'coffee'])
-const method = z.enum(['tuanzi', 'light', 'generous', 'tea', 'coffee'])
+const method = z.enum([...food.options, ...drink.options])
 const hold = z.strictObject({ lot: id, qty: positive })
 const lot = z.strictObject({ id, method: food, qty: positive, born: positive, cost: nat })
 const job = z.strictObject({
@@ -54,10 +54,17 @@ const boardLine = z.strictObject({ price: z.int().min(-1).max(1), limit: nat.max
 const board = z.strictObject({
   tuanzi: boardLine,
   bun: boardLine,
+  special: boardLine.default({ price: 0, limit: 99 }),
   tea: boardLine,
   coffee: boardLine,
 })
-const counts = z.strictObject({ tuanzi: nat, bun: nat, tea: nat, coffee: nat })
+const counts = z.strictObject({
+  tuanzi: nat,
+  bun: nat,
+  special: nat.default(0),
+  tea: nat,
+  coffee: nat,
+})
 const bed = z.enum(['empty', 'planted', 'watered', 'mature'])
 const bun = z.enum(['light', 'generous'])
 const recipe = z.strictObject({
@@ -100,6 +107,7 @@ const record = z.strictObject({
     'shared',
     'garden',
     'trial',
+    'specialties',
     'supplier',
     'staff',
     'seeds',
@@ -117,7 +125,15 @@ const record = z.strictObject({
   beds: z.tuple([bed, bed]),
   recipes: z.array(recipe).max(2),
   trial: z.strictObject({ method: bun, stage: nat.max(3) }).nullable(),
-  stock: z.strictObject({ kit: nat, tea: nat, coffee: nat, flour: nat, seed: nat, scallion: nat }),
+  stock: z.strictObject({
+    kit: nat,
+    tea: nat,
+    coffee: nat,
+    flour: nat,
+    seed: nat,
+    scallion: nat,
+    noodleKit: nat.default(0),
+  }),
   cups: z.strictObject({ tea: nat, coffee: nat }),
   cash: nat,
   ledger: z.array(entry),
@@ -145,6 +161,7 @@ const record = z.strictObject({
     period,
     duration: nat.min(60).max(240),
     bun,
+    special: z.enum(specialties).default('youtiao'),
     board,
   }),
   sold: counts,
@@ -179,7 +196,7 @@ export function newGame(): World {
     beds: ['mature', 'empty'],
     recipes: [],
     trial: null,
-    stock: { kit: 1, tea: 2, coffee: 0, flour: 1, seed: 1, scallion: 0 },
+    stock: { kit: 1, tea: 2, coffee: 0, flour: 1, seed: 1, scallion: 0, noodleKit: 0 },
     cups: { tea: 0, coffee: 0 },
     cash: 12,
     ledger: [],
@@ -201,14 +218,16 @@ export function newGame(): World {
       period: 'morning',
       duration: 60,
       bun: 'light',
+      special: 'youtiao',
       board: {
         tuanzi: { price: 0, limit: 99 },
         bun: { price: 0, limit: 99 },
+        special: { price: 0, limit: 99 },
         tea: { price: 0, limit: 99 },
         coffee: { price: 0, limit: 99 },
       },
     },
-    sold: { tuanzi: 0, bun: 0, tea: 0, coffee: 0 },
+    sold: { tuanzi: 0, bun: 0, special: 0, tea: 0, coffee: 0 },
     anchors: { morning: null, afternoon: null },
     seats: [],
     visits: [],

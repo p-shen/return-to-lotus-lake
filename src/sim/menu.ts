@@ -1,0 +1,16 @@
+import { isSpecial } from '../content'
+import type { World, Food, Drink } from './model'
+
+export type Item = keyof World['plan']['board']
+const staples: Item[] = ['tuanzi', 'bun', 'tea', 'coffee']
+const expanded: Item[] = ['tuanzi', 'bun', 'special', 'tea', 'coffee']
+export const items = (w: World) => (w.town?.learned.length ? expanded : staples)
+export const product = (w: World, i: Item) =>
+  i === 'bun' ? w.plan.bun : i === 'special' ? w.plan.special : i
+export const itemFor = (m: Food | Drink): Item =>
+  m === 'light' || m === 'generous' ? 'bun' : isSpecial(m) ? 'special' : m
+export function recorded(w: World, m: Food | Drink) {
+  if (isSpecial(m)) return !!w.town?.learned.includes(m)
+  if (m === 'light' || m === 'generous') return w.recipes.some((r) => r.method === m)
+  return true
+}

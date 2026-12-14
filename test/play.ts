@@ -32,10 +32,10 @@ export function breakfast() {
   return until(play(ready, { type: 'open' }), (a) => a.tickets.length > 0)
 }
 
-import { places, route } from '../src/sim/map'
-export function walk(w: World, to: (typeof places)[number]['id']) {
+import { allSites, route } from '../src/sim/map'
+export function walk(w: World, to: (typeof allSites)[number]['id']) {
   if (w.panel) w = play(w, { type: 'panel', page: '' })
-  const end = places.find((p) => p.id === to)!.approach
+  const end = allSites.find((p) => p.id === to)!.approach
   for (const p of route(w, end)) {
     for (let i = 0; i < 250 && (w.x !== p.x || w.y !== p.y); i++) w = step(w, 0, 0, p)
   }
@@ -59,7 +59,7 @@ export function dayTwo() {
   return play(paid, { type: 'close' }, { type: 'rest' })
 }
 
-export function restock(w: World, item: 'kit' | 'tea' | 'coffee' | 'flour' | 'seed', count = 1) {
+export function restock(w: World, item: import('../src/content').Supply, count = 1) {
   return walk(play(walk(w, 'supplier'), { type: 'buy', item, count }), 'counter')
 }
 export function steam(w: World) {

@@ -9,12 +9,15 @@ import {
   afternoonStart,
   afternoonEnd,
 } from '../content'
+import { itemFor, product, recorded } from './menu'
 import { nearby, allSites, inTown } from './map'
 import type { Entry, World } from './model'
 
 export function reachable(w: World, panel: World['panel']) {
   const site = nearby(w)?.id
   switch (panel) {
+    case 'specialties':
+      return site === 'counter' && !!w.town
     case 'counter':
       return site === 'counter'
     case 'plan':
@@ -157,8 +160,8 @@ function plan(w: World) {
     if (t.preorder && (t.guest !== 'Household' || t.drink || t.price !== 6 || w.preorder))
       return false
     if (t.food) {
-      const item = t.food === 'tuanzi' ? 'tuanzi' : 'bun'
-      if (item === 'bun' && t.food !== w.plan.bun) return false
+      const item = itemFor(t.food)
+      if (t.food !== product(w, item) || !recorded(w, t.food)) return false
       if (!t.preorder) {
         if (t.price !== methods[t.food].price + plan.board[item].price) return false
         count[item] += t.qty
@@ -175,7 +178,24 @@ function plan(w: World) {
 }
 
 export function consistent(w: World) {
-  if (inTown(w) && !w.town) return false
+  if (
+    !w.town &&
+    (inTown(w) ||
+      w.stock.noodleKit ||
+      w.sold.special ||
+      w.plan.special !== 'youtiao' ||
+      w.plan.board.special.limit !== 99 ||
+      w.plan.board.special.price)
+  )
+    return false
+  if (w.town) {
+    const { learned, lesson } = w.town
+    if (new Set(learned).size !== learned.length) return false
+    if (learned.length && !learned.includes(w.plan.special)) return false
+    if (lesson && (w.service || w.panel !== 'specialties' || learned.includes(lesson.method)))
+      return false
+    if (w.sold.special && !learned.includes(w.plan.special)) return false
+  }
   if (w.town && (!w.story.meal || w.town.since < w.story.meal.day || w.town.since > w.day))
     return false
   if (!reachable(w, w.panel) || !plan(w) || !transactions(w)) return false
@@ -192,11 +212,7 @@ export function consistent(w: World) {
   )
     return false
   for (const l of w.lots) {
-    if (
-      !knownId(w, l.id, 'l') ||
-      l.cost !== methods[l.method].cost ||
-      (l.method !== 'tuanzi' && !w.recipes.some((r) => r.method === l.method))
-    )
+    if (!knownId(w, l.id, 'l') || l.cost !== methods[l.method].cost || !recorded(w, l.method))
       return false
   }
   return w.jobs.every(
@@ -204,6 +220,6 @@ export function consistent(w: World) {
       knownId(w, j.id, 'j') &&
       j.ready <= w.tick + methods[j.method].duration * minute &&
       j.cost === (j.commission ? 0 : methods[j.method].cost) &&
-      (!['light', 'generous'].includes(j.method) || w.recipes.some((r) => r.method === j.method)),
+      recorded(w, j.method),
   )
 }

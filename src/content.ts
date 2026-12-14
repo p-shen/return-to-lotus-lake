@@ -32,8 +32,25 @@ export const methods = {
     yield: 4,
     cost: 200,
   },
+  youtiao: { name: 'Youtiao', station: 'Fryer', duration: 14, price: 4, yield: 4, cost: 150 },
+  noodles: {
+    name: 'Rice noodles',
+    station: 'Assembly bench',
+    duration: 12,
+    price: 7,
+    yield: 3,
+    cost: 300,
+  },
   tea: { name: 'House tea', station: 'Kettle', duration: 4, price: 3, yield: 1, cost: 100 },
   coffee: { name: 'Simple coffee', station: 'Kettle', duration: 6, price: 4, yield: 1, cost: 200 },
+} as const
+
+export const specialties = ['youtiao', 'noodles'] as const
+export type Special = (typeof specialties)[number]
+export const isSpecial = (food: string): food is Special => specialties.some((s) => s === food)
+export const specialInputs = {
+  youtiao: 'flour',
+  noodles: 'noodleKit',
 } as const
 
 export function time(tick: number) {
@@ -50,6 +67,7 @@ export const supplies = {
   coffee: { name: 'Roasted coffee', price: 2, unit: '1 cup' },
   flour: { name: 'Flour', price: 6, unit: '1 batch' },
   seed: { name: 'Scallion seeds', price: 4, unit: '1 bed' },
+  noodleKit: { name: 'Rice noodle kit', price: 9, unit: '3 portions' },
 } as const
 export type Supply = keyof typeof supplies
 export const filling = {

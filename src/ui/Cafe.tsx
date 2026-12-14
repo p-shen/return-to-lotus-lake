@@ -78,6 +78,11 @@ export function Counter({ w }: { w: World }) {
       <p className="kicker">Family kitchen</p>
       <h2>Breakfast counter</h2>
       <Commission w={w} />
+      {w.town && (
+        <button className="soft" onClick={() => panel('specialties')}>
+          Town breakfasts
+        </button>
+      )}
       {!w.service && w.successful >= 2 && (
         <button className="soft" onClick={() => panel('staff')}>
           {w.helper.hired ? 'Staff & training' : 'Meet the assistant'}
