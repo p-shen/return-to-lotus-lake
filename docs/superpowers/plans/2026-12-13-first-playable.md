@@ -67,14 +67,14 @@ Paths are relative to the repository root. Tasks 2–8 describe future work. Tes
 
 **Files** — `src/save.ts`, `src/main.tsx`, `src/view.ts` and `test/save.test.ts`.
 
-- [ ] Install dexie, zod and a test IndexedDB adapter. Test load(db) and save(db,world,expectedRevision) asynchronously in test/save.test.ts. Round-trip a walk to the garden, reject truncated or version 99 snapshots without changing the record, and reject a stale second writer.
-- [ ] Run pnpm exec vitest run test/save.test.ts and verify the missing persistence fails.
-- [ ] Implement async load and save in src/save.ts returning status and revision, plus world on successful load. Validate with Zod and compare revision, rotate backup and write in one Dexie transaction. Add Playwright coverage for browser reload, save export and import.
+- [x] Install dexie, zod and a test IndexedDB adapter. Test load(db) and save(db,world,expectedRevision) asynchronously in test/save.test.ts. Round-trip a walk to the garden, reject truncated or version 99 snapshots without changing the record, and reject a stale second writer.
+- [x] Run pnpm exec vitest run test/save.test.ts and verify the missing persistence fails.
+- [x] Implement async load and save in src/save.ts returning status and revision, plus world on successful load. Validate with Zod and compare revision, rotate backup and write in one Dexie transaction. Add Playwright coverage for browser reload, save export and import.
 
-- [ ] Connect save triggers and a resume screen in main.tsx. Add invalid-reference, stale-revision and throwing-write cases to save.test.ts. Extend the validator alongside each subsequent state change.
-- [ ] Run `pnpm exec vitest run test/save.test.ts` and `pnpm test`. Expect zero failures.
-- [ ] Refresh mid-walk, restore the same coordinates and time, then try a second tab with stale data. Verify a visible conflict and intact first save.
-- [ ] Review the task diff and commit only its files with `git commit -m "Resume a walk safely"` after staging them.
+- [x] Connect save triggers and a resume screen in main.tsx. Add invalid-reference, stale-revision and throwing-write cases to save.test.ts. Extend the validator alongside each subsequent state change.
+- [x] Run `pnpm exec vitest run test/save.test.ts` and `pnpm test`. Expect zero failures.
+- [x] Refresh mid-walk, restore the same coordinates and time, then try a second tab with stale data. Verify a visible conflict and intact first save.
+- [x] Review the task diff and commit only its files with `git commit -m "Resume a walk safely"` after staging them.
 
 ### Task 3: Sell breakfast beside Grandma
 

@@ -1,9 +1,63 @@
 @import 'tailwindcss';
-body{background:#f7f1de;color:#23493e;font-family:system-ui,sans-serif}
-main{min-height:100vh;display:grid;place-items:center;padding:3vw}
-h1,h2{font:normal clamp(22px,3vw,38px) Georgia,serif}
-button{cursor:pointer;background:#254a40;color:#fff4ce;border-radius:2rem;padding:.5rem 1.1rem}
-button:hover{background:#943e2c}
-footer{font-size:14px}
-main{padding:2vh 3vw}
-main>div{width:min(94vw,calc((96vh - 108px) * 16 / 9))}
+body {
+  background: #f7f1de;
+  color: #23493e;
+  font-family: system-ui, sans-serif;
+}
+main {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 3vw;
+}
+h1,
+h2 {
+  font:
+    normal clamp(22px, 3vw, 38px) Georgia,
+    serif;
+}
+button {
+  cursor: pointer;
+  background: #254a40;
+  color: #fff4ce;
+  border-radius: 2rem;
+  padding: 0.5rem 1.1rem;
+}
+button:hover {
+  background: #943e2c;
+}
+footer {
+  font-size: 14px;
+}
+main {
+  padding: 2vh 3vw;
+}
+main > div {
+  width: min(94vw, calc((96vh - 108px) * 16 / 9));
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #1b383757;
+}
+.sheet {
+  background: #fff9e9;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  max-width: 32rem;
+  max-height: 96%;
+  overflow: auto;
+  box-shadow: 0 8px 32px #12292933;
+}
+.sheet button {
+  margin: 0.35rem 0.5rem 0.35rem 0;
+}
+.sheet label {
+  display: flex;
+  gap: 1rem;
+}
+.sheet p {
+  margin-block: 0.75rem;
+}
