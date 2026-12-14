@@ -62,7 +62,7 @@ export function Household({ w }: { w: World }) {
 }
 
 function Estimate({ w }: { w: World }) {
-  const { tickets, visits, sales, inputs, wages, operating } = forecast(w)
+  const { tickets, visits, sales, inputs, wages, operating, delayed, player } = forecast(w)
   const sign = operating > 0 ? '+' : operating < 0 ? '−' : ''
   return (
     <section className="estimate" aria-label="Service estimate">
@@ -78,11 +78,21 @@ function Estimate({ w }: { w: World }) {
       <small>
         {sales} sales · {coins(inputs)} ingredients · {wages} wages
       </small>
+      {delayed > 0 && (
+        <p className="loss">
+          {delayed} still waiting at close. Try a longer shift or a smaller menu.
+        </p>
+      )}
+      {w.plan.coverage === 'hour' && player > 0 && (
+        <p>
+          Return for {player} {player === 1 ? 'ticket' : 'tickets'} after the first hour.
+        </p>
+      )}
       <details>
         <summary>Visitor preferences</summary>
         <small>
-          Based on ready stock and prompt service. Batches still cooking and later purchases are
-          excluded.
+          Includes batches already cooking and the time your assistant needs. Assumes prompt service
+          when you’re at the counter.
         </small>
         {visits.map((v) => (
           <div key={v.at} className="forecast-visit">
@@ -90,7 +100,7 @@ function Estimate({ w }: { w: World }) {
               {time(v.at)} · {v.guest}
             </b>
             <small>{v.reason}</small>
-            <span>{v.order || 'Would pass'}</span>
+            <span>{v.waiting ? 'Unfinished' : v.order || 'Would pass'}</span>
           </div>
         ))}
       </details>

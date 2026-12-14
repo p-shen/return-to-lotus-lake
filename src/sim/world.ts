@@ -105,6 +105,7 @@ export function nextEvent(w: World) {
     ...(w.town?.craft.jobs ?? []).map((j) => j.ready),
     ...w.jobs.map((j) => j.ready),
     arrival,
+    w.shift?.until ?? 0,
     w.service?.until ?? 0,
   ]
   return Math.min(...ticks.filter((t) => t > w.tick && t <= night))

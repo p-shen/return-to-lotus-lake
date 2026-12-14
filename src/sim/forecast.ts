@@ -1,38 +1,67 @@
-import { methods, minute, wage } from '../content'
-import { forthcoming, preference, quoteVisit, starts } from './demand'
-import type { World } from './model'
-import { accept, ticketLines, total } from './tickets'
+import { minute } from '../content'
+import { forthcoming, preference, starts } from './demand'
+import type { World, Ticket } from './model'
+import { openService } from './service'
+import { step, waitFor } from './world'
+import { accept, brew, pack, handover, complete } from './tickets'
 
-// Keep each projected ticket outstanding, so later offers see exactly the
-// remaining stock and board limits. No payment, time or job touches the real world.
+// Assume immediate button presses when the player is responsible. A drink
+// still occupies the kettle and takes its actual preparation time.
+function promptService(w: World) {
+  for (;;) {
+    const next = w.tickets[0]
+    if (!next || next.cup === 'brewing') return w
+    const id = next.id
+    const accepted = next.actor ? w : accept(w, id, 'player')
+    const packed = next.food && !next.packed ? pack(accepted, id, 'player') : accepted
+    if (packed.tickets[0].cup === 'reserved') return brew(packed, id, 'player')
+    if (!complete(packed.tickets[0])) return packed
+    const sold = handover(packed, id, 'player')
+    if (sold === packed) return packed
+    w = sold.panel ? { ...sold, panel: '' } : sold
+  }
+}
+
+// Rehearse a single shift on an immutable branch. Use actual clocks, stations,
+// menu changes at the handover and capped demand. No IDs or receipts escape.
 export function forecast(w: World) {
-  const end = starts(w) + w.plan.duration * minute
-  let preview = w
-  let tickets = 0,
-    sales = 0,
-    inputs = 0
-  const wages = w.plan.coverage === 'self' ? 0 : wage
-  const visits = forthcoming(w)
-    .filter((v) => v.at < end)
-    .map((v) => {
-      const before = preview.tickets.length
-      preview = quoteVisit({ ...preview, tick: v.at }, v)
-      const t = preview.tickets[before]
-      if (t) {
-        tickets++
-        sales += total(t)
-        preview = accept(preview, t.id, 'player')
-        const reserved = preview.tickets[before]
-        for (const h of reserved.holds)
-          inputs += h.qty * preview.lots.find((l) => l.id === h.lot)!.cost
-        if (t.drink) inputs += methods[t.drink].cost
-      }
-      return {
-        guest: v.name,
-        at: v.at,
-        order: t ? ticketLines(t) : '',
-        reason: t?.preorder ? 'reserved household pickup' : preference(v),
-      }
-    })
-  return { visits, tickets, sales, inputs, wages, operating: (sales - wages) * 100 - inputs }
+  const start = starts(w)
+  const end = start + w.plan.duration * minute
+  const arrivals = forthcoming(w).filter((v) => v.at < end)
+  const ticketsByTime = new Map<number, Ticket>()
+  let preview = openService(waitFor({ ...w, panel: '' }, start))
+  while (preview.service && preview.tick < end) {
+    preview = step(preview, 0, 0)
+    const ticket = preview.tickets.at(-1)
+    if (ticket?.arrived === preview.tick) ticketsByTime.set(preview.tick, ticket)
+    if (!preview.shift && preview.tickets.length) preview = promptService(preview)
+  }
+  const receipts = preview.ledger.slice(w.ledger.length)
+  const payments = receipts.filter((e) => e.kind === 'sale')
+  const sales = payments.reduce((n, e) => n + e.delta, 0)
+  const inputs = payments.reduce((n, e) => n + e.cost, 0)
+  const wages = receipts.filter((e) => e.kind === 'wage').reduce((n, e) => n - e.delta, 0)
+  const player = payments.filter((e) => e.actor === 'player').length
+  const visits = arrivals.map((v) => {
+    const t = ticketsByTime.get(v.at)
+    const paid = t && payments.find((e) => e.key === 'sale/' + t.id)
+    const reason = t?.preorder ? 'reserved household pickup' : preference(v)
+    return {
+      guest: v.name,
+      at: v.at,
+      order: paid ? paid.detail.slice(v.name.length + ' • '.length) : '',
+      waiting: !!t && !paid,
+      reason: t && !paid ? reason + ' · still waiting at close' : reason,
+    }
+  })
+  return {
+    visits,
+    tickets: payments.length,
+    player,
+    delayed: ticketsByTime.size - payments.length,
+    sales,
+    inputs,
+    wages,
+    operating: (sales - wages) * 100 - inputs,
+  }
 }

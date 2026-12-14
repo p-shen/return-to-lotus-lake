@@ -96,7 +96,11 @@ export function App() {
                       w.service!.sold +
                       ' paid · until ' +
                       time(w.shift.until)
-                    : (ticket && !atCounter ? 'Waiting at counter · ' : '') +
+                    : (ticket && !atCounter
+                        ? 'Waiting at counter · '
+                        : w.plan.coverage === 'hour'
+                          ? 'Your turn · '
+                          : '') +
                       'Open until ' +
                       time(w.service!.until)}
               </div>

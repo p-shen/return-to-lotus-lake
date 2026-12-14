@@ -137,6 +137,35 @@ const visits: Record<Period, Visit[]> = {
 const pastries: [Food, number][] = townBakes.map((m) => [m, 7])
 const canalVisits: Record<Period, Visit[]> = {
   morning: [
+    {
+      name: 'Market porter',
+      offset: 75,
+      food: [
+        ['light', 6],
+        ['youtiao', 4],
+      ],
+      drink: [['tea', 4]],
+      dine: true,
+    },
+    {
+      name: 'Late breakfast',
+      offset: 103,
+      food: [
+        ['noodles', 8],
+        ['tuanzi', 6],
+      ],
+      dine: true,
+    },
+    { name: 'Reading group', offset: 135, drink: [['tea', 4]], dine: true },
+    {
+      name: 'Boat crew',
+      offset: 161,
+      qty: 2,
+      food: [
+        ['tuanzi', 6],
+        ['youtiao', 5],
+      ],
+    },
     { name: 'Ferry household', offset: 12, qty: 2, food: [['youtiao', 4]] },
     {
       name: 'Net mender',
@@ -158,6 +187,19 @@ const canalVisits: Record<Period, Visit[]> = {
     },
   ],
   afternoon: [
+    { name: 'Chess partners', offset: 72, food: pastries, drink: [['tea', 4]], dine: true },
+    {
+      name: 'Music teacher',
+      offset: 97,
+      food: [
+        ['light', 6],
+        ['generous', 6],
+      ],
+      drink: [['coffee', 5]],
+      dine: true,
+    },
+    { name: 'Ferry clerk', offset: 134, food: pastries, drink: [['coffee', 6]], dine: true },
+    { name: 'Last boat', offset: 162, drink: [['tea', 4]] },
     { name: 'Calligrapher', offset: 14, drink: [['tea', 5]], dine: true },
     { name: 'Tea reader', offset: 49, drink: [['tea', 4]], dine: true },
     { name: 'Book club', offset: 6, food: pastries, dine: true },

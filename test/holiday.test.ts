@@ -42,7 +42,11 @@ test('six real festival visitors, four seats and a takeaway overflow without flo
   expect(settled.seats).toEqual([])
   expect(settled.cash - prep.cash).toBe(26)
   expect(settled.lots.reduce((s, l) => s + l.qty, 0)).toBe(2)
-  expect(apply(settled, { type: 'open' })).toBe(settled)
+  const later = play(settled, { type: 'duration', minutes: 120 }, { type: 'open' })
+  const end = waitFor(later, later.service!.until)
+  expect(end.ledger.filter((e) => e.day === end.day && e.kind === 'sale')).toHaveLength(6)
+  expect(end.visits.filter((v) => v.name === 'Lantern painter')).toHaveLength(1)
+  expect(apply(end, { type: 'open' })).toBe(end)
   expect(reload(settled)).toEqual(settled)
 })
 test('each gathering adds a finite afternoon rush on both days and the extended coffee menu retains distinct arrival times', () => {
