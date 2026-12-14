@@ -55,14 +55,50 @@ export function createSound(manager: Phaser.Sound.WebAudioSoundManager) {
     dusk: bus(),
     signal: bus(),
   }
-  function play(name: Track, dest: GainNode, loop = false) {
-    const source = ctx.createBufferSource()
-    if (!buffers.has(name)) {
-      const data = makeTrack(name)
-      const buffer = ctx.createBuffer(1, data.length, sampleRate)
-      buffer.getChannelData(0).set(data)
-      buffers.set(name, buffer)
+  const pending = new Set<Track>()
+  let worker: Worker | undefined
+  let fallback = false
+  function releaseWorker() {
+    worker?.terminate()
+    worker = undefined
+    pending.clear()
+  }
+  function cache(name: Track, samples: Float32Array) {
+    const buffer = ctx.createBuffer(1, samples.length, sampleRate)
+    buffer.getChannelData(0).set(samples)
+    buffers.set(name, buffer)
+  }
+  function renderLoop(name: Track) {
+    if (pending.has(name)) return
+    try {
+      if (!worker) {
+        worker = new Worker(new URL('./score.worker.ts', import.meta.url), { type: 'module' })
+        worker.onmessage = ({ data }: MessageEvent<{ name: Track; samples: Float32Array }>) => {
+          if (!pending.delete(data.name)) return
+          cache(data.name, data.samples)
+          // Playback waits for the next active update. A scene may now be paused.
+          if (!pending.size) releaseWorker()
+        }
+        worker.onerror = (e) => {
+          e.preventDefault()
+          releaseWorker()
+          fallback = true
+        }
+      }
+      pending.add(name)
+      worker.postMessage(name)
+    } catch {
+      // Some hosts disallow workers. Keep audio available on the next frame.
+      releaseWorker()
+      fallback = true
     }
+  }
+  function play(name: Track, dest: GainNode, loop = false) {
+    if (!buffers.has(name)) {
+      if (loop && !fallback) return renderLoop(name)
+      cache(name, makeTrack(name))
+    }
+    const source = ctx.createBufferSource()
     source.buffer = buffers.get(name)!
     source.connect(dest)
     source.loop = loop
@@ -101,6 +137,7 @@ export function createSound(manager: Phaser.Sound.WebAudioSoundManager) {
       if (active && cue && levels.signal) play(cue, buses.signal)
     },
     dispose() {
+      releaseWorker()
       window.removeEventListener('blur', mute)
       document.removeEventListener('visibilitychange', mute)
       for (const source of loops.values()) {

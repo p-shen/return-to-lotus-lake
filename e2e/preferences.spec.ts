@@ -55,6 +55,23 @@ async function watchSounds(page: Page) {
 
 test('a real Web Audio graph plays loops and a single lid and sale chime', async ({ page }) => {
   const starts = await watchSounds(page)
+  const offThread: string[] = []
+  page.on('console', (msg) => {
+    if (msg.text().startsWith('samples-ready ')) offThread.push(msg.text().slice(14))
+  })
+  await page.addInitScript(() => {
+    // Listen for actual transferred samples. Loop playback alone also succeeds
+    // via the compatibility path and cannot prove the game thread stayed free.
+    const Renderer = window.Worker
+    window.Worker = class extends Renderer {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options)
+        this.addEventListener('message', ({ data }) => {
+          if (data.samples instanceof Float32Array) console.debug('samples-ready ' + data.name)
+        })
+      }
+    }
+  })
   const { click, start, wait, open, tea } = player(page)
   await start()
   await click(/Breakfast counter/)
@@ -64,12 +81,31 @@ test('a real Web Audio graph plays loops and a single lid and sale chime', async
   await open()
   await tea()
   await expect.poll(() => starts.filter((s) => s === 'cue 1.50').length).toBe(1)
-  expect(starts.filter((s) => s.startsWith('loop'))).toEqual([
-    'loop 13.00',
-    'loop 17.00',
-    'loop 48.00',
-  ])
+  await expect.poll(() => offThread).toEqual(['kitchen', 'water', 'music'])
+  await expect
+    .poll(() => starts.filter((s) => s.startsWith('loop')))
+    .toEqual(['loop 13.00', 'loop 17.00', 'loop 48.00'])
   expect(starts.filter((s) => s === 'cue 0.68')).toHaveLength(2)
+})
+
+test('a browser that forbids workers still has music and an interactive counter', async ({
+  page,
+}) => {
+  const starts = await watchSounds(page)
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'Worker', {
+      value: class {
+        constructor() {
+          throw new DOMException('Worker disallowed', 'SecurityError')
+        }
+      },
+    })
+  })
+  const { start, click } = player(page)
+  await start()
+  await click(/Breakfast counter/)
+  await expect(page.getByRole('dialog')).toContainText('Breakfast counter')
+  await expect.poll(() => starts.filter((s) => s === 'loop 48.00')).toHaveLength(1)
 })
 
 test('stay out for the lanterns, walk at night and rest when ready', async ({ page }) => {
