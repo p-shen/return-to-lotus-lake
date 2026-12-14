@@ -61,3 +61,33 @@ Asset [canal.webp](../../public/art/canal.webp). The reference is the original c
 > Top 34% is built waterfront and rooftops. On upper LEFT a small open-front BOOKBINDERY with shelves of thread-bound books, hanging brushes, unlettered papers and rolls of indigo cloth. Upper CENTER, a narrow footpath leads away between white walls into distant alleys and leafy trees. Upper RIGHT is a small hillside kitchen allotment with ONE pear tree, rows of tea shrubs and upright tan grain, bamboo fence and tiny glass growing frame. Roof edges at very top. No mountains. No sky.
 > Across the entire MIDDLE, between 36% and 66% of height, a broad uninterrupted pedestrian lane of sun-warmed pale cobbles going from left edge to right. Keep this playable band empty and entirely WALKABLE, with only a few dappled willow shadows. No lampposts or objects across the walkway.
 > BOTTOM third shows a clear blue-green canal running horizontally ACROSS the painting. On left at 18% across, a BOATWRIGHT'S wood landing and a little half-built traditional wooden boat resting on a timber frame at the water edge with wood shavings and hand tools. Centered 51% across a pale grey arched stone footbridge leads from the empty walking lane down toward camera across the canal and off bottom edge. Right at 81% across, large lotus cove with broad leaves, pink lotus blossoms, a few seed pods and stone steps down to a low bank, a small willow. Scenery remains simple and legible from a distance. Lovely small details that invite someone to spend time here. Distinct silhouettes. Poetic summer morning, original and painterly.
+
+## Four seasons by the water
+
+The two summer backgrounds are also the sole visual references for their corresponding autumn, winter and spring paintings. Each scene uses the same 960 by 540 logical canvas and Tiled approach points. Load one variant on arrival, keeping the last view of that place until its replacement is decoded. Draw rain, flurries, petals, falling leaves, ripples, steam and the evening light from the simulation clock. A still frame is available in reduced motion mode.
+
+Each prompt joins the shared direction below, one location constraint and one seasonal instruction. These are fictional seasons for the game.
+
+> Illustration-story, seasonal paintover. EDIT the supplied original Return to Lotus Lake game background, into a beautiful AUTUMN variant. Full bleed 16:9 landscape. This art sits under FIXED sprites and collision rectangles. Trace and preserve the entire layout exactly. NO zoom, crop, camera move, mirroring or extra perspective. Same exact outline and pixel position for all buildings, props, paths, water edges. Keep the same fine brown painted line, exquisite handmade gouache texture and natural Chinese small lakeside village character. Keep the empty paved playable middle and foreground completely clear. No people, characters, animals, text, writing, symbols, logos, signs, borders or UI. Soft directional day light, luminous and colorful. Only seasonal changes to vegetation, surfaces, light and atmosphere.
+
+> Preserve this exact breakfast stall, jars, steamer, fire, lanterns, food cart, stools, tea tables, boat, bench, watering can, and TWO small EMPTY rectangular bare dark brown SOIL beds at far right. The beds must remain empty, distinct and in exactly their current places so the player can plant. Keep the paving clear all the way to the bottom edge.
+
+> Preserve this exact bookbinder storefront, tiny glass frame, pear tree, horizontal walkable paving band, alley, boatshed, wooden boat frame on its jetty, pale stone bridge and steps to the canal, with NO repositioning. Leave all walkable paving clear.
+
+### Autumn
+
+[Courtyard](../../public/art/courtyard-autumn.webp) and [canal](../../public/art/canal-autumn.webp)
+
+> A gentle mid autumn. Golden ginkgo and quince leaves, copper vines, warm amber and muted russet foliage interspersed with rich evergreen teal shadows, a few crisp red-orange maple leaves caught at edges, pale reed plumes bending over jade water. Autumn lotus has lost all its pink flowers and is now a few broad, curling bronze pads and dry dark seedpods. No summer blossoms. Hazy golden sun and shimmer of cool lake. Avoid a blanket sepia or orange filter. Retain clean warm beige stones, off-white walls and blue roofs.
+
+### Winter
+
+[Courtyard](../../public/art/courtyard-winter.webp) and [canal](../../public/art/canal-winter.webp)
+
+> A crisp winter morning by a southern Chinese lake. An overnight LIGHT dusting of fresh white snow on blue-grey roofs, branch tops, shrub tops and grassy edges. Delicate bare willow branches, dark tea shrubs, softly golden straw, a few red winter berries, no flowers, no fruit on trees. The lotus plants are gone, a few brown seed stalks rise from rippling cold blue open water. Bare snow-free paving, slightly damp; snow brushed clear of all wood surfaces, all walking paths, and garden soil. Airy cool mist with warm low sun casting pale gold rays and long soft lilac shadows. Red lanterns and inviting honey-colored wood glow against the cool. No falling snow, no ice.
+
+### Spring
+
+[Courtyard](../../public/art/courtyard-spring.webp) and [canal](../../public/art/canal-spring.webp)
+
+> A bright early spring day after the rains. Pale pink peach blossoms and white pear flowers instead of any fruit, willow branches sprouting fresh lime leaves, young green grass, tender tea shoots, little spring wildflowers at the edges. Clear celadon water with a few SMALL young leaf pads, no pink lotus flowers yet. Fresh mossy stones, mist in the distance, luminous pale sunlight, delicate shadows, colors of cream plaster, turquoise, cherry pink and fresh jade. No fruit, no tall mature grain, no autumn foliage.

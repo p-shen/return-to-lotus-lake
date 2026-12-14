@@ -1,4 +1,5 @@
 import type Phaser from 'phaser'
+import { calendar } from '../sim/calendar'
 import { inTown, townPlaces } from '../sim/map'
 import type { World } from '../sim/model'
 
@@ -28,21 +29,43 @@ function streetPlan(scene: Phaser.Scene) {
 }
 
 export function scenery(scene: Phaser.Scene) {
-  scene.add.image(480, 270, 'lake').setDisplaySize(960, 540).setDepth(-2)
-  let visited = false
+  const yard = scene.add.image(480, 270, 'lake').setDisplaySize(960, 540).setDepth(-2)
+  let lane: Phaser.GameObjects.Image | undefined
+  let removePlan: (() => void) | undefined
+  const requested = new Set<string>()
+  let current = ''
+  let street = false
+
+  function display(id: string) {
+    if (current !== id) return
+    if (!street) yard.setTexture(id).setDisplaySize(960, 540)
+    else if (lane) lane.setTexture(id).setDisplaySize(960, 540)
+    else {
+      lane = scene.add.image(1440, 270, id).setDisplaySize(960, 540).setDepth(-2)
+      removePlan?.()
+      removePlan = undefined
+    }
+  }
+
+  scene.load.maxRetries = 0
+  scene.load.on('filecomplete', display)
+  scene.events.once('shutdown', () => scene.load.off('filecomplete', display))
   return (w: World) => {
-    const street = inTown(w)
+    const { season } = calendar(w)
+    street = inTown(w)
+    const area = street ? 'canal' : 'courtyard'
+    const key = season === 'summer' ? (street ? 'canal' : 'lake') : area + '-' + season
+    if (key === current) return
+    current = key
     scene.cameras.main.centerOn(street ? 1440 : 480, 270)
-    if (!street || visited) return
-    visited = true
-    const removePlan = streetPlan(scene)
-    scene.load.maxRetries = 0
-    scene.load.image('canal', '/art/canal.webp')
-    scene.load.once('complete', () => {
-      if (!scene.textures.exists('canal')) return
-      scene.add.image(1440, 270, 'canal').setDisplaySize(960, 540).setDepth(-2)
-      removePlan()
-    })
+    if (scene.textures.exists(key)) {
+      display(key)
+      return
+    }
+    if (street && !lane && !removePlan) removePlan = streetPlan(scene)
+    if (requested.has(key)) return
+    requested.add(key)
+    scene.load.image(key, '/art/' + key + '.webp')
     scene.load.start()
   }
 }
