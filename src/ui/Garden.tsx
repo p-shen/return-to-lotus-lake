@@ -1,3 +1,4 @@
+import { Deliveries } from './Delivery'
 import { Dish } from './Dish'
 import { StopBy } from './Routines'
 import { marketGoods, forSale, stockName, prices } from '../sim/cart'
@@ -79,6 +80,7 @@ export function Supplier({ w }: { w: World }) {
       </p>
       <h2>The morning cart</h2>
       <p>{spendable(w)} coins available · Purchases go straight to the kitchen.</p>
+      <Deliveries w={w} />
       {(Object.keys(supplies) as Supply[]).map((item) => {
         if (!w.town && item === 'noodleKit') return null
         const s = supplies[item]

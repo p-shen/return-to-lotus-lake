@@ -232,6 +232,12 @@ export function AfterVisit({ w }: { w: World }) {
         </div>
       </div>
       <blockquote>{scene(w, who)}</blockquote>
+      {who === 'supplier' && w.town!.routines.supplier!.visits === 1 && (
+        <p>
+          “I go right past your kitchen. Stop by the cart if you’d like to leave a standing order
+          for the mornings.”
+        </p>
+      )}
       {who === 'grandma' && w.shift && (
         <p>“Hear the kettle? Your assistant has it. We can sit here a little longer.”</p>
       )}

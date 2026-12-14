@@ -1,4 +1,5 @@
 import { grandmaPlace, catchUp, type VisitAction } from './routines'
+import { arrange, deliver, type DeliveryAction } from './delivery'
 import { market, type MarketAction } from './cart'
 import { kitchen, type KitchenAction } from './cook'
 import { gather, type TableAction } from './table'
@@ -61,6 +62,7 @@ export type Action =
   | TableAction
   | KitchenAction
   | MarketAction
+  | DeliveryAction
   | VisitAction
   | BedAction
   | { type: 'buy'; item: Supply; count: number }
@@ -84,7 +86,7 @@ export function step(w: World, dx: number, dy: number, to?: Point): World {
 
 function rest(w: World): World {
   const a = finishDay(closeService(w))
-  return {
+  return deliver({
     ...a,
     x: 400,
     y: 330,
@@ -102,7 +104,7 @@ function rest(w: World): World {
     plan: { ...a.plan, period: 'morning', coverage: 'self' },
     jobs: a.jobs.map((j) => ({ ...j, ready: j.ready - a.tick })),
     message: 'A fresh morning at the lake.',
-  }
+  })
 }
 
 // A deliberate wait follows exactly the same path as ordinary active time.
@@ -261,6 +263,8 @@ export function apply(w: World, a: Action): World {
       return share(w, a)
     case 'visitNeighbor':
       return catchUp(w, a, waitFor)
+    case 'standing':
+      return arrange(w, a.list)
     case 'market':
       return at === 'supplier' ? market(w, a) : w
     case 'buy':

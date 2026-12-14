@@ -285,6 +285,7 @@ export function consistent(w: World) {
   )
     return false
   if (w.town) {
+    if (w.town.standing && !w.town.routines.supplier) return false
     if (!landValid(w) || !validWorkshop(w)) return false
     if (installed(w, 'press') && (!installed(w, 'glasshouse') || !installed(w, 'roaster')))
       return false

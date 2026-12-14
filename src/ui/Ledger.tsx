@@ -1,3 +1,4 @@
+import { Tomorrow } from './Delivery'
 import { CookButton } from './Cook'
 import { JoinTable } from './Table'
 import { FamilyButton } from './GrowingUp'
@@ -177,6 +178,7 @@ export function Home({ w }: { w: World }) {
             : 'Tomorrow morning · 3 portions promised to the household.'}
         </p>
       )}
+      <Tomorrow w={w} />
       {w.lots.some((l) => l.born < w.day) && <p>Stored portions from yesterday expire tonight.</p>}
       {anyWork(w) && <p>Running batches will pick up at 06:00 tomorrow.</p>}
       <div className="actions">
