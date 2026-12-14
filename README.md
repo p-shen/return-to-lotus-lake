@@ -44,4 +44,4 @@ The [handoff](docs/lotus-lake/conversation-handoff.md) records user decisions. T
 
 Phaser 4 draws a Tiled neighborhood. React and Tailwind render the prompts, dialogue and planning views. A Zustand session bridges them to the TypeScript rules in `src/sim/`. The fixed-step clock lives in `src/runtime.ts`, working prices and timings in `src/content.ts` and the validated Dexie save book in `src/save.ts`. See the [engineering notes](docs/lotus-lake/implementation.md) for timing, persistence and extension points.
 
-Family-specific preparations and names remain open. The illustrations, dialogue, menu tuning and chapter timing are prototype decisions. There is no combat, aquarium or raw-produce shipping economy.
+The [family table](docs/lotus-lake/family-table.md) records the confirmed tuanzi, flat beef noodles and hotpot details, including grass carp. Names, the tuanzi shape and its precise meat remain open. The illustrations, dialogue, menu tuning and chapter timing are prototype decisions. There is no combat, aquarium or raw-produce shipping economy.

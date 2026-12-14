@@ -44,4 +44,4 @@ Snapshots validate positions, panel prerequisites, ID sequence, dates, prices, c
 
 ## Design boundaries
 
-The brief’s four-item introduction is a complete playable path. The planned day count is an observation window. A quick route and a much later meal both work. Exact tuanzi, noodle and hotpot preparations and family names require confirmation before specific recipe text or final art. A test can verify that the assistant worked while a player left. It cannot verify that a player *wanted* to leave.
+The brief’s four-item introduction is a complete playable path. The planned day count is an observation window. A quick route and a much later meal both work. The [family table](family-table.md) updates the handoff with the player’s confirmed preparations. Family names, tuanzi shape and the precise meat in the filling remain open. A test can verify that the assistant worked while a player left. It cannot verify that a player *wanted* to leave.

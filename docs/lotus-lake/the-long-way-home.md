@@ -25,7 +25,7 @@ These are fictional town events. The invitation recurs. A missed date never ends
 
 ## The kitchen after familiar breakfasts
 
-Learn youtiao and rice noodles as two distinct station flows. The first involves a fryer batch, the second a small assembly bench. Use a plain preparation kit for family ingredients. Keep the exact noodle preparation and tuanzi and hotpot details open. Selling another dish should force a choice about preparation time, shelf space or who will buy it.
+Learn youtiao and rice noodles as two distinct station flows. The first involves a fryer batch, the second a small assembly bench. The player later clarified the [family dishes](family-table.md). Use a kit for inventory and show the actual ingredients at the counter. Offer tuanzi steamed or pan-fried and serve the flat noodles with stewed beef in light, non-spicy beef-bone broth. Selling another dish should force a choice about preparation time, shelf space or who will buy it.
 
 Keep only three food lines and two drink lines active. The third food line is a daily choice. A new household may buy several pieces of youtiao, while a later diner hopes to collect noodles. The original household’s two-portion habit and three-portion guest promise still work. A preference preview should tell the player when a price or specialty means a visitor will pass. Keep techniques in the recipe book even when the item is off the board.
 

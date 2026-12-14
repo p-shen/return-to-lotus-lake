@@ -57,7 +57,7 @@ The clock runs during walking, production and pickup. Freeze the entire world in
 
 ## A small test economy
 
-Start with 12 coins, one tuanzi batch kit, two portions of tea leaves, one flour lot and a seed packet. The kit abstracts the family recipe. Costs below are coins and durations are game minutes. Include consumables in the stated unit costs. One seed packet costs four, so each harvested scallion carries one coin.
+Start with 12 coins, one tuanzi batch kit, two portions of tea leaves, one flour lot and a seed packet. The kit groups the ingredients in the [family recipe](family-table.md). The steamer and the skillet use the same kit. Costs below are coins and durations are game minutes. Include consumables in the stated unit costs. One seed packet costs four, so each harvested scallion carries one coin.
 
 | Method | Inputs and batch cost | Yield | Duration | Low / usual / high per portion |
 |---|---|---:|---:|---|
