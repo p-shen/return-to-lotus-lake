@@ -1,0 +1,100 @@
+import { useEffect } from 'react'
+import { start } from '../view'
+import { inspect, mode, panel, useHud } from '../game/session'
+import { nearby } from '../sim/world'
+import { time, night } from '../content'
+import { SaveMenu } from './SaveMenu'
+import { Chapter } from './Chapter'
+import { Icon } from './Icons'
+import { Jobs, TicketCard, Wait } from './Cafe'
+
+export function App() {
+  useEffect(start, [])
+  const { world: w, ready, mode: state, unsaved } = useHud()
+  const place = nearby(w)
+  const active = ready && state === 'live'
+  const service = !!w.service
+  const ticket = w.tickets[0]
+  const atCounter = place?.id === 'counter'
+  return (
+    <div className="game">
+      <div id="world" className="absolute inset-0" />
+      {(!ready || state === 'loading') && <div className="loading">Opening the courtyard…</div>}
+      <header>
+        <div className="hud date">
+          <Icon name={w.tick >= 720 * 30 ? 'moon' : 'sun'} />
+          <div>
+            <span>Late summer · Day {w.day}</span>
+            <time>{time(w.tick)}</time>
+          </div>
+        </div>
+        <div className="tools">
+          <div className="hud cash">
+            <Icon name="coin" />
+            {w.cash}
+          </div>
+          {unsaved && <strong>Unsaved</strong>}
+          {active && (
+            <button
+              className="hud"
+              aria-label="Pause"
+              title="Pause & save · Esc"
+              onClick={() => mode('pause')}
+            >
+              <Icon name="pause" />
+            </button>
+          )}
+        </div>
+      </header>
+      {active && !w.panel && (
+        <>
+          <div className="activity">
+            {service && (
+              <div className="hud">
+                {ticket && !atCounter ? 'Waiting at counter · ' : ''}Open until{' '}
+                {time(w.service!.until)}
+              </div>
+            )}
+            {!!w.jobs.length && (
+              <div className="hud">
+                <Jobs w={w} />
+              </div>
+            )}
+            {!w.jobs.length && !service && w.message && <p className="hint">{w.message}</p>}
+            {w.tick === night && <div className="hud">Nightfall · Return home to rest</div>}
+          </div>
+          <footer>
+            <button className="hud" onClick={() => panel('journal')}>
+              <Icon name="book" />
+              Ledger
+            </button>
+            <div className="center">
+              {ticket && atCounter ? (
+                <TicketCard w={w} />
+              ) : (
+                <>
+                  {place && (
+                    <button onClick={inspect}>
+                      <kbd>E</kbd>
+                      {place.name}
+                    </button>
+                  )}
+                  <Wait w={w} />
+                </>
+              )}
+              {!service && !w.jobs.length && w.day === 1 && (
+                <small>WASD or arrows to walk · E to visit · Esc to pause</small>
+              )}
+            </div>
+            <button className="hud" onClick={() => panel('home')}>
+              <Icon name="home" />
+              Home
+            </button>
+          </footer>
+        </>
+      )}
+      {active && w.panel && <Chapter w={w} />}
+      <SaveMenu />
+    </div>
+  )
+}

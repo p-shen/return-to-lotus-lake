@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { newGame, step } from '../src/sim/world'
+import { begun as newGame } from './play'
+import { step } from '../src/sim/world'
 import { openLake, load, save, recover, decode, encode } from '../src/save'
 
 let db: ReturnType<typeof openLake>

@@ -1,51 +1,104 @@
-export const places = [
-  {
-    name: 'Breakfast counter',
-    x: 125,
-    y: 150,
-    w: 330,
-    h: 134,
-    text: 'Grandma has left the bamboo steamers here. A wisp of tea still scents the air.',
-  },
-  {
-    name: 'Kitchen garden',
-    x: 690,
-    y: 270,
-    w: 180,
-    h: 116,
-    text: 'The scallions have filled out. There’s room for another row along the edge.',
-  },
-  {
-    name: 'Lakeside bench',
-    x: 535,
-    y: 188,
-    w: 106,
-    h: 32,
-    text: 'A breeze turns the lotus leaves silver. From here you can hear the kettle in the courtyard.',
-  },
-  {
-    name: 'Supplier',
-    x: 72,
-    y: 358,
-    w: 110,
-    h: 68,
-    text: 'Sacks of flour and tins of tea wait in the shade.',
-  },
-]
-export const newGame = () => ({ x: 400, y: 330, tick: 0, panel: '' as '' | 'inspect' })
-export type World = ReturnType<typeof newGame>
-function distance(x: number, y: number, p: (typeof places)[number]) {
-  return Math.hypot(Math.max(0, p.x - x, x - p.x - p.w), Math.max(0, p.y - y, y - p.y - p.h))
+import { minute, morningStart, night } from '../content'
+import { move, nearby, moveAtMost, type Point } from './map'
+import { type World, type Food } from './model'
+import { startBatch, finishDue } from './production'
+import {
+  accept,
+  pack,
+  brew,
+  handover,
+  cancel,
+  openService,
+  closeService,
+  serviceTick,
+} from './service'
+
+export { newGame, type World } from './model'
+export { free, nearby, places } from './map'
+export type Action =
+  | { type: 'tick' }
+  | { type: 'panel'; page: World['panel'] }
+  | { type: 'handover' | 'rest' | 'open' | 'close' | 'wait' }
+  | { type: 'batch'; method: Food }
+  | { type: 'accept' | 'pack' | 'brew' | 'serve' | 'cancel'; id: string }
+
+export function step(w: World, dx: number, dy: number, to?: Point): World {
+  if (w.panel) return w
+  const point = to ? moveAtMost(w, to) : dx || dy ? move(w, dx, dy) : null
+  if (w.tick === night) return point ? { ...w, ...point } : w
+  const next = { ...w, ...point, tick: w.tick + 1 }
+  return serviceTick(finishDue(next))
 }
-export function nearby({ x, y }: World) {
-  return places.find((p) => distance(x, y, p) < 55)
+
+function rest(w: World): World {
+  const a = closeService(w)
+  return {
+    ...a,
+    x: 400,
+    y: 330,
+    panel: '',
+    day: a.day + 1,
+    tick: 0,
+    openedToday: false,
+    jobs: a.jobs.map((j) => ({ ...j, ready: j.ready - a.tick })),
+    message: 'A fresh morning at the lake.',
+  }
 }
-export function free(x: number, y: number) {
-  return x >= 54 && x <= 906 && y >= 177 && y <= 462 && places.every((p) => distance(x, y, p) > 10)
+
+// A deliberate wait follows exactly the same path as ordinary active time.
+export function waitFor(w: World, target: number) {
+  let next = w
+  while (!next.panel && next.tick < target && next.tick < night) next = step(next, 0, 0)
+  return next
 }
-export function step(w: World, dx: number, dy: number): World {
-  const speed = 8 / (Math.hypot(dx, dy) || 1)
-  const x = free(w.x + dx * speed, w.y) ? w.x + dx * speed : w.x
-  const y = free(x, w.y + dy * speed) ? w.y + dy * speed : w.y
-  return { ...w, x, y, tick: Math.min(28800, w.tick + 1) }
+export function nextEvent(w: World) {
+  const arrival = w.service ? w.service.start + 5 * minute : 0
+  const ticks = [...w.jobs.map((j) => j.ready), arrival, w.service?.until ?? 0]
+  return Math.min(...ticks.filter((t) => t > w.tick && t <= night))
+}
+export function apply(w: World, a: Action): World {
+  const at = nearby(w)?.id
+  if (w.panel === 'intro' || w.panel === 'ask') {
+    if (a.type === 'handover')
+      return { ...w, panel: '', message: 'Grandma has set a steamer and tea by the counter.' }
+    if (a.type === 'panel' && a.page === 'ask') return { ...w, panel: 'ask' }
+    return w
+  }
+  switch (a.type) {
+    case 'handover':
+      return w
+    case 'tick':
+      return step(w, 0, 0)
+    case 'panel':
+      return { ...w, panel: a.page }
+    case 'rest':
+      return rest(w)
+    case 'wait': {
+      const target = nextEvent(w)
+      return Number.isFinite(target) ? waitFor({ ...w, panel: '' }, target) : w
+    }
+    case 'close':
+      return w.service ? closeService({ ...w, panel: '' }) : w
+  }
+  if (at !== 'counter') return w
+  switch (a.type) {
+    case 'batch':
+      return startBatch(w, a.method)
+    case 'open': {
+      const active: World = { ...w, panel: '' }
+      const ready = waitFor(active, morningStart)
+      const opened = openService(ready)
+      return opened === ready ? w : opened
+    }
+    case 'accept':
+      return accept(w, a.id, 'player')
+    case 'pack':
+      return pack(w, a.id, 'player')
+    case 'brew':
+      return brew(w, a.id, 'player')
+    case 'serve':
+      return handover(w, a.id, 'player')
+    case 'cancel':
+      return cancel(w, a.id)
+  }
 }

@@ -80,7 +80,7 @@ Paths are relative to the repository root. Tasks 2–8 describe future work. Tes
 
 **Files** — `src/sim/production.ts`, `src/sim/service.ts`, `src/sim/world.ts`, `src/content.ts`, `src/view.ts`, `src/main.tsx`, `src/save.ts`, `test/play.ts` and `test/service.test.ts`.
 
-- [ ] Add this test to `test/service.test.ts` with the referenced imports and fixtures.
+- [x] Add this test to `test/service.test.ts` with the referenced imports and fixtures.
 
 ```ts
 test('reserve the last portion once', () => {
@@ -94,12 +94,12 @@ test('reserve the last portion once', () => {
 })
 ```
 
-- [ ] Run `pnpm exec vitest run test/service.test.ts`. Expect failure at the missing feature or assertion.
-- [ ] Define lastPortionFixture() with two competing one-portion requests and one ready lot. In production.ts startBatch(world,methodId,actorId) → World consumes inputs once and reserves one output slot. finishDue(world) → World converts running to complete once. Reject a full station before consumption. Running work survives leaving and cannot be cancelled.
-- [ ] In service.ts accept and handover take (world,ticketId,actorId) → World. Move offered → reserved → ready → paid. Reserve food and drink inputs together, transfer the latter into the timed drink job, link its cup to the ticket. Cancellation releases holds, retains produced stock and never refunds consumed inputs. Add a provisional handover scene, starter supplies, steamer, tea, visible pickup ticket and one-action payment. Extend save tests across job completion and payment.
-- [ ] Run `pnpm exec vitest run test/service.test.ts` and `pnpm test`. Expect zero failures.
-- [ ] Serve tuanzi and tea with Grandma. Reload before and after handover. Confirm one batch, one receipt and one household departure.
-- [ ] Review the task diff and commit only its files with `git commit -m "Sell breakfast beside Grandma"` after staging them.
+- [x] Run `pnpm exec vitest run test/service.test.ts`. Expect failure at the missing feature or assertion.
+- [x] Define lastPortionFixture() with two competing one-portion requests and one ready lot. In production.ts startBatch(world,methodId,actorId) → World consumes inputs once and reserves one output slot. finishDue(world) → World converts running to complete once. Reject a full station before consumption. Running work survives leaving and cannot be cancelled.
+- [x] In service.ts accept and handover take (world,ticketId,actorId) → World. Move offered → reserved → ready → paid. Reserve food and drink inputs together, transfer the latter into the timed drink job, link its cup to the ticket. Cancellation releases holds, retains produced stock and never refunds consumed inputs. Add a provisional handover scene, starter supplies, steamer, tea, visible pickup ticket and one-action payment. Extend save tests across job completion and payment.
+- [x] Run `pnpm exec vitest run test/service.test.ts` and `pnpm test`. Expect zero failures.
+- [x] Serve tuanzi and tea with Grandma. Reload before and after handover. Confirm one batch, one receipt and one household departure.
+- [x] Review the task diff and commit only its files with `git commit -m "Sell breakfast beside Grandma"` after staging them.
 
 ### Task 4: Grow and record a scallion bun
 

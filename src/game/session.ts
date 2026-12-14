@@ -1,7 +1,9 @@
 import { create } from 'zustand'
+import { type Point, route, pointOfInterest } from '../sim/map'
+
 import { createClock } from '../runtime'
 import { openLake, load, save, encode, recover, decode } from '../save'
-import { newGame, step, nearby, type World } from '../sim/world'
+import { newGame, step, nearby, apply, type Action, type World } from '../sim/world'
 
 type Mode = 'loading' | 'resume' | 'pause' | 'live' | 'conflict' | 'blocked' | 'error' | 'restore'
 type Hud = {
@@ -34,14 +36,28 @@ export const useHud = create<Hud>(() => ({
 }))
 export const current = () => world
 
-export function mode(next: Mode, status = '') {
+let path: Point[] = []
+let visit = false
+export function stop() {
+  path = []
+  visit = false
   held.clear()
+}
+export function travel(x: number, y: number) {
+  if (world.panel || useHud.getState().mode !== 'live') return
+  stop()
+  const site = pointOfInterest(x, y)
+  visit = !!site
+  path = route(world, site?.approach ?? { x, y })
+}
+export function mode(next: Mode, status = '') {
+  stop()
   clock.pause('overlay', next !== 'live')
   useHud.setState({ mode: next, status, world })
 }
 
 function replace(w: World) {
-  held.clear()
+  stop()
   world = w
   clock.pause('panel', !!world.panel)
   useHud.setState({ world })
@@ -156,22 +172,54 @@ export async function restore() {
 export function cancelRestore() {
   mode(blocked !== undefined ? 'blocked' : 'pause')
 }
-export function panel(next: World['panel']) {
+export function act(command: Action) {
   if (useHud.getState().mode !== 'live') return
-  replace({ ...world, panel: next })
+  const result = apply(world, command)
+  if (result === world) return
+  replace(result)
   void checkpoint()
 }
-export function inspect() {
-  if (!world.panel && nearby(world)) panel('inspect')
+export function panel(page: World['panel']) {
+  act({ type: 'panel', page })
 }
+export function inspect() {
+  const target = nearby(world)
+  if (!world.panel && target) panel(target.id === 'counter' ? 'counter' : 'inspect')
+}
+export function back() {
+  if (!world.panel) mode('pause')
+  else if (world.panel === 'intro' || world.panel === 'ask') mode('pause')
+  else if (world.panel === 'plan') panel('counter')
+  else panel('')
+}
+
 export function advance(count: number, dx: number, dy: number) {
   const before = world
-  for (let i = 0; i < count; i++) world = step(world, dx, dy)
+  if (dx || dy) path = []
+  for (let i = 0; i < count; i++) {
+    const p = path[0],
+      prev = world
+    world = step(world, dx, dy, p)
+    if (p && world.x === p.x && world.y === p.y) {
+      path.shift()
+      if (!path.length && visit) {
+        inspect()
+        break
+      }
+    } else if (p && prev.x === world.x && prev.y === world.y) stop()
+  }
+  const changed =
+    world.jobs !== before.jobs ||
+    world.tickets !== before.tickets ||
+    world.service !== before.service ||
+    world.panel !== before.panel
   if (
+    changed ||
     Math.floor(world.tick / 30) !== Math.floor(before.tick / 30) ||
     nearby(world) !== nearby(before)
   ) {
-    useHud.setState({ world })
+    if (before.panel !== world.panel) replace(world)
+    else useHud.setState({ world })
   }
-  if (world.tick - lastAttempt >= 100) void checkpoint()
+  if (changed || world.tick - lastAttempt >= 100) void checkpoint()
 }

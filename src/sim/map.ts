@@ -1,0 +1,108 @@
+import layout from '../maps/courtyard.json'
+
+export type Point = { x: number; y: number }
+const labels = {
+  counter: { name: 'Breakfast counter', text: 'The steamer is warm.' },
+  garden: {
+    name: 'Kitchen garden',
+    text: 'The scallions have filled out. There’s room for another row along the edge.',
+  },
+  bench: {
+    name: 'Lakeside bench',
+    text: 'A breeze turns the lotus leaves silver. From here you can hear the kettle in the courtyard.',
+  },
+  supplier: { name: 'Supplier', text: 'Sacks of flour and tins of tea wait in the shade.' },
+}
+type Location = keyof typeof labels
+const objects = (layer: string) => layout.layers.find((l) => l.name === layer)!.objects
+export const places = objects('destinations').map((p) => {
+  const id = p.name as Location
+  const { x, y } = objects('approaches').find((o) => o.name === id)!
+  return { ...p, id, ...labels[id], approach: { x, y } }
+})
+const walls = [...places, ...objects('collision')]
+
+function distance(x: number, y: number, p: Point & { width: number; height: number }) {
+  return Math.hypot(
+    Math.max(0, p.x - x, x - p.x - p.width),
+    Math.max(0, p.y - y, y - p.y - p.height),
+  )
+}
+export function nearby({ x, y }: Point) {
+  let best: (typeof places)[number] | undefined,
+    limit = 64
+  for (const p of places) {
+    const d = distance(x, y, p)
+    if (d < limit) {
+      best = p
+      limit = d
+    }
+  }
+  return best
+}
+export const pointOfInterest = (x: number, y: number) => places.find((p) => distance(x, y, p) === 0)
+export function free(x: number, y: number) {
+  return x >= 90 && x <= 914 && y >= 169 && y <= 456 && walls.every((p) => distance(x, y, p) > 10)
+}
+export function zone(point: Point) {
+  return nearby(point)?.id ?? (point.x > 475 ? 'lane' : 'courtyard')
+}
+export const stride = 5
+export function move(p: Point, dx: number, dy: number) {
+  const speed = stride / (Math.hypot(dx, dy) || 1)
+  const x = free(p.x + dx * speed, p.y) ? p.x + dx * speed : p.x
+  const y = free(x, p.y + dy * speed) ? p.y + dy * speed : p.y
+  return { x, y }
+}
+export function moveAtMost(p: Point, end: Point) {
+  const dx = end.x - p.x,
+    dy = end.y - p.y
+  return Math.hypot(dx, dy) <= stride && free(end.x, end.y) ? end : move(p, dx, dy)
+}
+function visible(p: Point, end: Point) {
+  const dx = end.x - p.x,
+    dy = end.y - p.y
+  const samples = Math.ceil(Math.hypot(dx, dy) / 2)
+  for (let i = 1; i <= samples; i++)
+    if (!free(p.x + (dx * i) / samples, p.y + (dy * i) / samples)) return false
+  return true
+}
+
+// Route a click on the tiny shared map. Each waypoint is still traversed on ordinary ticks.
+export function route(start: Point, end: Point): Point[] {
+  if (!free(end.x, end.y)) return []
+  if (visible(start, end)) return [end]
+  type Node = Point & { parent?: Node }
+  const queue: Node[] = [{ x: start.x, y: start.y }]
+  const seen = new Set<string>()
+  for (let i = 0; i < queue.length; i++) {
+    const current = queue[i]
+    if (visible(current, end)) {
+      const path = [end]
+      let n: Node = current
+      while (n.parent) {
+        while (n.parent?.parent && visible(n.parent.parent, n)) n.parent = n.parent.parent
+        path.unshift({ x: n.x, y: n.y })
+        n = n.parent!
+      }
+      return path
+    }
+    for (const [dx, dy] of [
+      [16, 0],
+      [0, 16],
+      [-16, 0],
+      [0, -16],
+      [16, 16],
+      [16, -16],
+      [-16, 16],
+      [-16, -16],
+    ]) {
+      const candidate = { x: current.x + dx, y: current.y + dy, parent: current }
+      const key = Math.round(candidate.x) + ':' + Math.round(candidate.y)
+      if (seen.has(key) || !free(candidate.x, candidate.y) || !visible(current, candidate)) continue
+      seen.add(key)
+      queue.push(candidate)
+    }
+  }
+  return []
+}

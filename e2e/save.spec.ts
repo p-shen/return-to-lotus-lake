@@ -3,6 +3,7 @@ test('reload an inspection, export it, and deliberately import that moment again
   page,
 }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: /Take the apron/ }).click()
   await page.getByRole('button', { name: /Breakfast counter/ }).click()
   await page.getByRole('button', { name: 'Pause', exact: true }).click()
   await page.getByRole('button', { name: 'Save now' }).click()
@@ -27,6 +28,7 @@ test('reload an inspection, export it, and deliberately import that moment again
 
 test('a stale tab pauses without overwriting the latest walk', async ({ page, context }) => {
   await page.goto('/')
+  await page.getByRole('button', { name: /Take the apron/ }).click()
   await page.getByRole('button', { name: 'Pause', exact: true }).click()
   await page.getByRole('button', { name: 'Save now' }).click()
   await expect(page.getByRole('status')).toContainText('Saved')

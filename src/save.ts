@@ -1,16 +1,7 @@
 import Dexie, { type Table } from 'dexie'
 import { z } from 'zod'
-import { free, type World } from './sim/world'
+import { worldSchema, type World } from './sim/model'
 
-// World snapshots cross one boundary. An unrecognized build never becomes a new game.
-const worldSchema = z
-  .strictObject({
-    x: z.number(),
-    y: z.number(),
-    tick: z.int().min(0).max(28800),
-    panel: z.enum(['', 'inspect']),
-  })
-  .refine((w) => free(w.x, w.y))
 const envelope = z.strictObject({
   version: z.literal(1),
   revision: z.int().nonnegative(),

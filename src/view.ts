@@ -1,5 +1,7 @@
+import { cast } from './game/characters'
+import { pointOfInterest } from './sim/map'
 import Phaser from 'phaser'
-import { courtyard } from './art'
+
 import {
   advance,
   boot,
@@ -9,13 +11,15 @@ import {
   held,
   inspect,
   mode,
-  panel,
+  back,
   ready,
   useHud,
+  travel,
+  stop,
 } from './game/session'
 
 function focus() {
-  held.clear()
+  stop()
   if (document.hidden || !document.hasFocus()) void checkpoint()
   clock.pause('hidden', document.hidden)
   clock.pause('blur', !document.hasFocus())
@@ -30,37 +34,32 @@ function key(e: KeyboardEvent) {
   if (k === 'escape') {
     const state = useHud.getState().mode
     if (state === 'pause') mode('live')
-    else if (state === 'live') {
-      if (current().panel) panel('')
-      else mode('pause')
-    }
-  } else if (k === 'e') current().panel === 'inspect' ? panel('') : inspect()
+    else if (state === 'live') back()
+  } else if (k === 'e') current().panel === 'inspect' ? back() : inspect()
   else if (useHud.getState().mode === 'live' && !current().panel) held.add(k)
 }
 const down = (a: string, b: string) => Number(held.has(a) || held.has(b))
 
 class Lake extends Phaser.Scene {
-  private hero!: Phaser.GameObjects.Container
+  private lastDrawn?: ReturnType<typeof current>
+  private drawCast!: ReturnType<typeof cast>
   preload() {
-    this.load.svg('lake', 'data:image/svg+xml;base64,' + btoa(courtyard()))
+    this.load.image('lake', '/art/courtyard.webp')
+    this.load.spritesheet('cast', '/art/townspeople.webp', { frameWidth: 384, frameHeight: 512 })
+    this.load.image('walk', '/art/walk.webp')
   }
   create() {
+    this.cameras.main.setZoom(2).centerOn(480, 270)
     this.add.image(480, 270, 'lake').setDisplaySize(960, 540)
-    const oval = (x: number, y: number, w: number, h: number, c: number) =>
-      this.add.ellipse(x, y, w, h, c)
-    this.hero = this.add.container(current().x, current().y, [
-      oval(0, 0, 33, 10, 0x695533).setAlpha(0.45),
-      oval(-6, -4, 10, 10, 0x352f2c),
-      oval(6, -4, 10, 10, 0x352f2c),
-      oval(0, -16, 26, 26, 0x285865),
-      this.add.rectangle(0, -15, 16, 17, 0xffe7ae),
-      oval(0, -34, 32, 32, 0x34282a),
-      oval(0, -31, 26, 23, 0xf6bd88),
-      oval(-5, -32, 3, 4, 0x34282a),
-      oval(5, -32, 3, 4, 0x34282a),
-      oval(-6, -43, 22, 12, 0x34282a),
-      oval(7, -43, 13, 11, 0x34282a),
-    ])
+    this.drawCast = cast(this)
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      const pos = this.cameras.main.getWorldPoint(p.x, p.y)
+      travel(pos.x, pos.y)
+    })
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      const pos = this.cameras.main.getWorldPoint(p.x, p.y)
+      this.game.canvas.style.cursor = pointOfInterest(pos.x, pos.y) ? 'pointer' : 'default'
+    })
     focus()
     if (this.textures.exists('lake')) ready()
   }
@@ -70,7 +69,10 @@ class Lake extends Phaser.Scene {
     const dx = down('d', 'arrowright') - down('a', 'arrowleft')
     const dy = down('s', 'arrowdown') - down('w', 'arrowup')
     if (n) advance(n, dx, dy)
-    this.hero.setPosition(current().x, current().y)
+    if (n || current() !== this.lastDrawn || useHud.getState().mode !== 'live' || current().panel) {
+      this.drawCast(current())
+      this.lastDrawn = current()
+    }
   }
 }
 export function start() {
@@ -78,8 +80,8 @@ export function start() {
   const game = new Phaser.Game({
     type: Phaser.WEBGL,
     parent: 'world',
-    width: 960,
-    height: 540,
+    width: 1920,
+    height: 1080,
     scene: Lake,
     audio: { noAudio: true },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
