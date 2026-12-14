@@ -5,6 +5,7 @@ import tailwind from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwind()],
   build: {
+    license: { fileName: 'notices.md' },
     rolldownOptions: {
       output: {
         // Keep stable dependency URLs when only the town or dialogue changes.

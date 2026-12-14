@@ -5,7 +5,7 @@
   "packageManager": "pnpm@10.11.0",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/notices.mjs",
     "test": "vitest run test",
     "e2e": "playwright test",
     "verify:dist": "pnpm build && playwright test --config playwright.dist.config.ts"
