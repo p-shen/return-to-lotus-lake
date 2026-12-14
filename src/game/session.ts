@@ -208,6 +208,7 @@ export function inspect() {
 export function back() {
   if (!world.panel) mode('pause')
   else if (world.panel === 'intro' || world.panel === 'ask') mode('pause')
+  else if (world.panel === 'recipes') panel('journal')
   else if (['plan', 'staff', 'specialties', 'improve', 'workshop'].includes(world.panel))
     panel('counter')
   else panel('')

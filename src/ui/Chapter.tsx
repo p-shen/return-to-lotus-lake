@@ -1,3 +1,4 @@
+import { RecipeBook } from './RecipeBook'
 import { Guide } from './Guide'
 import { AfterVisit, Terrace, QuietBench } from './Routines'
 import { Cook } from './Cook'
@@ -121,6 +122,8 @@ function Page({ w }: { w: World }) {
       return <Plan w={w} />
     case 'guide':
       return <Guide w={w} />
+    case 'recipes':
+      return <RecipeBook w={w} />
     case 'journal':
       return <Ledger w={w} />
     case 'home':

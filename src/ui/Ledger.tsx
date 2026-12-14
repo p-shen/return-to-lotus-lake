@@ -84,6 +84,9 @@ export function Ledger({ w }: { w: World }) {
         </div>
       )}
       <CookButton w={w} />
+      <button className="soft" onClick={() => panel('recipes')}>
+        Recipe book
+      </button>
       <FamilyNotes w={w} />
       <TownBook w={w} />
       <h3>Recent entries</h3>

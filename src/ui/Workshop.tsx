@@ -1,3 +1,5 @@
+import { Dish } from './Dish'
+import { isCraftDrink } from '../content'
 import { act, panel } from '../game/session'
 import type { World } from '../sim/model'
 import { processList, processes, workshopProblem } from '../sim/processing'
@@ -66,6 +68,7 @@ export function Workshop({ w }: { w: World }) {
           const reason = workshopProblem(w, method)
           return (
             <div className="line" key={method}>
+              {isCraftDrink(method) && <Dish method={method} />}
               <p className="kicker">
                 {p.station} · {known ? 'Recorded' : 'New'}
               </p>

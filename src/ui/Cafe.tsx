@@ -1,3 +1,4 @@
+import { Dish } from './Dish'
 import { Commission, Shelf } from './Shelf'
 import { Household } from './Plan'
 import { Bakery } from './Craft'
@@ -32,7 +33,11 @@ export function TicketCard({ w }: { w: World }) {
         </strong>
         <strong>{total(t)} coins</strong>
       </div>
-      <p>{ticketLines(t)}</p>
+      <p className="ticket-order">
+        {t.food && <Dish method={t.food} />}
+        {t.drink && <Dish method={t.drink} />}
+        <span>{ticketLines(t)}</span>
+      </p>
       {t.preorder && <small>Three for the guest visit · already held</small>}
       {t.actor && (
         <small>
@@ -102,6 +107,7 @@ export function Counter({ w }: { w: World }) {
       )}
       {w.household.request && <Household w={w} />}
       <div className="line">
+        <Dish method="tuanzi" />
         <h3>Grandma’s tuanzi</h3>
         <p>{familyTable.tuanzi}</p>
         <p>{w.stock.kit} kits · 4 portions per kit</p>

@@ -1,0 +1,53 @@
+import { test, expect } from '@playwright/test'
+import { neighbors } from './town'
+import { player } from './player'
+
+test('recorded methods travel in the ledger and open with the right illustration and ingredients', async ({
+  page,
+}) => {
+  const { explore, across, leave } = neighbors(page)
+  const { click, saveReload } = player(page)
+  await explore()
+  await click(/Ledger/)
+  await click(/^Recipe book$/)
+  const book = page.getByRole('dialog')
+  await expect(book).toContainText('Light scallion bun')
+  await expect(book).not.toContainText('Generous scallion bun')
+  await expect(book).not.toContainText('Rice noodles')
+  await book.locator('summary').filter({ hasText: 'Light scallion bun' }).click()
+  await expect(book).toContainText(/1 flour · 1 scallion/)
+  await expect(book).toContainText('Mild · Fold left, then right')
+  await expect(book).toContainText('4 portions · Oven · 25 min')
+  await page.screenshot({ path: 'test-results/book.png' })
+  await page.keyboard.press('Escape')
+  await expect(book).toContainText('Shop ledger')
+  await leave()
+  await across()
+  await page.keyboard.press('g')
+  await click(/Walk to Supplier/)
+  await click(/Buy rice noodle kit/)
+  await leave()
+  await page.keyboard.press('g')
+  await click(/Walk to Breakfast counter/)
+  await expect(book.getByRole('heading', { name: 'Breakfast counter' })).toBeVisible()
+  await page.screenshot({ path: 'test-results/counter.png' })
+  await click(/Town breakfasts/)
+  await expect(page.locator('[data-dish="noodles"]')).toBeVisible()
+  await page.screenshot({ path: 'test-results/breakfasts.png' })
+  await click(/Learn rice noodles/)
+  await click(/Lay out three bowls/)
+  await click(/Add stewed beef and broth/)
+  await click(/Record and assemble/)
+  await across()
+  await click(/Ledger/)
+  await click(/^Recipe book$/)
+  const when = await page.locator('time').innerText()
+  await saveReload()
+  await book.locator('summary').filter({ hasText: 'Rice noodles' }).click()
+  await expect(book).toContainText(
+    'Flat rice noodles and stewed beef in a light beef-bone broth, without spice heat.',
+  )
+  await expect(book).toContainText('3 portions · Assembly bench · 12 min')
+  await expect(page.locator('time')).toHaveText(when)
+  await expect(book.locator('[data-dish="noodles"]')).toBeVisible()
+})

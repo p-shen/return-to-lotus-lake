@@ -1,3 +1,4 @@
+import { Dish } from './Dish'
 import { cartPremium } from '../sim/cart'
 import { cropNames } from '../sim/land'
 import {
@@ -25,7 +26,7 @@ function bakeNotes(ingredient: string, finish: string, visitor: string) {
     visitor,
   }
 }
-const directions = {
+export const directions = {
   pearTart: bakeNotes(
     'pear preserves',
     'The edges brown around the soft pieces of pear.',
@@ -231,6 +232,7 @@ export function Breakfasts({ w }: { w: World }) {
             !known && w.service ? 'Learn a new recipe between services.' : unavailable(w, method)
           return (
             <div className="line" key={method}>
+              <Dish method={method} />
               <p className="kicker">
                 {m.station} · {known ? 'Recorded' : 'New'}
               </p>

@@ -1,3 +1,4 @@
+import { Dish } from './Dish'
 import { StopBy } from './Routines'
 import { marketGoods, forSale, stockName, prices } from '../sim/cart'
 import { calendar } from '../sim/calendar'
@@ -14,6 +15,7 @@ export function Garden({ w }: { w: World }) {
         <Icon name="lotus" />
         Kitchen garden
       </p>
+      <Dish method="scallion" />
       <h2>Scallion beds</h2>
       <p>
         {w.stock.seed} seed packets · {w.stock.scallion} scallions in the pantry

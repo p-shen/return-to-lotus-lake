@@ -136,6 +136,7 @@ const record = z.strictObject({
     'counter',
     'plan',
     'journal',
+    'recipes',
     'guide',
     'home',
     'shared',
