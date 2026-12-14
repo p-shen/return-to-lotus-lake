@@ -12,6 +12,8 @@ import {
 import { type World, type Ticket, type Drink, type Food, isDrink } from './model'
 import { allot, amount, freePortions } from './production'
 
+import { seats, installed } from './equipment'
+import { calendar } from './calendar'
 import { items, itemFor, product, type Item } from './menu'
 
 export type Period = World['plan']['period']
@@ -158,7 +160,13 @@ const canalVisits: Record<Period, Visit[]> = {
 const alongCanal = (period: Period) =>
   [...visits[period], ...canalVisits[period]].sort((a, b) => a.offset - b.offset)
 const expanded = { morning: alongCanal('morning'), afternoon: alongCanal('afternoon') }
-const pattern = (w: World) => (w.town ? expanded : visits)[w.plan.period]
+const shelter: Visit = { name: 'Sheltering traveler', offset: 32, drink: [['tea', 4]], dine: true }
+const sheltered = [...expanded.morning, shelter].sort((a, b) => a.offset - b.offset)
+function pattern(w: World) {
+  if (!w.town) return visits[w.plan.period]
+  if (w.plan.period === 'morning' && installed(w, 'canopy') && calendar(w).rain) return sheltered
+  return expanded[w.plan.period]
+}
 
 export const starts = (w: World) =>
   Math.max(w.tick, w.plan.period === 'morning' ? morningStart : afternoonStart)
@@ -238,13 +246,15 @@ export function quoteVisit(w: World, v: Visit): World {
     ? null
     : (v.drink?.find(([m, budget]) => priceOf(w, m) <= budget && available(w, m) > 0)?.[0] ?? null)
   const missed = regular ? !food : !food && !drink
-  const dine = !!v.dine && w.seats.length + w.tickets.filter((t) => t.dine).length < 4
+  const dine = !!v.dine && w.seats.length + w.tickets.filter((t) => t.dine).length < seats(w)
   const reason = missed
     ? 'Passed · wanted ' + preference(v)
     : dine
       ? 'Courtyard'
       : v.dine
-        ? 'Full · takeaway'
+        ? seats(w)
+          ? 'Full · takeaway'
+          : 'Rain · takeaway'
         : 'Takeaway'
   const history = [...w.visits, { name: v.name, at: w.tick, reason }]
   if (missed) return { ...w, visits: history, message: v.name + ' · ' + reason + '.' }

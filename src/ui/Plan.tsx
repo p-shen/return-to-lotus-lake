@@ -1,3 +1,5 @@
+import { calendar } from '../sim/calendar'
+import { installed } from '../sim/equipment'
 import { Cover } from './Staff'
 import { forecast } from '../sim/forecast'
 import { act } from '../game/session'
@@ -136,6 +138,13 @@ export function Plan({ w }: { w: World }) {
           </select>
         </label>
       </div>
+      {calendar(w).rain && (
+        <p className="notice">
+          {installed(w, 'canopy')
+            ? 'Four covered seats · A traveler may stop in for morning tea.'
+            : 'Rain · Takeaway only today. An awning would keep the tables open.'}
+        </p>
+      )}
       <div className="plan-grid">
         <div>
           {w.recipes.length > 1 && (

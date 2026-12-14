@@ -9,6 +9,7 @@ import {
   afternoonStart,
   afternoonEnd,
 } from '../content'
+import { fixtures, installed } from './equipment'
 import { landValid, shoreline } from './land'
 import { itemFor, product, recorded } from './menu'
 import { nearby, allSites, inTown } from './map'
@@ -19,6 +20,8 @@ export function reachable(w: World, panel: World['panel']) {
   switch (panel) {
     case 'shore':
       return !!w.town && site === shoreline(w).start
+    case 'improve':
+      return site === 'counter' && !!w.town && !w.service
     case 'specialties':
       return site === 'counter' && !!w.town
     case 'counter':
@@ -80,6 +83,17 @@ function receipt(w: World, e: Entry) {
     case 'loss':
       return e.key === 'loss/' + e.day && !e.delta && e.cost > 0
     case 'upgrade':
+      if (
+        !e.cost &&
+        e.actor === 'player' &&
+        w.town?.improvements.some(
+          (key) =>
+            knownId(w, e.key, key + '/') &&
+            e.delta === -fixtures[key].price &&
+            e.detail === fixtures[key].name,
+        )
+      )
+        return true
       return knownId(w, e.key, 'shelf/') && e.delta === -shelfCost && w.shelf
   }
 }
@@ -193,6 +207,8 @@ export function consistent(w: World) {
     return false
   if (w.town) {
     if (!landValid(w)) return false
+    if (installed(w, 'press') && (!installed(w, 'glasshouse') || !installed(w, 'roaster')))
+      return false
     const { learned, lesson } = w.town
     if (new Set(learned).size !== learned.length) return false
     if (learned.length && !learned.includes(w.plan.special)) return false

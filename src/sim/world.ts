@@ -191,6 +191,8 @@ export function apply(w: World, a: Action): World {
   }
   if (at !== 'counter') return w
   switch (a.type) {
+    case 'install':
+      return improve(w, a.key)
     case 'shelf':
       return improve(w)
     case 'commission':

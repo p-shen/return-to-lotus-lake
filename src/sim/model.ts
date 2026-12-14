@@ -1,3 +1,4 @@
+import { capacity, slots, seats } from './equipment'
 import { townState } from './townState'
 import { consistent } from './integrity'
 import { z } from 'zod'
@@ -108,6 +109,7 @@ const record = z.strictObject({
     'garden',
     'trial',
     'specialties',
+    'improve',
     'supplier',
     'staff',
     'seeds',
@@ -265,7 +267,7 @@ function valid(w: World) {
     w.lots.length +
       w.jobs.filter((j) => !isDrink(j.method)).length +
       Number(w.commission === 'ready') >
-    2 + Number(w.shelf)
+    capacity(w)
   )
     return false
   if (w.lots.some((l) => l.born + 1 < w.day)) return false
@@ -310,6 +312,7 @@ function valid(w: World) {
     return false
   const held = new Map<string, number>()
   if (
+    w.seats.length > seats(w) ||
     new Set(w.seats.map((s) => s.seat)).size !== w.seats.length ||
     w.seats.some((s) => s.at > w.tick)
   )
@@ -351,7 +354,7 @@ function valid(w: World) {
     )
   )
     return false
-  if (new Set(w.jobs.map((j) => methods[j.method].station)).size !== w.jobs.length) return false
+  if (w.jobs.some((j) => slots(w, j.method) < 0)) return false
   return w.jobs.every(
     (j) =>
       j.ready > w.tick &&

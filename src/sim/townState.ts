@@ -1,3 +1,4 @@
+import { fixtures } from './equipment'
 import { landSchema, familyLand } from './land'
 import { specialties } from '../content'
 import { z } from 'zod'
@@ -5,11 +6,7 @@ import { z } from 'zod'
 export const townState = z.strictObject({
   since: z.int().positive(),
   land: landSchema.default(familyLand),
-  improvements: z
-    .array(
-      z.enum(['irrigation', 'glasshouse', 'canopy', 'pantry', 'roaster', 'press', 'secondOven']),
-    )
-    .default([]),
+  improvements: z.array(z.enum(Object.keys(fixtures) as (keyof typeof fixtures)[])).default([]),
   learned: z.array(z.enum(specialties)).max(specialties.length).default([]),
   lesson: z
     .strictObject({ method: z.enum(specialties), stage: z.int().min(0).max(2) })

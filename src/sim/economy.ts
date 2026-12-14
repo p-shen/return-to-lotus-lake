@@ -1,4 +1,5 @@
 import { supplies, type Supply, night, methods, minute, shelfCost, commissionFee } from '../content'
+import { fixtures, missing, type Fixture } from './equipment'
 import { zone } from './map'
 import { busy, spaces } from './production'
 import type { World, Entry, Summary } from './model'
@@ -30,28 +31,34 @@ export function buy(w: World, item: Supply, count: number): World {
   }
 }
 
-export type EconomyAction = { type: 'commission' | 'prepare' | 'collect' | 'shelf' }
+export type EconomyAction =
+  { type: 'install'; key: Fixture } | { type: 'commission' | 'prepare' | 'collect' | 'shelf' }
 
-export function improve(w: World): World {
-  if (w.shelf || w.tick >= night || spendable(w) < shelfCost) return w
+export function improve(w: World, key?: Fixture): World {
+  const { price, name } = key
+    ? fixtures[key]
+    : { name: 'Extra preparation shelf', price: shelfCost }
+  if (w.tick >= night || spendable(w) < price || (key ? missing(w, key) : w.shelf)) return w
+  const town = key && w.town ? { ...w.town, improvements: [...w.town.improvements, key] } : w.town
   const entry: Entry = {
-    key: 'shelf/' + w.next,
+    key: (key ?? 'shelf') + '/' + w.next,
     day: w.day,
     tick: w.tick,
     actor: 'player',
     kind: 'upgrade',
-    delta: -shelfCost,
+    delta: -price,
     cost: 0,
     playerZone: zone(w),
-    detail: 'Extra preparation shelf',
+    detail: name,
   }
   return {
     ...w,
-    shelf: true,
-    cash: w.cash - shelfCost,
+    town,
+    shelf: !key || w.shelf,
+    cash: w.cash - price,
     next: w.next + 1,
     ledger: [...w.ledger, entry],
-    message: 'One more batch will fit on the shelf.',
+    message: key ? name + ' installed.' : 'One more batch will fit on the shelf.',
   }
 }
 

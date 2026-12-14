@@ -83,6 +83,11 @@ export function Counter({ w }: { w: World }) {
           Town breakfasts
         </button>
       )}
+      {w.town && !w.service && (
+        <button className="soft" onClick={() => panel('improve')}>
+          Improvements
+        </button>
+      )}
       {!w.service && w.successful >= 2 && (
         <button className="soft" onClick={() => panel('staff')}>
           {w.helper.hired ? 'Staff & training' : 'Meet the assistant'}

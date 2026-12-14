@@ -1,6 +1,7 @@
 import { commissionFee, methods, shelfCost, night } from '../content'
 import { act } from '../game/session'
 import { canRecover, spendable } from '../sim/economy'
+import { capacity } from '../sim/equipment'
 import { spaces, holds } from '../sim/production'
 import type { World } from '../sim/model'
 
@@ -33,7 +34,7 @@ export function Shelf({ w }: { w: World }) {
   return (
     <details className="line">
       <summary>
-        Preparation shelf · {spaces(w)} of {w.shelf ? 3 : 2} spaces free
+        Preparation shelf · {spaces(w)} of {capacity(w)} spaces free
       </summary>
       {w.lots.map((l) => {
         const held = holds(w)

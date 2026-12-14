@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test'
+import { player } from './player'
+import { neighbors } from './town'
+
+test('choose a practical improvement, review the cost and recover on a low budget', async ({
+  page,
+}) => {
+  test.setTimeout(55000)
+  const { explore, rest, leave } = neighbors(page)
+  const { click, saveReload, button, visit } = player(page)
+  await explore()
+  await rest()
+  await click(/Breakfast counter/)
+  await expect(button(/Improvements/)).toBeVisible({ timeout: 1800 })
+  await click(/Improvements/)
+  await click(/Install courtyard awning/)
+  await expect(page.getByRole('dialog')).toContainText('65 coins available')
+  await click(/Install glasshouse/)
+  await expect(button(/Install second oven/)).toBeDisabled()
+  await saveReload()
+  await expect(page.getByRole('dialog')).toContainText('19 coins available')
+  await click(/Back to counter/)
+  await leave()
+  await rest()
+  await expect(page.getByText(/Year 1 · Rain/)).toBeVisible()
+  await page.screenshot({ path: 'test-results/awning.png' })
+  await visit('supplier')
+  await click(/Buy tuanzi kit/)
+  await leave()
+  await visit('counter')
+  await click(/Steam 4/)
+  await click(/Wait until/)
+  await click(/Breakfast counter/)
+  await click(/Plan service/)
+  await expect(page.getByRole('dialog')).toContainText('Four covered seats')
+  await page.getByLabel('Counter coverage').selectOption('full')
+  await click(/Open at/)
+  await click(/Home/)
+  await click(/Rest until/)
+  await click(/Ledger/)
+  await expect(page.getByRole('dialog')).toContainText('Assistant wages')
+})

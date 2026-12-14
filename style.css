@@ -711,6 +711,7 @@ summary:focus-visible {
   margin: 1rem auto;
 }
 
+.sheet.page-improve,
 .sheet.page-allotment {
   width: min(48rem, 90%);
 }

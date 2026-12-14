@@ -1,3 +1,4 @@
+import { Improvements } from './Improvements'
 import { Shore } from './Land'
 import { Breakfasts } from './Breakfasts'
 import { Canal } from './Canal'
@@ -85,6 +86,8 @@ function Page({ w }: { w: World }) {
       return <Supplier w={w} />
     case 'trial':
       return <Trial w={w} />
+    case 'improve':
+      return <Improvements w={w} />
     case 'specialties':
       return <Breakfasts w={w} />
     case 'staff':

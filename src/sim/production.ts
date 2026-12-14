@@ -9,6 +9,7 @@ import {
   type Special,
   type Bun,
 } from '../content'
+import { capacity, slots } from './equipment'
 import { isDrink, type World, type Food, type Hold, type Job } from './model'
 
 export function holds(w: World) {
@@ -30,13 +31,11 @@ export function allot(w: World, food: Food, qty: number, fresh = false) {
 export const amount = (items: Hold[]) => items.reduce((n, h) => n + h.qty, 0)
 export const freePortions = (w: World, food: Food) => amount(allot(w, food, Infinity))
 export const spaces = (w: World) =>
-  2 +
-  Number(w.shelf) -
+  capacity(w) -
   Number(w.commission === 'ready') -
   w.lots.length -
   w.jobs.filter((j) => !isDrink(j.method)).length
-export const busy = (w: World, method: Job['method']) =>
-  w.jobs.some((j) => methods[j.method].station === methods[method].station)
+export const busy = (w: World, method: Job['method']) => slots(w, method) <= 0
 
 export function unavailable(w: World, method: Food) {
   if (w.tick === night) return 'The kitchen is closed for the night.'
