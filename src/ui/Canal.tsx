@@ -1,3 +1,4 @@
+import { lastCrossing, crossingMinutes, time } from '../content'
 import { StopBy } from './Routines'
 import { MeetCook } from './Cook'
 import { JoinTable } from './Table'
@@ -22,9 +23,13 @@ export function NextChapter({ w }: { w: World }) {
           Begin a year of eight-day seasons or stay in late summer. Keep your shop, family memories
           and promises either way. You can decide later.
         </p>
-        <button onClick={() => act({ type: 'explore' })}>
-          Follow the canal · 3 min <Icon name="arrow" />
-        </button>
+        {w.tick > lastCrossing ? (
+          <p>It’s dark on the path. Come back tomorrow by {time(lastCrossing)}.</p>
+        ) : (
+          <button onClick={() => act({ type: 'explore' })}>
+            Follow the canal · {crossingMinutes} min <Icon name="arrow" />
+          </button>
+        )}
       </div>
     )
   const { season, day, year, rain } = calendar(w)

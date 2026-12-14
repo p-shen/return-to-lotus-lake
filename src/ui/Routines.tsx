@@ -6,7 +6,7 @@ import { calendar } from '../sim/calendar'
 import { seats } from '../sim/equipment'
 import type { World } from '../sim/model'
 
-const stories = {
+export const stories = {
   grandma: {
     name: 'Grandma',
     frame: 1,

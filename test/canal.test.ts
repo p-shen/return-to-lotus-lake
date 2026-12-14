@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { decode, encode } from '../src/save'
 import { apply, step } from '../src/sim/world'
 import { calendar } from '../src/sim/calendar'
-import { minute } from '../src/content'
+import { minute, night } from '../src/content'
 import { free, nearby, route, townPlaces, zone } from '../src/sim/map'
 import { play, reload, until, walk, begun, staffed, restock, steam, tick } from './play'
 import brewing from './fixtures/v1-brew.json'
@@ -94,4 +94,16 @@ test('the same service continues on the canal and a new year never takes money o
   expect(current.cash).toBe(cash)
   expect(current.story.meal).toEqual(start.story.meal)
   expect(walk(reload(current), 'garden').day).toBe(41)
+})
+
+test('a trip needs the full three minutes before nightfall, with home always reachable', () => {
+  const lastCall = { ...home(), tick: night - 3 * minute }
+  const tooLate = { ...lastCall, tick: lastCall.tick + 1 }
+  expect(apply(tooLate, { type: 'explore' })).toBe(tooLate)
+  const lane = play(lastCall, { type: 'explore' })
+  expect(lane.tick).toBe(night)
+  expect(apply(lane, { type: 'cross' })).toBe(lane)
+  const rested = play(lane, { type: 'panel', page: 'home' }, { type: 'rest' })
+  expect(zone(rested)).toBe('counter')
+  expect(rested.tick).toBe(0)
 })

@@ -1,3 +1,4 @@
+import { Guide } from './Guide'
 import { AfterVisit, Terrace, QuietBench } from './Routines'
 import { Cook } from './Cook'
 import { Table, SeasonPicture } from './Table'
@@ -118,6 +119,8 @@ function Page({ w }: { w: World }) {
       return <Counter w={w} />
     case 'plan':
       return <Plan w={w} />
+    case 'guide':
+      return <Guide w={w} />
     case 'journal':
       return <Ledger w={w} />
     case 'home':

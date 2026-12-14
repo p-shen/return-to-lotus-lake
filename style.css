@@ -903,3 +903,143 @@ summary:focus-visible {
     padding: 1.25rem;
   }
 }
+
+.guide-link kbd {
+  border-color: var(--line);
+}
+.sheet.page-guide {
+  width: min(47rem, 91%);
+  padding: 1.35rem 1.7rem;
+}
+.page-guide .kicker {
+  margin: 0 0 0.25rem;
+}
+.walk-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #abc7ac;
+  border: 1px solid #925e3888;
+  border-radius: 1rem;
+  box-shadow: inset 0 0 2rem #45260b55;
+}
+.walk-map img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.walk-map button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: block;
+  width: max-content;
+  max-width: 31%;
+  background: #193e34f5;
+  border-color: #fff0b9;
+  box-shadow: 0 1px 5px #2b170dbb;
+  font-size: 0.94rem;
+  padding: 0.54rem 0.8rem;
+  border-radius: 1rem;
+  text-wrap: balance;
+}
+.walk-map small {
+  color: #ffe9ae;
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.88em;
+}
+.walk-map .map-counter {
+  left: 21%;
+  top: 25%;
+}
+.walk-map .map-garden {
+  left: 83%;
+  top: 43%;
+}
+.walk-map .map-bench {
+  left: 66%;
+  top: 16%;
+}
+.walk-map .map-supplier {
+  left: 16%;
+  top: 74%;
+}
+.walk-map .map-terrace {
+  left: 78%;
+  top: 76%;
+}
+.walk-map .map-bindery {
+  left: 20%;
+  top: 22%;
+}
+.walk-map .map-allotment {
+  left: 80%;
+  top: 22%;
+}
+.walk-map .map-landing {
+  left: 17%;
+  top: 80%;
+}
+.walk-map .map-bridge {
+  left: 50%;
+  top: 80%;
+}
+.walk-map .map-bank {
+  left: 83%;
+  top: 80%;
+}
+.here,
+.map-key:before {
+  content: '';
+  display: inline-block;
+  width: 0.93em;
+  height: 0.93em;
+  border: 2px solid #fff6d0;
+  border-radius: 50%;
+  background: #c13e1b;
+  box-shadow: 0 1px 3px #271208;
+}
+.map-key:before {
+  vertical-align: -0.05em;
+  margin-right: 0.5rem;
+}
+.walk-map .here {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+/* The side badges must leave room for the wide ledger and kitchen pages on a laptop. */
+.game {
+  container-type: inline-size;
+}
+@container (max-width: 82rem) {
+  .shade:has(.page-plan, .page-specialties, .page-workshop, .page-improve, .page-allotment) {
+    padding-top: calc(4.7rem + 1.7cqw);
+  }
+  :is(.page-plan, .page-specialties, .page-workshop, .page-improve, .page-allotment) {
+    max-height: calc(54.5cqw - 5.8rem);
+  }
+}
+@container (max-width: 76rem) {
+  .sheet.page-guide {
+    width: min(43rem, 90%);
+    padding: 1rem 1.45rem;
+  }
+  .sheet.page-guide p {
+    margin-block: 0.42rem;
+  }
+  .sheet.page-guide .kicker {
+    margin-top: 0;
+  }
+  .walk-map button {
+    margin: 0;
+  }
+  .activity {
+    max-width: 38%;
+  }
+}

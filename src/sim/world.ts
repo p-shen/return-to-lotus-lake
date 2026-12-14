@@ -11,7 +11,15 @@ import { reachable } from './integrity'
 import { availableScenes, share, supperTime, type StoryAction } from './story'
 import { staff, type StaffAction } from './helper'
 import { starts, configure, reserveGuest, forthcoming, type PlanAction } from './demand'
-import { minute, night, lanterns, type Bun, type Supply } from '../content'
+import {
+  crossingMinutes,
+  lastCrossing,
+  minute,
+  night,
+  lanterns,
+  type Bun,
+  type Supply,
+} from '../content'
 import { inTown, move, nearby, moveAtMost, type Point } from './map'
 import { type World, type Food } from './model'
 import { grow, tendBed, type BedAction } from './garden'
@@ -200,6 +208,7 @@ export function apply(w: World, a: Action): World {
       return w
     case 'explore':
     case 'cross': {
+      if (w.tick > lastCrossing) return w
       if (a.type === 'explore' ? w.panel !== 'home' || !w.story.meal || w.town : w.panel || !w.town)
         return w
       const going = !inTown(w)
@@ -208,7 +217,7 @@ export function apply(w: World, a: Action): World {
       const message = going
         ? 'Across the canal · Workshops to the left, family land to the right.'
         : 'Back in the courtyard.'
-      return waitFor({ ...w, ...dest, town, panel: '', message }, w.tick + 3 * minute)
+      return waitFor({ ...w, ...dest, town, panel: '', message }, w.tick + crossingMinutes * minute)
     }
     case 'lunch':
       if (

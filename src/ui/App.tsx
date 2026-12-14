@@ -7,7 +7,7 @@ import { useEffect } from 'react'
 import { available } from '../sim/demand'
 import { act, inspect, mode, panel, useHud } from '../game/session'
 import { nearby } from '../sim/world'
-import { time, night } from '../content'
+import { time, night, crossingMinutes, lastCrossing } from '../content'
 import { SaveMenu } from './SaveMenu'
 import { Chapter } from './Chapter'
 import { Icon } from './Icons'
@@ -66,6 +66,16 @@ export function App() {
             {w.cash}
           </div>
           {unsaved && <strong>Unsaved</strong>}
+          {active && !w.panel && (
+            <button
+              className="hud guide-link"
+              aria-label="Guide & map"
+              title="Guide & map · G"
+              onClick={() => panel('guide')}
+            >
+              <kbd>G</kbd> Map
+            </button>
+          )}
           {active && (
             <button
               className="hud"
@@ -121,9 +131,19 @@ export function App() {
           <footer>
             <div className="travel-tools">
               {w.town && (
-                <button className="hud" onClick={() => act({ type: 'cross' })}>
-                  <kbd>M</kbd>
-                  {inTown(w) ? 'Back to courtyard' : 'Canal lane'} · 3 min
+                <button
+                  className="hud"
+                  disabled={w.tick > lastCrossing}
+                  onClick={() => act({ type: 'cross' })}
+                >
+                  {w.tick > lastCrossing ? (
+                    'Lane closed for tonight'
+                  ) : (
+                    <>
+                      <kbd>M</kbd>
+                      {inTown(w) ? 'Back to courtyard' : 'Canal lane'} · {crossingMinutes} min
+                    </>
+                  )}
                 </button>
               )}
               <button className="hud" onClick={() => panel('journal')}>

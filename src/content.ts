@@ -2,6 +2,8 @@
 export const minute = 30
 export const lanterns = 810 * minute
 export const night = 960 * minute
+export const crossingMinutes = 3
+export const lastCrossing = night - crossingMinutes * minute
 export const morningStart = 60 * minute
 export const morningEnd = 300 * minute
 export const afternoonStart = 420 * minute

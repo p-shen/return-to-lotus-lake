@@ -20,6 +20,7 @@ import {
   inspect,
   mode,
   back,
+  panel,
   ready,
   useHud,
   travel,
@@ -49,6 +50,7 @@ function key(e: KeyboardEvent) {
     e.target.matches('select,input,textarea,[contenteditable]')
   )
     return
+  else if (k === 'g' && !current().panel) panel('guide')
   else if (k === 'm' && !current().panel) act({ type: 'cross' })
   else if (k === 'e' && useHud.getState().mode === 'live')
     current().panel === 'inspect' ? back() : inspect()

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { type Point, route, destination } from '../sim/map'
+import { type Point, route, destination, allSites, inTown } from '../sim/map'
 
 import { createClock } from '../runtime'
 import { openLake, load, save, encode, recover, decode } from '../save'
@@ -46,10 +46,20 @@ export function stop() {
 }
 export function travel(x: number, y: number) {
   if (world.panel || useHud.getState().mode !== 'live') return
-  stop()
   const site = destination(world, x, y)
-  visit = !!site
-  path = route(world, site?.approach ?? { x, y })
+  startRoute(site?.approach ?? { x, y }, !!site)
+}
+function startRoute(end: Point, openOnArrival: boolean) {
+  stop()
+  visit = openOnArrival
+  path = route(world, end)
+}
+export function followGuide(id: (typeof allSites)[number]['id']) {
+  if (world.panel !== 'guide' || useHud.getState().mode !== 'live') return
+  const site = allSites.find((p) => p.id === id)
+  if (!site || inTown(site) !== inTown(world)) return
+  panel('')
+  startRoute(site.approach, true)
 }
 export function mode(next: Mode, status = '') {
   stop()
