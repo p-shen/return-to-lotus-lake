@@ -108,7 +108,6 @@ export function Counter({ w }: { w: World }) {
           {w.helper.hired ? 'Staff & training' : 'Meet the assistant'}
         </button>
       )}
-      {w.household.request && <Household w={w} />}
       <div className="line">
         <Dish method="tuanzi" />
         <h3>Grandma’s tuanzi</h3>
@@ -128,10 +127,7 @@ export function Counter({ w }: { w: World }) {
           Pan-fry 4 tuanzi · {skillet.duration} min
         </button>
       </div>
-      <Bakery w={w} />
-      <Shelf w={w} />
-      <Jobs w={w} />
-      <div className="actions">
+      <div className="line actions">
         {!w.service ? (
           <button onClick={() => panel('plan')}>
             Plan service <Icon name="arrow" />
@@ -141,6 +137,10 @@ export function Counter({ w }: { w: World }) {
         )}
         <Wait w={w} />
       </div>
+      <Jobs w={w} />
+      {w.household.request && <Household w={w} />}
+      <Bakery w={w} />
+      <Shelf w={w} />
       {!w.household.request && <Household w={w} />}
     </>
   )
