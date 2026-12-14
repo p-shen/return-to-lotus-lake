@@ -20,6 +20,13 @@ test('leave the counter before a household arrives and verify a real assistant r
   await page.screenshot({ path: 'test-results/away.png' })
   await saveReload()
   await expect(page.getByText(/Covered · 2 portions free · 1 paid/)).toBeVisible({ timeout: 15000 })
+  const receipt = page.getByRole('status')
+  await expect(receipt).toContainText(
+    /Assistant · Household.*2 × Grandma’s tuanzi · House tea.*\+15 coins/,
+  )
+  await page.screenshot({ path: 'test-results/paid-at-lake.png' })
+  await click(/Wait until/)
+  await expect(receipt).toHaveCount(0)
   await click(/Ledger/)
   const report = page.getByRole('dialog')
   await expect(report).toContainText('Assistant · Lakeside bench')

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { type Point, route, destination, allSites, inTown } from '../sim/map'
 
+import { noticeDuration } from './notices'
 import { createClock } from '../runtime'
 import { openLake, load, save, encode, recover, decode } from '../save'
 import { newGame, step, nearby, apply, type Action, type World } from '../sim/world'
@@ -12,6 +13,7 @@ type Hud = {
   ready: boolean
   failed?: boolean
   status: string
+  messageUntil: number
   pending?: World
   unsaved: boolean
 }
@@ -33,6 +35,7 @@ export const useHud = create<Hud>(() => ({
   mode: 'loading',
   ready: false,
   status: '',
+  messageUntil: 0,
   unsaved: false,
 }))
 export const current = () => world
@@ -67,11 +70,18 @@ export function mode(next: Mode, status = '') {
   useHud.setState({ mode: next, status, world })
 }
 
+// A hint expires in active game time. Opening a page never restarts it.
+function projectWorld() {
+  const prior = useHud.getState().world
+  const changed =
+    prior.day !== world.day || prior.message !== world.message || prior.tick > world.tick
+  useHud.setState(changed ? { world, messageUntil: world.tick + noticeDuration } : { world })
+}
 function replace(w: World) {
   stop()
   world = w
   clock.pause('panel', !!world.panel)
-  useHud.setState({ world })
+  projectWorld()
 }
 
 export async function boot() {
@@ -241,7 +251,7 @@ export function advance(count: number, dx: number, dy: number) {
     nearby(world) !== nearby(before)
   ) {
     if (before.panel !== world.panel) replace(world)
-    else useHud.setState({ world })
+    else projectWorld()
   }
   if (changed || world.tick - lastAttempt >= 100) void checkpoint()
 }

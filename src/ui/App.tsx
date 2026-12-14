@@ -1,3 +1,4 @@
+import { shopNotice } from '../game/notices'
 import { anyWork } from '../sim/processing'
 import { dateLabel } from '../sim/calendar'
 import { inTown } from '../sim/map'
@@ -35,6 +36,7 @@ export function App() {
   const place = nearby(w)
   const active = ready && state === 'live'
   const service = !!w.service
+  const notice = shopNotice(w)
   const ticket = w.tickets[0]
   const owned = w.tickets.find((t) => t.actor === 'player')
   const atCounter = place?.id === 'counter'
@@ -115,9 +117,9 @@ export function App() {
                       time(w.service!.until)}
               </div>
             )}
-            {service && !ticket && w.message.includes('Passed ·') && (
+            {notice && (
               <p className="hint" role="status">
-                {w.message}
+                {notice}
               </p>
             )}
             {anyWork(w) && (
@@ -125,7 +127,9 @@ export function App() {
                 <Jobs w={w} />
               </div>
             )}
-            {!anyWork(w) && !service && w.message && <p className="hint">{w.message}</p>}
+            {!anyWork(w) && !service && w.message && w.tick < hud.messageUntil && (
+              <p className="hint">{w.message}</p>
+            )}
             {w.tick === night && <div className="hud">Nightfall · Return home to rest</div>}
           </div>
           <footer>
