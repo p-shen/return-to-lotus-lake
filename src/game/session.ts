@@ -84,6 +84,15 @@ function replace(w: World) {
   projectWorld()
 }
 
+function resumeFrom(snapshot: World, savedRevision: number) {
+  revision = savedRevision
+  lastSaved = snapshot
+  // An imported walk may start hours earlier than the session it replaces.
+  lastAttempt = snapshot.tick
+  replace(snapshot)
+  mode('resume')
+}
+
 export async function boot() {
   const result = await load(db)
   if (result.status === 'blocked') {
@@ -92,10 +101,7 @@ export async function boot() {
   } else if (result.status === 'error') {
     mode('error', 'This browser could not open the save book.')
   } else if (result.status === 'loaded') {
-    revision = result.revision
-    lastSaved = result.world
-    replace(result.world)
-    mode('resume')
+    resumeFrom(result.world, result.revision)
   } else {
     replace(newGame())
     mode('live')
@@ -184,12 +190,9 @@ export async function restore() {
   const result =
     blocked !== undefined ? await recover(db, blocked, target) : await save(db, target, revision)
   if (result.status === 'saved') {
-    revision = result.revision
     blocked = undefined
     useHud.setState({ pending: undefined })
-    lastSaved = target
-    replace(target)
-    mode('resume')
+    resumeFrom(target, result.revision)
   } else if (result.status === 'error') {
     mode(
       'error',
