@@ -94,6 +94,7 @@ export type Visit = {
   name: string
   offset: number
   qty?: number
+  holidayGuest?: boolean
   food?: [Food, number][]
   drink?: [Drink, number][]
   dine?: boolean
@@ -234,10 +235,13 @@ const visitors: Visit[] = [
   dine: true,
 }))
 const holiday = [...expanded.afternoon, ...visitors].sort((a, b) => a.offset - b.offset)
+export function guestReturns(w: World) {
+  return w.household.visited && w.plan.period === 'morning' && calendar(w).festival
+}
 function pattern(w: World) {
   if (!w.town) return visits[w.plan.period]
   const { festival, rain } = calendar(w)
-  const base =
+  const routine =
     w.plan.period === 'afternoon'
       ? festival
         ? holiday
@@ -245,6 +249,9 @@ function pattern(w: World) {
       : installed(w, 'canopy') && rain
         ? sheltered
         : expanded.morning
+  const base = guestReturns(w)
+    ? routine.map((v) => (v.name === 'Household' ? { ...v, holidayGuest: true } : v))
+    : routine
   const { tea, coffee } = w.plan
   if (tea === 'tea' && coffee === 'coffee') return base
   const list = base.map((v): Visit => ({
@@ -333,14 +340,21 @@ export function preference(v: Visit) {
       .join(' or ')
   }
   if (v.name === 'Household')
-    return 'two tuanzi up to ' + v.food![0][1] + ' each, plus optional ' + choices(v.drink)
+    return (
+      (v.holidayGuest
+        ? 'three tuanzi for a holiday guest, or two as usual, up to '
+        : 'two tuanzi up to ') +
+      v.food![0][1] +
+      ' each, plus optional ' +
+      choices(v.drink)
+    )
   return [choices(v.food), choices(v.drink)].filter(Boolean).join(' and ')
 }
 
 export function quoteVisit(w: World, v: Visit): World {
   const regular = v.name === 'Household'
   const pickup = regular && dueToday(w) ? w.preorder : null
-  const qty = regular ? 2 : (v.qty ?? 1)
+  const qty = regular ? (v.holidayGuest && available(w, 'tuanzi') >= 3 ? 3 : 2) : (v.qty ?? 1)
   const food = pickup
     ? 'tuanzi'
     : (v.food?.find(([m, budget]) => priceOf(w, m) <= budget && available(w, m) >= qty)?.[0] ??

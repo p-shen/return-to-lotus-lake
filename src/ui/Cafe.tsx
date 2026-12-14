@@ -39,6 +39,9 @@ export function TicketCard({ w }: { w: World }) {
         <span>{ticketLines(t)}</span>
       </p>
       {t.preorder && <small>Three for the guest visit · already held</small>}
+      {!t.preorder && t.guest === 'Household' && t.qty === 3 && (
+        <small>One more for our holiday guest.</small>
+      )}
       {t.actor && (
         <small>
           {t.food ? (t.packed ? 'Packed' : 'Held') + ' · ' : ''}

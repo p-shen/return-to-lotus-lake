@@ -22,6 +22,7 @@ test('a covered holiday afternoon fills the four seats and the fifth customer bu
   await wait()
   await click(/Breakfast counter/)
   await click(/Plan service/)
+  await expect(page.getByRole('dialog')).toContainText('household’s holiday guest')
   await page.getByLabel('Service period').selectOption('afternoon')
   await page.getByLabel('Counter coverage').selectOption('full')
   await page.getByLabel('Tea quantity').selectOption('0')

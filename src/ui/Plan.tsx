@@ -15,6 +15,7 @@ import {
   starts,
   covered,
   dueToday,
+  guestReturns,
 } from '../sim/demand'
 import { amount, allot, freePortions } from '../sim/production'
 import { recorded } from '../sim/menu'
@@ -151,6 +152,12 @@ export function Plan({ w }: { w: World }) {
           </select>
         </label>
       </div>
+      {guestReturns(w) && !w.anchors.morning && (
+        <p className="notice">
+          The household’s holiday guest is back. They’d like three tuanzi at up to 6 coins each, or
+          two if that’s what you have.
+        </p>
+      )}
       {calendar(w).festival && !w.anchors.afternoon && (
         <p className="notice">
           Holiday afternoon · Six more diners hope for tuanzi at 6 coins or less. When all four

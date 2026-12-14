@@ -65,3 +65,33 @@ test('each gathering adds a finite afternoon rush on both days and the extended 
     w = tomorrow(w)
   }
 })
+
+test('a household that collected a guest order returns with a bigger holiday basket, with its usual two as a fallback', () => {
+  const first = summer()
+  expect(first.household.visited).toBe(true)
+  const morning = (n: number) =>
+    play(steam(restock(counter(advanceDays(first, n)), 'kit')), {
+      type: 'coverage',
+      coverage: 'full',
+    })
+  const prep = morning(6)
+  const forecastGuest = forecast(prep).visits[0]
+  expect(forecastGuest.reason).toContain('holiday guest')
+  expect(forecastGuest.order).toContain('3 ×')
+  const open = play(prep, { type: 'open' })
+  const arrived = waitFor(open, open.tick + 5 * minute)
+  expect(arrived.tickets[0]).toMatchObject({
+    guest: 'Household',
+    qty: 3,
+    preorder: false,
+    price: 6,
+  })
+  const paid = waitFor(reload(arrived), open.tick + 12 * minute)
+  expect(paid.ledger.at(-1)).toMatchObject({ actor: 'helper', cost: 700, delta: 21 })
+  expect(paid.lots[0].qty).toBe(1)
+  const capped = play(morning(7), { type: 'menu', item: 'tuanzi', limit: 2 })
+  expect(forecast(capped).visits[0].order).toContain('2 ×')
+  const pricey = play(prep, { type: 'menu', item: 'tuanzi', price: 1 })
+  expect(forecast(pricey).visits[0].order).toBe('')
+  expect(forecast(morning(8)).visits[0].order).toContain('2 ×')
+})

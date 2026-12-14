@@ -110,7 +110,12 @@ test('a closed day and a covered morning both leave room to attend. Reading at t
   const table = holiday(open)
   const after = share(reload(table))
   const receipts = after.ledger.filter((r) => r.day === w.day && r.kind === 'sale')
-  expect(receipts.map((r) => r.actor)).toEqual(['helper', 'helper', 'helper'])
+  expect(receipts).toMatchObject([
+    { actor: 'helper', detail: expect.stringContaining('Household • 3 ×'), delta: 21, cost: 700 },
+    { actor: 'helper', detail: expect.stringContaining('Walker • 1 ×'), delta: 6, cost: 200 },
+  ])
+  expect(after.lots).toHaveLength(0)
+  expect(after.cash).toBe(open.cash + 27)
   expect(receipts.every((r) => r.playerZone === 'bridge')).toBe(true)
   expect(reload(tick(after, 6000))).toEqual(after)
 })
