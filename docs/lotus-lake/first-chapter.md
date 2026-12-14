@@ -2,7 +2,7 @@
 
 First chapter design · December 13, 2026 · Working title
 
-Read with the [brief](design-brief.md) and [decision record](conversation-handoff.md). The user approved the [technical direction](../superpowers/plans/2026-12-13-first-playable.md). The dialogue, prices, interactions, scene order and tuning below are proposals for testing. Only the walkable inspection scene exists in code today.
+Read with the [brief](design-brief.md) and [decision record](conversation-handoff.md). The user approved the [technical direction](../superpowers/plans/2026-12-13-first-playable.md). The dialogue, prices, interactions, scene order and tuning below are proposals for testing. The [playtest record](playtest.md) distinguishes shipped prototype behavior from the targets below.
 
 ## The promise
 
@@ -120,4 +120,4 @@ Once a player willingly leaves the counter, extend the breakfast menu with youti
 
 ## Playtest decisions
 
-Record what players actually do. Ask them to predict free portions after a preorder, name the assistant’s limits, explain the last receipt and describe why they left or stayed. If they hover, replay the missed handoff and fix the information or behavior first. If they skip planting, compare the effort and feedback of the first bun with buying staples. If they miss the invitation, make Grandma’s next visit carry it. Verify recovery from zero cash and resume mid-fold, mid-brew, after payment and during the scene. No pacing, pricing or emotional outcome has been validated yet.
+Record what players actually do. Ask them to predict free portions after a preorder, name the assistant’s limits, explain the last receipt and describe why they left or stayed. If they hover, replay the missed handoff and fix the information or behavior first. If they skip planting, compare the effort and feedback of the first bun with buying staples. If they miss the invitation, make Grandma’s next visit carry it. Verify recovery from zero cash and resume mid-fold, mid-brew, after payment and during the scene. Scripted routes establish feasibility. Player impressions and long-term balance remain open.

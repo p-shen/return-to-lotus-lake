@@ -1,3 +1,4 @@
+import { availableScenes, share, supperTime, type StoryAction } from './story'
 import { staff, type StaffAction } from './helper'
 import { starts, configure, reserveGuest, forthcoming, type PlanAction } from './demand'
 import { night, type Bun, type Supply } from '../content'
@@ -20,6 +21,7 @@ import {
 export { newGame, type World } from './model'
 export { free, nearby, places } from './map'
 export type Action =
+  | StoryAction
   | EconomyAction
   | StaffAction
   | PlanAction
@@ -54,6 +56,7 @@ function rest(w: World): World {
     beds: grow(a.beds),
     tick: 0,
     openedToday: false,
+    story: { ...a.story, breakfast: null },
     seats: [],
     visits: [],
     anchors: { morning: null, afternoon: null },
@@ -96,6 +99,16 @@ export function apply(w: World, a: Action): World {
     return a.type === 'panel' ? { ...w, trial: null, panel: 'counter' } : w
   }
   switch (a.type) {
+    case 'supper': {
+      if (w.panel !== 'home' || w.service || !availableScenes(w, 'grandma').includes('supper'))
+        return w
+      return { ...waitFor({ ...w, panel: '' }, supperTime), panel: 'supper' }
+    }
+    case 'lotus':
+    case 'stool':
+    case 'pass':
+    case 'linger':
+      return share(w, a)
     case 'buy':
       return at === 'supplier' ? buy(w, a.item, a.count) : w
     case 'bed':
@@ -105,6 +118,12 @@ export function apply(w: World, a: Action): World {
     case 'tick':
       return step(w, 0, 0)
     case 'panel':
+      if (
+        ['intro', 'ask', 'seeds', 'supper', 'stool', 'meal', 'linger', 'shared', 'trial'].includes(
+          a.page,
+        )
+      )
+        return w
       return { ...w, panel: a.page }
     case 'rest':
       return rest(w)

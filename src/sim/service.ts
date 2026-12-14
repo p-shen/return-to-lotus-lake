@@ -13,6 +13,10 @@ export function openService(w: World): World {
     ...w,
     panel: '',
     openedToday: true,
+    story:
+      period === 'morning' && w.anchors.morning === null
+        ? { ...w.story, breakfast: w.plan.coverage === 'self' ? 'player' : 'helper' }
+        : w.story,
     next: w.next + 1,
     sold: { tuanzi: 0, bun: 0, tea: 0, coffee: 0 },
     anchors: { ...w.anchors, [period]: w.anchors[period] ?? start },

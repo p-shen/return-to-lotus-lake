@@ -61,7 +61,7 @@ Paths are relative to the repository root. Tasks 2–8 describe future work. Tes
 - [x] Implement createClock in src/runtime.ts and step(world,dx,dy) in src/sim/world.ts. A capped tick currently represents wind-down. Introduce apply and explicit day transitions with the first service.
 - [x] Render temporary art from src/art.ts in src/view.ts. Use src/main.tsx for time, inspection and pause. Walk with WASD or arrows, inspect with E or click and resume with Escape.
 - [x] Verify clock, collision and movement with test/clock.test.ts and walk to the garden in e2e/walk.spec.ts.
-- [ ] Revisit character depth sorting with layered scenery. The current map is a single flat texture.
+- [x] Revisit character depth sorting. The Tiled map separates walkable ground and obstructions. Actors sort by foot position and the counter and stools mask the lower body.
 
 ### Task 2: Resume a walk safely
 
@@ -197,7 +197,7 @@ test('recover only once per day', () => {
 
 **Files** — `src/sim/story.ts`, `src/sim/world.ts`, `src/content.ts`, `src/view.ts`, `src/main.tsx`, `src/save.ts`, `test/play.ts`, `docs/lotus-lake/playtest.md` and `test/chapter.test.ts`.
 
-- [ ] Add this test to `test/chapter.test.ts` with the referenced imports and fixtures.
+- [x] Add this test to `test/chapter.test.ts` with the referenced imports and fixtures.
 
 ```ts
 test('slow route without expansion', () => {
@@ -208,12 +208,12 @@ test('slow route without expansion', () => {
 })
 ```
 
-- [ ] Run `pnpm exec vitest run test/chapter.test.ts`. Expect failure at the missing feature or assertion.
-- [ ] Implement availableScenes(world,npcId) → string[] in story.ts. Move Grandma from teaching to visiting. Offer the lotus-seed conversation after handover and a shared meal after a delegated sale away and the conversation. Keep friendship separate from spending. Persist scene choices and allow continued play.
-- [ ] Expand the route in play.ts using the prior tasks’ real interactions. Add snapshot round trips during dialogue, during a shift and after the meal. Compare to uninterrupted play including balances, relationships and milestones.
-- [ ] Run `pnpm exec vitest run test/chapter.test.ts` and `pnpm test`. Expect zero failures.
-- [ ] Run both the brief’s reference route and this delayed route. During conversation freeze every subsystem, resume walking and inspect the report. Record results in docs/lotus-lake/playtest.md.
-- [ ] Review the task diff and commit only its files with `git commit -m "Reach the family table at a relaxed pace"` after staging them.
+- [x] Run `pnpm exec vitest run test/chapter.test.ts`. Expect failure at the missing feature or assertion.
+- [x] Implement availableScenes(world,npcId) → string[] in story.ts. Move Grandma from teaching to visiting. Offer the lotus-seed conversation after handover and a shared meal after a delegated sale away and the conversation. Keep friendship separate from spending. Persist scene choices and allow continued play.
+- [x] Expand the route in play.ts using the prior tasks’ real interactions. Add snapshot round trips during dialogue, during a shift and after the meal. Compare to uninterrupted play including balances, relationships and milestones.
+- [x] Run `pnpm exec vitest run test/chapter.test.ts` and `pnpm test`. Expect zero failures.
+- [x] Run both the brief’s reference route and this delayed route. During conversation freeze every subsystem, resume walking and inspect the report. Record results in docs/lotus-lake/playtest.md.
+- [x] Review the task diff and commit only its files with `git commit -m "Reach the family table at a relaxed pace"` after staging them.
 
 ## Release evidence for the slice
 
@@ -228,4 +228,4 @@ test('slow route without expansion', () => {
 
 During playtests record active minutes, chosen quantities and rationale, first voluntary departure, missed orders, wages, ending funds and whether players can describe the helper’s limits. Ask what brought them to the meal. If they stay at the counter, inspect the coverage display, report and actual behavior before adding more content. If the garden feels incidental, trace which lot supplied the bun.
 
-**Current evidence** — The first scene runs with provisional art. See the root README for commands and verification. Remaining gameplay and balance are untested.
+**Current evidence** — The chapter runs end to end. See the [playtest record](../../lotus-lake/playtest.md) for observed routes, receipts and remaining human playtest questions. The root README lists current commands.

@@ -1,3 +1,4 @@
+import { FamilyNotes, Invitation } from './Family'
 import { coins, time } from '../content'
 import { act, panel } from '../game/session'
 import { closeBooks, spendable } from '../sim/economy'
@@ -76,6 +77,7 @@ export function Ledger({ w }: { w: World }) {
           {assistant.reduce((s, e) => s + e.delta, 0)} coins
         </div>
       )}
+      <FamilyNotes w={w} />
       <h3>Recent entries</h3>
       {!w.ledger.length && <p>Your first sale or purchase will appear here.</p>}
       <div className="entries">
@@ -140,6 +142,7 @@ export function Home({ w }: { w: World }) {
         Day {w.day} · {time(w.tick)}
       </p>
       <h2>Home for the evening</h2>
+      <Invitation w={w} />
       <Result s={closeBooks(w)} />
       {w.service && (
         <p>

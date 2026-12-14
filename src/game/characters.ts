@@ -77,9 +77,9 @@ export function cast(scene: Phaser.Scene) {
     }
     lastX = w.x
     lastY = w.y
-    if (w.day === 1 && !w.household.usual) grandma.stand(292, 287, true)
-    else if (w.day === 1) grandma.stand(634, 357)
-    else grandma.stand(670, 194)
+    if (w.story.lotus || w.panel === 'inspect' || w.day > 1) grandma.stand(670, 194)
+    else if (!w.household.usual) grandma.stand(292, 287, true)
+    else grandma.stand(594, 336)
     if (w.shift) assistant.stand(292, 287, true)
     else if (w.successful >= 2 && !w.helper.hired) assistant.stand(458, 284)
     else assistant.actor.setVisible(false)

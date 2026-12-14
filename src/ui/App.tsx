@@ -1,3 +1,4 @@
+import { invitation } from './Family'
 import { useEffect } from 'react'
 import { start } from '../view'
 import { freePortions } from '../sim/production'
@@ -95,9 +96,17 @@ export function App() {
                 <small>WASD or arrows to walk · E to visit · Esc to pause</small>
               )}
             </div>
-            <button className="hud" onClick={() => panel('home')}>
+            <button
+              className={invitation(w) ? 'hud invitation' : 'hud'}
+              onClick={() => panel('home')}
+            >
               <Icon name="home" />
               Home
+              {invitation(w) && (
+                <span className="supper-note" aria-hidden>
+                  Family supper
+                </span>
+              )}
             </button>
           </footer>
         </>

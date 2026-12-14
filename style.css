@@ -531,3 +531,64 @@ details[open] summary {
     gap: 0.5rem;
   }
 }
+
+.shade.story {
+  align-items: end;
+  padding-bottom: 2%;
+  background: var(--pine);
+}
+.story .painting {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.story .sheet {
+  max-height: 42%;
+  width: min(52rem, 86%);
+  background: #fff9eafa;
+  padding: 1.1rem 2rem 0.9rem;
+}
+.story .sheet p:not(.kicker) {
+  font:
+    550 1.15rem/1.5 Lora,
+    Georgia,
+    serif;
+  margin: 0.4rem 0;
+  text-wrap: pretty;
+}
+.story .sheet p.note {
+  font-family: Nunito, sans-serif;
+  font-size: 1rem;
+}
+.story .sheet .kicker {
+  margin: 0;
+}
+.invitation {
+  position: relative;
+}
+.supper-note {
+  position: absolute;
+  color: var(--paper);
+  background: var(--clay);
+  bottom: calc(100% + 0.45rem);
+  white-space: nowrap;
+  font-size: 0.9rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 1rem;
+  right: 0;
+  box-shadow: 0 0.25rem 0.45rem #13292140;
+}
+.invite h3 {
+  color: var(--pine);
+}
+.invite button {
+  margin: 0;
+}
+@media (max-width: 1024px) {
+  .story .sheet {
+    max-height: 55%;
+    padding: 1rem 1.5rem;
+  }
+}

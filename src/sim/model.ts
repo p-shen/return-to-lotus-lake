@@ -100,6 +100,11 @@ const record = z.strictObject({
     'trial',
     'supplier',
     'staff',
+    'seeds',
+    'supper',
+    'stool',
+    'meal',
+    'linger',
   ]),
   beds: z.tuple([bed, bed]),
   recipes: z.array(recipe).max(2),
@@ -120,6 +125,11 @@ const record = z.strictObject({
     .strictObject({ id, start: nat, until: positive, wage: positive, nextAt: nat })
     .nullable(),
   awayReceipt: entry.nullable(),
+  story: z.strictObject({
+    breakfast: actor.nullable(),
+    lotus: z.strictObject({ choice: z.enum(['quiet', 'talk']), day: positive }).nullable(),
+    meal: z.strictObject({ day: positive, breakfast: actor.nullable() }).nullable(),
+  }),
   household: z.strictObject({ usual: nat, request: z.boolean(), visited: z.boolean() }),
   preorder: z.strictObject({ day: positive, holds: z.array(hold), price: positive }).nullable(),
   plan: z.strictObject({
@@ -174,6 +184,7 @@ export function newGame(): World {
     helper: { hired: false, tea: false, coffee: false },
     shift: null,
     awayReceipt: null,
+    story: { breakfast: null, lotus: null, meal: null },
     household: { usual: 0, request: false, visited: false },
     preorder: null,
     plan: {
@@ -201,6 +212,21 @@ export const isDrink = (m: Job['method']): m is Drink => m === 'tea' || m === 'c
 
 function valid(w: World) {
   if (!free(w.x, w.y)) return false
+  const { lotus, meal } = w.story
+  if (lotus && lotus.day > w.day) return false
+  if (
+    meal &&
+    (!lotus ||
+      !w.awayReceipt ||
+      meal.day < lotus.day ||
+      meal.day < w.awayReceipt.day ||
+      meal.day > w.day)
+  )
+    return false
+  if (w.panel === 'seeds' && !lotus) return false
+  if (['supper', 'stool'].includes(w.panel) && (!lotus || !w.awayReceipt || !!meal || !!w.service))
+    return false
+  if (['meal', 'linger'].includes(w.panel) && meal?.day !== w.day) return false
   if (
     w.jobs.some((j) => j.commission && j.method !== 'tuanzi') ||
     w.jobs.some((j) => j.commission) !== (w.commission === 'cooking')

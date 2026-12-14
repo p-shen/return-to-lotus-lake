@@ -1,3 +1,4 @@
+import { ByTheLake, Supper } from './Family'
 import { Ledger, Home } from './Ledger'
 import { Staff } from './Staff'
 import { Garden, Supplier } from './Garden'
@@ -60,6 +61,14 @@ function Page({ w }: { w: World }) {
           </div>
         </>
       )
+    case 'inspect':
+    case 'seeds':
+      return <ByTheLake w={w} />
+    case 'supper':
+    case 'stool':
+    case 'meal':
+    case 'linger':
+      return <Supper w={w} />
     case 'garden':
       return <Garden w={w} />
     case 'supplier':
@@ -88,10 +97,33 @@ function Page({ w }: { w: World }) {
 }
 
 export function Chapter({ w }: { w: World }) {
+  const lakeside = w.panel === 'seeds' || w.panel === 'inspect'
+  const supper = ['supper', 'stool', 'meal', 'linger'].includes(w.panel)
   const introduction = w.panel === 'intro' || w.panel === 'ask'
   return (
-    <div className={'shade ' + (introduction ? 'opening' : '')}>
-      <article role="dialog" aria-label="Courtyard" className={'sheet page-' + w.panel}>
+    <div
+      className={
+        'shade ' +
+        (introduction ? 'opening' : lakeside ? 'story lake' : supper ? 'story supper' : '')
+      }
+    >
+      {(lakeside || supper) && (
+        <img
+          className="painting"
+          src={lakeside ? '/art/lotus.webp' : '/art/supper.webp'}
+          alt={
+            lakeside
+              ? 'Grandma offers a brimming bowl of lotus seeds on a bench beneath the willows.'
+              : 'Grandma and her grandson sit shoulder to shoulder at a crowded table overlooking the lake.'
+          }
+        />
+      )}
+      <article
+        key={w.panel}
+        role="dialog"
+        aria-label="Courtyard"
+        className={'sheet page-' + w.panel}
+      >
         {!introduction && (
           <button className="cross" onClick={back} aria-label="Back">
             <Icon name="close" />
