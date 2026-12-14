@@ -169,6 +169,10 @@ export function Chapter({ w }: { w: World }) {
       {(lakeside || supper) && (
         <img
           className="painting"
+          onLoad={(e) => e.currentTarget.classList.add('visible-painting')}
+          onError={(e) => {
+            e.currentTarget.hidden = true
+          }}
           src={lakeside ? '/art/lotus.webp' : '/art/supper.webp'}
           alt={
             lakeside

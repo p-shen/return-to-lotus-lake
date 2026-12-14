@@ -534,14 +534,18 @@ details[open] summary {
 .shade.story {
   align-items: end;
   padding-bottom: 2%;
-  background: var(--pine);
+  background: linear-gradient(180deg, #1b433933, #172b4580);
 }
 .story .painting {
+  opacity: 0;
   position: absolute;
   inset: 0;
   height: 100%;
   width: 100%;
   object-fit: cover;
+}
+.story .visible-painting {
+  opacity: 1;
 }
 .story .sheet {
   max-height: 42%;

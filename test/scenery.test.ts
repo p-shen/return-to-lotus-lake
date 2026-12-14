@@ -24,7 +24,9 @@ test('an older painting completing late cannot replace the current season', () =
       return this
     },
   }
+  const attrs = new Map<string, string>()
   const scene = {
+    game: { canvas: { setAttribute: (key: string, value: string) => attrs.set(key, value) } },
     events: { once() {} },
     load: {
       on(_event: string, fn: typeof complete) {
@@ -52,6 +54,8 @@ test('an older painting completing late cannot replace the current season', () =
   let w = play(summer(), { type: 'cross' })
   draw(w)
   expect(requested).toEqual([])
+  expect(attrs.get('role')).toBe('img')
+  expect(attrs.get('aria-label')).toBe('Summer · Breakfast courtyard')
   for (let i = 1; i <= 16; i++) {
     w = play(w, { type: 'rest' })
     draw(w)
@@ -61,9 +65,19 @@ test('an older painting completing late cannot replace the current season', () =
   expect(visible).toBe('courtyard-winter')
   paint('courtyard-autumn')
   expect(visible).toBe('courtyard-winter')
+  expect(attrs.get('aria-label')).toBe('Winter · Breakfast courtyard')
   const spring = { ...w, day: w.day + 8 }
   draw(spring)
   draw(w)
   paint('courtyard-spring')
   expect(visible).toBe('courtyard-winter')
+  const invitation = play({ ...w, town: null }, { type: 'panel', page: 'home' })
+  draw(invitation)
+  draw(invitation)
+  expect(requested.filter((key) => key === 'canal')).toHaveLength(1)
+  paint('canal')
+  expect(visible).toBe('lake')
+  draw(play(invitation, { type: 'explore' }))
+  expect(visible).toBe('canal')
+  expect(attrs.get('aria-label')).toBe('Summer · Canal lane')
 })

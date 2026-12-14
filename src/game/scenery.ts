@@ -1,5 +1,5 @@
 import type Phaser from 'phaser'
-import { calendar } from '../sim/calendar'
+import { calendar, seasonNames } from '../sim/calendar'
 import { inTown, townPlaces } from '../sim/map'
 import type { World } from '../sim/model'
 
@@ -35,9 +35,19 @@ export function scenery(scene: Phaser.Scene) {
   const requested = new Set<string>()
   let current = ''
   let street = false
+  let label = ''
+  const canvas = scene.game.canvas
+  canvas.setAttribute('role', 'img')
+  function request(key: string) {
+    if (requested.has(key) || scene.textures.exists(key)) return
+    requested.add(key)
+    scene.load.image(key, '/art/' + key + '.webp')
+    scene.load.start()
+  }
 
   function display(id: string) {
     if (current !== id) return
+    canvas.setAttribute('aria-label', label)
     if (!street) yard.setTexture(id).setDisplaySize(960, 540)
     else if (lane) lane.setTexture(id).setDisplaySize(960, 540)
     else {
@@ -55,17 +65,22 @@ export function scenery(scene: Phaser.Scene) {
     street = inTown(w)
     const area = street ? 'canal' : 'courtyard'
     const key = season === 'summer' ? (street ? 'canal' : 'lake') : area + '-' + season
+    // Warm the first crossing while reading the invitation. A new game still
+    // downloads only the courtyard, and no later season loads ahead of time.
+    if (!w.town && w.story.meal && w.panel === 'home') request('canal')
     if (key === current) return
     current = key
+    label = seasonNames[season] + (street ? ' · Canal lane' : ' · Breakfast courtyard')
     scene.cameras.main.centerOn(street ? 1440 : 480, 270)
     if (scene.textures.exists(key)) {
       display(key)
       return
     }
     if (street && !lane && !removePlan) removePlan = streetPlan(scene)
-    if (requested.has(key)) return
-    requested.add(key)
-    scene.load.image(key, '/art/' + key + '.webp')
-    scene.load.start()
+    canvas.setAttribute(
+      'aria-label',
+      street ? (lane ? 'Canal lane' : 'Canal street plan') : 'Breakfast courtyard',
+    )
+    request(key)
   }
 }

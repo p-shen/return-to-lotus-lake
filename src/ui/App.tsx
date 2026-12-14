@@ -5,6 +5,7 @@ import { inTown } from '../sim/map'
 import { useGameFocus } from '../game/focus'
 import { invitation } from './Family'
 import { useEffect } from 'react'
+import { preload } from 'react-dom'
 import { available } from '../sim/demand'
 import { act, inspect, mode, panel, useHud } from '../game/session'
 import { nearby } from '../sim/world'
@@ -34,6 +35,13 @@ export function App() {
   useGameFocus(hud)
   const { world: w, ready, mode: state, unsaved } = hud
   const place = nearby(w)
+  if (!w.town && place?.id === 'bench') preload('/art/lotus.webp', { as: 'image' })
+  if (
+    (w.panel === 'home' && invitation(w)) ||
+    ['supper', 'stool', 'meal', 'linger'].includes(w.panel)
+  ) {
+    preload('/art/supper.webp', { as: 'image' })
+  }
   const active = ready && state === 'live'
   const service = !!w.service
   const notice = shopNotice(w)

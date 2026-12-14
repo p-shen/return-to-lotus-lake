@@ -16,16 +16,19 @@ test('seasonal views arrive on demand, keep their landmarks and return to the or
   expect(requested.filter((s) => /-(winter|spring|autumn)/.test(s))).toEqual([])
   for (const season of ['autumn', 'winter', 'spring', 'summer']) {
     for (let i = 0; i < 8; i++) await rest()
+    const label = season[0].toUpperCase() + season.slice(1)
     const variant = season === 'summer' ? '' : '-' + season
     await expect
       .poll(() => requested.includes('courtyard' + variant + '.webp'), { timeout: 2500 })
       .toBe(true)
+    await expect(page.locator('canvas')).toHaveAccessibleName(label + ' · Breakfast courtyard')
     await visit('garden')
     await expect(page.getByRole('dialog')).toContainText('Scallion beds')
     await leave()
     await page.screenshot({ path: 'test-results/yard-' + season + '.png' })
     await across()
     await expect.poll(() => requested.includes('canal' + variant + '.webp')).toBe(true)
+    await expect(page.locator('canvas')).toHaveAccessibleName(label + ' · Canal lane')
     await go('bank')
     await expect(page.getByRole('dialog')).toContainText('Lotus bank')
     await leave()
