@@ -49,10 +49,17 @@ export function Shelf({ w }: { w: World }) {
                   ? 'Steamed tuanzi'
                   : methods[l.method].name}
             </b>{' '}
-            · {countLabel(l.qty, 'portion')} · {held} held · {l.cart ? 'Cart filling · ' : ''}
+            · {countLabel(l.qty, l.method === 'pearJar' ? 'jar' : 'portion')} · {held} held ·{' '}
+            {l.cart ? 'Cart filling · ' : ''}
             {l.cost / 100} cost each
             <br />
-            {w.day === l.born ? 'Fresh · use by tomorrow' : 'Stored · use today'}
+            {l.method === 'pearJar'
+              ? w.day === l.born
+                ? 'On display through tomorrow'
+                : 'Returns to the pantry tonight'
+              : w.day === l.born
+                ? 'Fresh · use by tomorrow'
+                : 'Stored · use today'}
           </p>
         )
       })}

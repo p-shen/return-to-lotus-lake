@@ -50,6 +50,11 @@ export function unavailable(w: World, method: Food, pan = false) {
     return (pan ? skillet.station : methods[method].station) + ' in use.'
   if (spaces(w) < 1) return 'Make room on the shelf before starting another batch.'
   if (method === 'tuanzi') return !w.stock.kit ? 'Pick up a kit from the supplier.' : ''
+  if (method === 'pearJar') {
+    return w.town && w.town.land.basket.preserves >= methods.pearJar.yield
+      ? ''
+      : 'Make two jars of pear preserves in the workshop first.'
+  }
   if (isSpecial(method)) {
     if (isBake(method)) {
       const filling = fillings[method]
@@ -78,9 +83,14 @@ export function startBatch(w: World, method: Food, pan = false): World {
   let bought = false
   if (method === 'tuanzi') stock.kit--
   else if (isSpecial(method)) {
-    if (!w.town?.learned.includes(method)) return w
-    stock[specialInputs[method]]--
-    if (isBake(method) && town) {
+    if (!town?.learned.includes(method)) return w
+    if (method === 'pearJar') {
+      // Only the workshop's sealed jars can carry the courtyard label.
+      const basket = { ...town.land.basket }
+      basket.preserves -= methods.pearJar.yield
+      town = { ...town, land: { ...town.land, basket } }
+    } else stock[specialInputs[method]]--
+    if (isBake(method)) {
       const filling = fillings[method]
       const basket = { ...town.land.basket }
       if (basket[filling]) {

@@ -1,4 +1,4 @@
-import { Dish } from './Dish'
+import { Dish, Jar } from './Dish'
 import { cartPremium } from '../sim/cart'
 import { cropNames } from '../sim/land'
 import {
@@ -27,6 +27,16 @@ function bakeNotes(ingredient: string, finish: string, visitor: string) {
   }
 }
 export const directions = {
+  pearJar: {
+    steps: ['Label both jars', 'Tie the covers', 'Record and wrap'],
+    notes: [
+      'The pear pieces show through the glass. Pick two jars you made in the workshop.',
+      'Press the pear labels smooth. A square of cloth will keep the dust off on the ferry.',
+      'Ready for the afternoon ferry. Any jars left on the shelf after tomorrow go back to the pantry.',
+    ],
+    visitor:
+      'One passenger takes a jar home in the afternoon. A second visitor looks for one on holidays.',
+  },
   pearTart: bakeNotes(
     'pear preserves',
     'The edges brown around the soft pieces of pear.',
@@ -88,99 +98,111 @@ function Worktop({ method, stage }: { method: Special; stage: number }) {
           strokeWidth="1.5"
         />
       ))}
-      {isBake(method)
-        ? [54, 130, 206, 282].map((x, i) => (
-            <g key={x} transform={'translate(' + (stage ? x : 170) + ' 84)'}>
-              <ellipse
-                rx={stage ? 34 : 55}
-                ry={stage ? 32 : 48}
-                cy="4"
-                fill="#92501c"
-                opacity=".35"
-              />
-              <ellipse
-                rx={stage ? 34 : 55}
-                ry={stage ? 32 : 48}
-                fill="#fff1c0"
-                stroke="#c07e40"
-                strokeWidth="2.6"
-              />
-              {stage === 2 &&
-                Array.from({ length: 13 }, (_, k) => (
-                  <ellipse
-                    key={k}
-                    rx="6"
-                    ry="5"
-                    fill={tint[method]}
-                    stroke="#94622d"
-                    strokeWidth=".7"
-                    cx={5 * Math.sqrt(k) * Math.cos((i + k) * 2.4)}
-                    cy={5 * Math.sqrt(k) * Math.sin((i + k) * 2.4)}
-                  />
-                ))}
+      {method === 'pearJar'
+        ? [55, 175].map((x) => (
+            <g key={x} transform={'translate(' + x + ' 29) scale(1.1)'}>
+              <Jar stage={stage} />
             </g>
           ))
-        : method === 'youtiao'
-          ? Array.from({ length: 4 }, (_, i) => {
-              const length = stage === 2 ? 126 : 75
-              return (
-                <g key={i} transform={'translate(' + (61 + i * 72) + ' 82) rotate(8)'}>
-                  {[-1, 1].map((d) => (
-                    <rect
-                      key={d}
-                      x={d * (stage ? 7 : 14) - 8}
-                      y={-length / 2}
-                      width="16"
-                      height={length}
-                      rx="8"
-                      stroke="#bd8745"
-                      strokeWidth="1.5"
-                      fill="#fff5d6"
+        : isBake(method)
+          ? [54, 130, 206, 282].map((x, i) => (
+              <g key={x} transform={'translate(' + (stage ? x : 170) + ' 84)'}>
+                <ellipse
+                  rx={stage ? 34 : 55}
+                  ry={stage ? 32 : 48}
+                  cy="4"
+                  fill="#92501c"
+                  opacity=".35"
+                />
+                <ellipse
+                  rx={stage ? 34 : 55}
+                  ry={stage ? 32 : 48}
+                  fill="#fff1c0"
+                  stroke="#c07e40"
+                  strokeWidth="2.6"
+                />
+                {stage === 2 &&
+                  Array.from({ length: 13 }, (_, k) => (
+                    <ellipse
+                      key={k}
+                      rx="6"
+                      ry="5"
+                      fill={tint[method]}
+                      stroke="#94622d"
+                      strokeWidth=".7"
+                      cx={5 * Math.sqrt(k) * Math.cos((i + k) * 2.4)}
+                      cy={5 * Math.sqrt(k) * Math.sin((i + k) * 2.4)}
                     />
                   ))}
-                </g>
-              )
-            })
-          : [65, 170, 275].map((x, i) => (
-              <g
-                key={x}
-                transform={
-                  'translate(' + (stage ? x : 170) + ' ' + (stage ? 80 : 94 - i * 12) + ')'
-                }
-              >
-                <circle r="47" cy="5" fill="#704f31" opacity=".25" />
-                <circle r="45" fill="#fffddf" stroke="#40756d" strokeWidth="3" />
-                <circle r="35" fill="#efdfbd" stroke="#78a794" strokeWidth="2" />
-                {!!stage && (
-                  <g transform={'rotate(' + (i * 21 - 19) + ')'}>
-                    <circle r="34" fill={stage === 2 ? '#eac487' : '#f2e3bf'} />
-                    {[-18, -10, -2, 6, 14].map((y) => (
-                      <path
-                        key={y}
-                        d={'M-22 ' + y + 'c12 -10 30 12 44 0'}
-                        stroke="#fff9df"
-                        strokeWidth="6.3"
-                        strokeLinecap="round"
-                        fill="none"
+              </g>
+            ))
+          : method === 'youtiao'
+            ? Array.from({ length: 4 }, (_, i) => {
+                const length = stage === 2 ? 126 : 75
+                return (
+                  <g key={i} transform={'translate(' + (61 + i * 72) + ' 82) rotate(8)'}>
+                    {[-1, 1].map((d) => (
+                      <rect
+                        key={d}
+                        x={d * (stage ? 7 : 14) - 8}
+                        y={-length / 2}
+                        width="16"
+                        height={length}
+                        rx="8"
+                        stroke="#bd8745"
+                        strokeWidth="1.5"
+                        fill="#fff5d6"
                       />
                     ))}
-                    {stage === 2 &&
-                      [-11, 2, 14].map((x, k) => (
+                  </g>
+                )
+              })
+            : [65, 170, 275].map((x, i) => (
+                <g
+                  key={x}
+                  transform={
+                    'translate(' + (stage ? x : 170) + ' ' + (stage ? 80 : 94 - i * 12) + ')'
+                  }
+                >
+                  <circle r="47" cy="5" fill="#704f31" opacity=".25" />
+                  <circle r="45" fill="#fffddf" stroke="#40756d" strokeWidth="3" />
+                  <circle r="35" fill="#efdfbd" stroke="#78a794" strokeWidth="2" />
+                  {!!stage && (
+                    <g transform={'rotate(' + (i * 21 - 19) + ')'}>
+                      <circle r="34" fill={stage === 2 ? '#eac487' : '#f2e3bf'} />
+                      {[-18, -10, -2, 6, 14].map((y) => (
                         <path
-                          key={x}
-                          d="M-9 -5L-1 -9L10 -6L8 7L-7 6Z"
-                          fill="#98603b"
-                          stroke="#65391e"
-                          strokeWidth="1.4"
-                          transform={
-                            'translate(' + x + ' ' + (k === 1 ? 8 : -7) + ') rotate(' + k * 26 + ')'
-                          }
+                          key={y}
+                          d={'M-22 ' + y + 'c12 -10 30 12 44 0'}
+                          stroke="#fff9df"
+                          strokeWidth="6.3"
+                          strokeLinecap="round"
+                          fill="none"
                         />
                       ))}
-                  </g>
-                )}
-              </g>
-            ))}
+                      {stage === 2 &&
+                        [-11, 2, 14].map((x, k) => (
+                          <path
+                            key={x}
+                            d="M-9 -5L-1 -9L10 -6L8 7L-7 6Z"
+                            fill="#98603b"
+                            stroke="#65391e"
+                            strokeWidth="1.4"
+                            transform={
+                              'translate(' +
+                              x +
+                              ' ' +
+                              (k === 1 ? 8 : -7) +
+                              ') rotate(' +
+                              k * 26 +
+                              ')'
+                            }
+                          />
+                        ))}
+                    </g>
+                  )}
+                </g>
+              ))}
     </svg>
   )
 }
@@ -200,10 +222,11 @@ export function Breakfasts({ w }: { w: World }) {
         <Worktop method={method} stage={stage} />
         <p aria-live="polite">{directions[method].notes[stage]}</p>
         <p className="note">
-          Uses one {supplies[specialInputs[method]].name.toLowerCase()}
-          {isBake(method)
-            ? ' and one portion of ' + cropNames[fillings[method]].toLowerCase()
-            : ''}{' '}
+          Uses{' '}
+          {method === 'pearJar'
+            ? 'two homemade jars'
+            : 'one ' + supplies[specialInputs[method]].name.toLowerCase()}
+          {isBake(method) ? ' and one portion of ' + cropNames[fillings[method]].toLowerCase() : ''}{' '}
           on confirmation. The clock waits for you.
         </p>
         <button
@@ -221,12 +244,12 @@ export function Breakfasts({ w }: { w: World }) {
   return (
     <>
       <p className="kicker">The recipe book</p>
-      <h2>Town breakfasts & bakes</h2>
+      <h2>Town breakfasts, bakes & preserves</h2>
       <p>Offer one specialty alongside tuanzi and buns. Choose again before each service.</p>
       <div className="plot-grid">
         {specialties.map((method) => {
           const m = methods[method]
-          const input = specialInputs[method]
+          const input = method === 'pearJar' ? null : specialInputs[method]
           const known = learned.includes(method)
           const reason =
             !known && w.service ? 'Learn a new recipe between services.' : unavailable(w, method)
@@ -241,9 +264,16 @@ export function Breakfasts({ w }: { w: World }) {
               </h3>
               <p>{directions[method].visitor}</p>
               <p>
-                {isBake(method) ? '1 × ' + cropNames[fillings[method]] + ' + ' : ''}1{' '}
-                {supplies[input].name.toLowerCase()} ({w.stock[input]} left) · {m.yield} portions ·{' '}
-                {m.duration} min
+                {input ? (
+                  <>
+                    {isBake(method) ? '1 × ' + cropNames[fillings[method]] + ' + ' : ''}1{' '}
+                    {supplies[input].name.toLowerCase()} ({w.stock[input]} left) · {m.yield}{' '}
+                    portions
+                  </>
+                ) : (
+                  <>Wrap two homemade jars ({w.town!.land.basket.preserves} in the pantry)</>
+                )}{' '}
+                · {m.duration} min
               </p>
               {isBake(method) && (
                 <p className="note">

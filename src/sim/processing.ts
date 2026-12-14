@@ -40,7 +40,7 @@ export const processes = {
     yield: 2,
     output: 'jars',
     steps: ['Slice the pears', 'Set out two jars'],
-    note: 'Small pieces of golden fruit hold their shape in a tart.',
+    note: 'Make tarts or wrap two jars to sell under Town breakfasts.',
   },
   yellowTea: {
     name: 'Yellow tea leaves',

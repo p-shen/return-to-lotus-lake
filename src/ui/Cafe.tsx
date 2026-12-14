@@ -90,7 +90,7 @@ export function Counter({ w }: { w: World }) {
       <Commission w={w} />
       {w.town && (
         <button className="soft" onClick={() => panel('specialties')}>
-          Town breakfasts & bakes
+          Town breakfasts, bakes & preserves
         </button>
       )}
       {w.town && (

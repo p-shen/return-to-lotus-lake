@@ -35,7 +35,7 @@ export function recorded(w: World, m: Food | Drink) {
 export const usesFlour = (method: Food | Drink) =>
   method === 'light' ||
   method === 'generous' ||
-  (isSpecial(method) && specialInputs[method] === 'flour')
+  (isSpecial(method) && method !== 'pearJar' && specialInputs[method] === 'flour')
 export function validCost(w: World, method: Food | Drink, cost: number, cart = false) {
   if (cart && (!w.town || !isBake(method))) return false
   const regular = methods[method].cost + (cart && isBake(method) ? cartPremium(method) : 0)

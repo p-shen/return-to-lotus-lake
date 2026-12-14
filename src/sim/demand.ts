@@ -235,17 +235,29 @@ const visitors: Visit[] = [
   dine: true,
 }))
 const holiday = [...expanded.afternoon, ...visitors].sort((a, b) => a.offset - b.offset)
+// A jar is a counter pickup. Visits use the same anchored window as the café.
+const parcel: Visit = { name: 'Homebound passenger', offset: 18, food: [['pearJar', 4]] }
+const holidayParcel: Visit = { name: 'Holiday guest', offset: 39, food: [['pearJar', 5]] }
+const withParcel = [...expanded.afternoon, parcel].sort((a, b) => a.offset - b.offset)
+const holidayParcels = [...holiday, parcel, holidayParcel].sort((a, b) => a.offset - b.offset)
+
 export function guestReturns(w: World) {
   return w.household.visited && w.plan.period === 'morning' && calendar(w).festival
 }
 function pattern(w: World) {
   if (!w.town) return visits[w.plan.period]
   const { festival, rain } = calendar(w)
+  const retail = w.plan.special === 'pearJar'
+  const afternoon = festival
+    ? retail
+      ? holidayParcels
+      : holiday
+    : retail
+      ? withParcel
+      : expanded.afternoon
   const routine =
     w.plan.period === 'afternoon'
-      ? festival
-        ? holiday
-        : expanded.afternoon
+      ? afternoon
       : installed(w, 'canopy') && rain
         ? sheltered
         : expanded.morning
@@ -324,7 +336,7 @@ export function preference(v: Visit) {
     return list
       .map(([m, budget]) => {
         const name =
-          isBake(m) || isCraftDrink(m)
+          m === 'pearJar' || isBake(m) || isCraftDrink(m)
             ? methods[m].name.toLowerCase()
             : m === 'light'
               ? 'a mild bun'

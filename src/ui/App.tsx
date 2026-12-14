@@ -113,7 +113,7 @@ export function App() {
                         available(w, 'tuanzi') +
                           available(w, w.plan.bun) +
                           available(w, w.plan.special),
-                        'portion',
+                        w.plan.special === 'pearJar' ? 'item' : 'portion',
                       ) +
                       ' free · ' +
                       w.service!.sold +

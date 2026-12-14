@@ -20,7 +20,7 @@ export function effects(w: World, reduced: boolean) {
     fireflies: season === 'summer' && !rain,
     season,
     phase: reduced ? 0 : w.tick / 20,
-    steam: w.jobs.map((j) => technique(j).station),
+    steam: w.jobs.map((j) => technique(j).station).filter((s) => s !== 'Packing bench'),
   }
 }
 

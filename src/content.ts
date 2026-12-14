@@ -51,6 +51,14 @@ export const methods = {
     yield: 3,
     cost: 300,
   },
+  pearJar: {
+    name: 'Pear preserve jar',
+    station: 'Packing bench',
+    duration: 6,
+    price: 4,
+    yield: 2,
+    cost: 100,
+  },
   pearTart: { name: 'Pear tart', station: 'Oven', duration: 22, price: 7, yield: 4, cost: 175 },
   beanPocket: { name: 'Bean pocket', station: 'Oven', duration: 24, price: 6, yield: 4, cost: 150 },
   seedCake: {
@@ -114,7 +122,7 @@ export const fillings = {
   seedCake: 'seeds',
   rootCrisp: 'roots',
 } as const
-export const specialties = ['youtiao', 'noodles', ...townBakes] as const
+export const specialties = ['youtiao', 'noodles', ...townBakes, 'pearJar'] as const
 export type Special = (typeof specialties)[number]
 export const isSpecial = (food: string): food is Special => specialties.some((s) => s === food)
 export const specialInputs = {

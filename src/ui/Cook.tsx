@@ -118,7 +118,8 @@ export function Cook({ w }: { w: World }) {
                 <div>
                   <h3>{kitchenName(m)}</h3>
                   <small>
-                    {methods[foodFor(m)].yield} portions · {duration} min
+                    {countLabel(methods[foodFor(m)].yield, m === 'pearJar' ? 'jar' : 'portion')} ·{' '}
+                    {duration} min
                     {trained ? ' · Trained' : ''}
                   </small>
                 </div>

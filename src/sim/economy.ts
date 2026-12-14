@@ -163,7 +163,21 @@ export function closeBooks(w: World): Summary {
   return book
 }
 export function finishDay(w: World): World {
-  const spoiled = w.lots.filter((l) => l.born < w.day).reduce((n, l) => n + l.cost * l.qty, 0)
+  let spoiled = 0,
+    sealed = 0
+  for (const lot of w.lots) {
+    if (lot.born === w.day) continue
+    if (lot.method === 'pearJar') sealed += lot.qty
+    else spoiled += lot.cost * lot.qty
+  }
+  // Unwrap jars that leave the display. Retain the original ingredient cost
+  // until the jar is sold or used in a tart.
+  let town = w.town
+  if (sealed && town) {
+    const basket = { ...town.land.basket }
+    basket.preserves += sealed
+    town = { ...town, land: { ...town.land, basket } }
+  }
   const loss = spoiled + drinks.reduce((total, id) => total + w.cups[id] * methods[id].cost, 0)
   const ledger = w.ledger.filter((e) => e.day > w.day - receiptDays)
   if (loss)
@@ -181,6 +195,7 @@ export function finishDay(w: World): World {
   return {
     ...w,
     ledger,
+    town,
     lots: w.lots.filter((l) => l.born === w.day),
     cups: emptyCups(),
     commission: w.commission === 'paid' ? 'none' : w.commission,

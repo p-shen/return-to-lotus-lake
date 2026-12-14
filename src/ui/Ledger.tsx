@@ -180,7 +180,12 @@ export function Home({ w }: { w: World }) {
         </p>
       )}
       <Tomorrow w={w} />
-      {w.lots.some((l) => l.born < w.day) && <p>Stored portions from yesterday expire tonight.</p>}
+      {w.lots.some((l) => l.method !== 'pearJar' && l.born < w.day) && (
+        <p>Stored portions from yesterday expire tonight.</p>
+      )}
+      {w.lots.some((l) => l.method === 'pearJar' && l.born < w.day) && (
+        <p>Unsold jars from yesterday return to the pantry tonight.</p>
+      )}
       {anyWork(w) && <p>Running batches will pick up at 06:00 tomorrow.</p>}
       <div className="actions">
         <button onClick={() => act({ type: 'rest' })}>Rest until morning</button>

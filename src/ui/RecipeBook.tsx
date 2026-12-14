@@ -79,6 +79,19 @@ function Instructions({ w, method }: { w: World; method: Food | Drink }) {
       </>
     )
   }
+  if (method === 'pearJar')
+    return (
+      <>
+        <p>{directions.pearJar.steps.slice(0, 2).join(' → ')}</p>
+        <p>
+          {directions.pearJar.visitor} Display each batch through the following day, then return any
+          unsold jars to the pantry.
+        </p>
+        <p className="note">
+          {countLabel(w.town!.land.basket.preserves, 'homemade jar')} in the pantry
+        </p>
+      </>
+    )
   const ingredient = specialInputs[method]
   const filling = isBake(method) ? fillings[method] : null
   return (
@@ -122,7 +135,10 @@ export function RecipeBook({ w }: { w: World }) {
               <span>
                 <b>{m.name}</b>
                 <small>
-                  {isDrink(id) ? '1 cup' : m.yield + ' portions'} · {m.station} · {m.duration} min
+                  {isDrink(id)
+                    ? '1 cup'
+                    : countLabel(m.yield, id === 'pearJar' ? 'jar' : 'portion')}{' '}
+                  · {m.station} · {m.duration} min
                 </small>
               </span>
               <span className="price-tag">Usual · {m.price} coins</span>

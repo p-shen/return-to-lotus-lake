@@ -292,6 +292,9 @@ export function consistent(w: World) {
     const { learned, lesson } = w.town
     if (new Set(learned).size !== learned.length) return false
     if (learned.length && !learned.includes(w.plan.special)) return false
+    if (learned.includes('pearJar') && !w.town.craft.records.includes('preserve')) return false
+    if (lesson?.method === 'pearJar' && w.town.land.basket.preserves < methods.pearJar.yield)
+      return false
     if (lesson && (w.service || w.panel !== 'specialties' || learned.includes(lesson.method)))
       return false
     if (w.sold.special && !learned.includes(w.plan.special)) return false
