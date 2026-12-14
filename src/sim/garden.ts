@@ -1,3 +1,4 @@
+import { watered } from './land'
 import { night } from '../content'
 import type { World } from './model'
 
@@ -6,12 +7,12 @@ export function tendBed(w: World, { index, action }: BedAction): World {
   if (w.tick === night) return w
   const beds: World['beds'] = [...w.beds]
   if (action === 'plant' && beds[index] === 'empty' && w.stock.seed > 0) {
-    beds[index] = 'planted'
+    beds[index] = watered(w) ? 'watered' : 'planted'
     return {
       ...w,
       beds,
       stock: { ...w.stock, seed: w.stock.seed - 1 },
-      message: 'Give the new row a little water.',
+      message: watered(w) ? 'The new row is already watered.' : 'Give the new row a little water.',
     }
   }
   if (action === 'water' && beds[index] === 'planted') {
@@ -29,7 +30,12 @@ export function tendBed(w: World, { index, action }: BedAction): World {
   }
   return w
 }
-export function grow(beds: World['beds']): World['beds'] {
-  const morning = (b: World['beds'][number]) => (b === 'watered' ? 'mature' : b)
+export function grow(beds: World['beds'], wet = false, wetTomorrow = false): World['beds'] {
+  const morning = (b: World['beds'][number]) =>
+    b === 'watered' || (b === 'planted' && wet)
+      ? 'mature'
+      : b === 'planted' && wetTomorrow
+        ? 'watered'
+        : b
   return [morning(beds[0]), morning(beds[1])]
 }

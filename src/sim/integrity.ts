@@ -9,6 +9,7 @@ import {
   afternoonStart,
   afternoonEnd,
 } from '../content'
+import { landValid, shoreline } from './land'
 import { itemFor, product, recorded } from './menu'
 import { nearby, allSites, inTown } from './map'
 import type { Entry, World } from './model'
@@ -16,6 +17,8 @@ import type { Entry, World } from './model'
 export function reachable(w: World, panel: World['panel']) {
   const site = nearby(w)?.id
   switch (panel) {
+    case 'shore':
+      return !!w.town && site === shoreline(w).start
     case 'specialties':
       return site === 'counter' && !!w.town
     case 'counter':
@@ -189,6 +192,7 @@ export function consistent(w: World) {
   )
     return false
   if (w.town) {
+    if (!landValid(w)) return false
     const { learned, lesson } = w.town
     if (new Set(learned).size !== learned.length) return false
     if (learned.length && !learned.includes(w.plan.special)) return false

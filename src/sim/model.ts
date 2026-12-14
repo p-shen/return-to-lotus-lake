@@ -120,6 +120,7 @@ const record = z.strictObject({
     'landing',
     'bridge',
     'bank',
+    'shore',
   ]),
   town: townState.nullable(),
   beds: z.tuple([bed, bed]),

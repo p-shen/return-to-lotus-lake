@@ -1,3 +1,4 @@
+import { Shore } from './Land'
 import { Breakfasts } from './Breakfasts'
 import { Canal } from './Canal'
 import { ByTheLake, Supper } from './Family'
@@ -70,6 +71,8 @@ function Page({ w }: { w: World }) {
     case 'meal':
     case 'linger':
       return <Supper w={w} />
+    case 'shore':
+      return <Shore w={w} />
     case 'bindery':
     case 'allotment':
     case 'landing':

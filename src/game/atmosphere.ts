@@ -1,6 +1,7 @@
 import type Phaser from 'phaser'
 import { methods, minute } from '../content'
 import type { World } from '../sim/model'
+import { calendar } from '../sim/calendar'
 import { nearby, inTown } from '../sim/map'
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n))
@@ -12,7 +13,12 @@ export function light(tick: number) {
   }
 }
 export function effects(w: World, reduced: boolean) {
+  const { season, rain, day } = calendar(w)
+  const snow = season === 'winter' && (day === 3 || day === 6)
   return {
+    weather: rain ? 'rain' : snow ? 'snow' : 'clear',
+    fireflies: season === 'summer' && !rain,
+    season,
     phase: reduced ? 0 : w.tick / 20,
     steam: w.jobs.map((j) => methods[j.method].station),
   }
@@ -48,23 +54,26 @@ export function atmosphere(scene: Phaser.Scene) {
   const smoke = scene.add.graphics().setDepth(297)
   const wash = scene.add.graphics().setDepth(505)
   const focus = scene.add.graphics().setDepth(510)
-  let priorTick = -1,
+  let priorDay = -1,
+    priorTick = -1,
     priorPanel = '',
     priorMotion = false,
     priorJobs: World['jobs'] | undefined
   return (w: World, reduced: boolean) => {
     if (
       w.tick === priorTick &&
+      w.day === priorDay &&
       priorPanel === w.panel &&
       priorMotion === reduced &&
       priorJobs === w.jobs
     )
       return
+    priorDay = w.day
     priorTick = w.tick
     priorPanel = w.panel
     priorMotion = reduced
     priorJobs = w.jobs
-    const { phase, steam } = effects(w, reduced)
+    const { phase, steam, season, weather, fireflies } = effects(w, reduced)
     const sky = light(w.tick)
     const canal = inTown(w)
     const offset = canal ? 960 : 0
@@ -85,12 +94,35 @@ export function atmosphere(scene: Phaser.Scene) {
         }
         wash.fillStyle(0xffce6c, sky.night * 0.42).fillEllipse(x, y, 17, 21)
       }
-      for (let i = 0; i < 14; i++) {
-        const x = 404 + ((i * 127) % 485) + 5 * Math.cos(phase + i)
-        const y = 283 + ((i * 79) % 205) + 4 * Math.sin(0.54 * phase + i * 0.8)
-        const a = sky.night * (0.8 + 0.6 * Math.sin(phase * 1.4 + i))
-        wash.fillStyle(0xffca51, a * 0.3).fillCircle(x, y, 3.3)
-        wash.fillStyle(0xfffcb0, a).fillCircle(x, y, 1.3)
+      if (fireflies)
+        for (let i = 0; i < 14; i++) {
+          const x = 404 + ((i * 127) % 485) + 5 * Math.cos(phase + i)
+          const y = 283 + ((i * 79) % 205) + 4 * Math.sin(0.54 * phase + i * 0.8)
+          const a = sky.night * (0.8 + 0.6 * Math.sin(phase * 1.4 + i))
+          wash.fillStyle(0xffca51, a * 0.3).fillCircle(x, y, 3.3)
+          wash.fillStyle(0xfffcb0, a).fillCircle(x, y, 1.3)
+        }
+    }
+    if (weather === 'rain') {
+      wash.fillStyle(0x37576c, 0.19).fillRect(0, 0, 960, 540)
+      for (let i = 0; i < 155; i++) {
+        const speed = 200 + (i % 5) * 38
+        const y = ((i * 211 + speed * phase) % 548) - 8
+        const x = 6 + ((i * 759 + 960 - y * 0.16) % 960)
+        wash.lineStyle(0.9, 0xf4ffff, 0.26 + (i % 3) * 0.08).lineBetween(x, y, x - 1.4, y + 7)
+      }
+    } else if (weather === 'snow' || season === 'autumn' || season === 'spring') {
+      const snow = weather === 'snow'
+      for (let i = 0; i < (snow ? 92 : 20); i++) {
+        const y = (i * 1127 + (16 + (i % 6) * 6) * phase) % 546
+        const angle = i * 27 + phase * (1 + (i % 3)) * 0.65
+        const x = (12 + i * 733 + 13 * Math.cos(angle)) % 960
+        wash
+          .fillStyle(
+            snow ? 0xffffff : season === 'autumn' ? 0xd77422 : 0xffdfdc,
+            snow ? 0.88 : 0.69,
+          )
+          .fillEllipse(x, y, snow ? 2.6 : 4.8, snow ? 2.6 : 1.2 + 2 * Math.abs(Math.sin(angle)))
       }
     }
     ripples.clear()

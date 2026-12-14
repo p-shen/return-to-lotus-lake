@@ -1,3 +1,4 @@
+import { farm, nextMorning, watered, shoreline, type LandAction } from './land'
 import { startTown } from './townState'
 import { reachable } from './integrity'
 import { availableScenes, share, supperTime, type StoryAction } from './story'
@@ -37,6 +38,8 @@ export type Action =
   | StaffAction
   | PlanAction
   | { type: 'promise' | 'decline' }
+  | { type: 'shore' }
+  | LandAction
   | BedAction
   | { type: 'buy'; item: Supply; count: number }
   | { type: 'trial'; method: Bun }
@@ -64,7 +67,8 @@ function rest(w: World): World {
     y: 330,
     panel: '',
     day: a.day + 1,
-    beds: grow(a.beds),
+    town: nextMorning(a),
+    beds: grow(a.beds, watered(a), watered({ ...a, day: a.day + 1 })),
     tick: 0,
     openedToday: false,
     story: { ...a.story, breakfast: null },
@@ -143,6 +147,16 @@ export function apply(w: World, a: Action): World {
       return share(w, a)
     case 'buy':
       return at === 'supplier' ? buy(w, a.item, a.count) : w
+    case 'shore':
+      if (!w.town || w.panel !== shoreline(w).start || w.tick + 6 * minute > night) return w
+      return { ...waitFor({ ...w, panel: '' }, w.tick + 6 * minute), panel: 'shore' }
+    case 'tend':
+    case 'plant':
+    case 'reap':
+    case 'dig':
+    case 'lotusPlant':
+    case 'gather':
+      return farm(w, a)
     case 'bed':
       return at === 'garden' ? tendBed(w, a) : w
     case 'handover':
@@ -151,9 +165,18 @@ export function apply(w: World, a: Action): World {
       return step(w, 0, 0)
     case 'panel':
       if (
-        ['intro', 'ask', 'seeds', 'supper', 'stool', 'meal', 'linger', 'shared', 'trial'].includes(
-          a.page,
-        )
+        [
+          'intro',
+          'ask',
+          'seeds',
+          'supper',
+          'stool',
+          'meal',
+          'linger',
+          'shared',
+          'trial',
+          'shore',
+        ].includes(a.page)
       )
         return w
       return reachable(w, a.page) ? { ...w, panel: a.page } : w

@@ -1,3 +1,4 @@
+import { summer } from './next'
 import { test, expect } from 'vitest'
 import { createClock } from '../src/runtime'
 import { readSettings } from '../src/game/settings'
@@ -78,4 +79,16 @@ test('a relaxed day uses the same ticks at half speed and keeps the pause rule',
   clock.pause('menu', false)
   expect(clock.frame(10000, 0.5)).toBe(0)
   expect(clock.frame(10100, 0.5)).toBe(1)
+})
+
+test('canal weather follows the same frozen clock and a quiet winter has no summer fireflies', () => {
+  const a = summer()
+  const rainy = play(a, { type: 'rest' }, { type: 'rest' })
+  expect(effects(rainy, false).weather).toBe('rain')
+  const paused = play(rainy, { type: 'panel', page: 'journal' })
+  expect(effects(tick(paused, 1800), false)).toEqual(effects(paused, false))
+  let later = rainy
+  for (let i = 0; i < 16; i++) later = play(later, { type: 'rest' })
+  expect(effects(later, false)).toMatchObject({ weather: 'snow', fireflies: false })
+  expect(effects(a, true)).toMatchObject({ weather: 'clear', fireflies: true, phase: 0 })
 })
