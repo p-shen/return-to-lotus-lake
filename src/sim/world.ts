@@ -1,3 +1,4 @@
+import { company, meet, type PeopleAction } from './people'
 import { prepare, finishProcesses, type CraftAction } from './processing'
 import { farm, nextMorning, watered, shoreline, type LandAction } from './land'
 import { startTown } from './townState'
@@ -42,6 +43,7 @@ export type Action =
   | { type: 'shore' }
   | LandAction
   | CraftAction
+  | PeopleAction
   | BedAction
   | { type: 'buy'; item: Supply; count: number }
   | { type: 'trial'; method: Bun }
@@ -109,6 +111,14 @@ export function apply(w: World, a: Action): World {
     if (a.type === 'panel' && a.page === 'ask') return { ...w, panel: 'ask' }
     return w
   }
+  if (w.panel === 'company') {
+    return a.type === 'panel' ||
+      a.type === 'spendTime' ||
+      a.type === 'intention' ||
+      a.type === 'confirmIntention'
+      ? company(w, a, waitFor)
+      : w
+  }
   if (w.town?.craft.guide) {
     if (a.type === 'panel')
       return { ...w, town: { ...w.town, craft: { ...w.town.craft, guide: null } } }
@@ -133,6 +143,12 @@ export function apply(w: World, a: Action): World {
     return a.type === 'panel' ? { ...w, trial: null, panel: 'counter' } : w
   }
   switch (a.type) {
+    case 'meet':
+      return meet(w, a.who)
+    case 'intention':
+    case 'confirmIntention':
+    case 'spendTime':
+      return w
     case 'explore':
     case 'cross': {
       if (a.type === 'explore' ? w.panel !== 'home' || !w.story.meal || w.town : w.panel || !w.town)

@@ -12,6 +12,7 @@ import {
 } from '../content'
 import { fixtures, installed, technique } from './equipment'
 import { landValid, shoreline } from './land'
+import { peopleValid } from './people'
 import { validWorkshop } from './processing'
 import { finishCount, itemFor, product, recorded, validCost } from './menu'
 import { nearby, allSites, inTown } from './map'
@@ -24,6 +25,8 @@ export function reachable(w: World, panel: World['panel']) {
       return !!w.town && site === shoreline(w).start
     case 'improve':
       return site === 'counter' && !!w.town && !w.service
+    case 'company':
+      return !!w.town?.people.encounter
     case 'workshop':
     case 'specialties':
       return site === 'counter' && !!w.town
@@ -231,6 +234,7 @@ export function consistent(w: World) {
   }
   if (w.town && (!w.story.meal || w.town.since < w.story.meal.day || w.town.since > w.day))
     return false
+  if (!peopleValid(w, nearby(w)?.id)) return false
   if (!reachable(w, w.panel) || !plan(w) || !transactions(w)) return false
   if (
     w.preorder &&

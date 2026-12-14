@@ -1,3 +1,4 @@
+import { TownBook } from './People'
 import { anyWork } from '../sim/processing'
 import { NextChapter } from './Canal'
 import { FamilyNotes, Invitation } from './Family'
@@ -80,6 +81,7 @@ export function Ledger({ w }: { w: World }) {
         </div>
       )}
       <FamilyNotes w={w} />
+      <TownBook w={w} />
       <h3>Recent entries</h3>
       {!w.ledger.length && <p>Your first sale or purchase will appear here.</p>}
       <div className="entries">
@@ -150,6 +152,7 @@ export function Home({ w }: { w: World }) {
       <h2>Home for the evening</h2>
       <Invitation w={w} />
       <NextChapter w={w} />
+      <TownBook w={w} />
       <Result s={closeBooks(w)} />
       {w.service && (
         <p>

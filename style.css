@@ -762,3 +762,33 @@ summary:focus-visible {
 .process-steps [data-stage='done'] span {
   background: var(--pine);
 }
+
+.person-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.portrait {
+  display: inline-block;
+  position: relative;
+  flex-shrink: 0;
+  width: 5.25rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #efdfbd;
+  border-radius: 48% 48% 43% 43%;
+  box-shadow: inset 0 0 0 3px #e1c585;
+}
+.portrait img {
+  position: absolute;
+  height: auto;
+  width: 533.3333%;
+  max-width: none;
+  transform: translateX(-3.125%);
+}
+.page-company .portrait {
+  width: 6rem;
+}
+.page-company h2 {
+  margin: 0;
+}

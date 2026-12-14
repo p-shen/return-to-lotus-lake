@@ -1,3 +1,4 @@
+import { Neighbors } from './People'
 import { Allotment, Pond, Path } from './Land'
 import { calendar, seasonNames, gatherings, seasonDays } from '../sim/calendar'
 import type { World } from '../sim/model'
@@ -46,6 +47,7 @@ export function Canal({ w }: { w: World }) {
       <p className="kicker">Canal lane · {seasonNames[season]}</p>
       <h2>{where?.name}</h2>
       <p>{where?.text}</p>
+      <Neighbors w={w} />
       {w.panel === 'allotment' && <Allotment w={w} />}
       {w.panel === 'bank' && <Pond w={w} />}
       {(w.panel === 'bank' || w.panel === 'landing') && <Path w={w} />}

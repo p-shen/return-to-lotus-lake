@@ -43,5 +43,13 @@ export function useGameFocus({ mode, ready, world: w }: ReturnType<typeof useHud
     }
     root.addEventListener('focusin', remember)
     return () => root.removeEventListener('focusin', remember)
-  }, [ready, screen, w.trial?.stage, w.town?.lesson?.stage, w.town?.craft.guide?.stage, action])
+  }, [
+    ready,
+    screen,
+    w.trial?.stage,
+    w.town?.lesson?.stage,
+    w.town?.people.encounter?.step,
+    w.town?.craft.guide?.stage,
+    action,
+  ])
 }

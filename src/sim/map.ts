@@ -1,3 +1,4 @@
+import { meetingSpot, residents } from './people'
 import type { World } from './model'
 import canal from '../maps/canal.json'
 import layout from '../maps/courtyard.json'
@@ -143,6 +144,12 @@ export function route(start: Point, end: Point): Point[] {
 // Positions coincide with the foot origins used by the painted cast.
 export function personPoint(w: World, x: number, y: number) {
   const hit = (px: number, py: number) => Math.abs(px - x) < 22 && y <= py + 5 && y >= py - 70
+  if (w.town && inTown(w)) {
+    for (const who of residents) {
+      const { x, y, location } = meetingSpot(w, who)
+      if (hit(x, y)) return location
+    }
+  }
   if (hit(187, 416)) return 'supplier'
   if ((w.day > 1 || w.story.lotus) && hit(670, 194)) return 'bench'
   if (w.day === 1 && w.household.usual && !w.story.lotus && hit(594, 336)) return 'bench'
@@ -150,5 +157,5 @@ export function personPoint(w: World, x: number, y: number) {
 }
 export function destination(w: World, x: number, y: number) {
   const person = personPoint(w, x, y)
-  return person ? places.find((p) => p.id === person) : pointOfInterest(x, y)
+  return person ? allSites.find((p) => p.id === person) : pointOfInterest(x, y)
 }

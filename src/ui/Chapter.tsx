@@ -1,3 +1,4 @@
+import { Company } from './People'
 import { Workshop } from './Workshop'
 import { Improvements } from './Improvements'
 import { Shore } from './Land'
@@ -87,6 +88,8 @@ function Page({ w }: { w: World }) {
       return <Supplier w={w} />
     case 'trial':
       return <Trial w={w} />
+    case 'company':
+      return <Company w={w} />
     case 'workshop':
       return <Workshop w={w} />
     case 'improve':
