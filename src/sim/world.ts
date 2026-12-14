@@ -1,3 +1,4 @@
+import { staff, type StaffAction } from './helper'
 import { starts, configure, reserveGuest, forthcoming, type PlanAction } from './demand'
 import { night, type Bun, type Supply } from '../content'
 import { move, nearby, moveAtMost, type Point } from './map'
@@ -19,6 +20,7 @@ import {
 export { newGame, type World } from './model'
 export { free, nearby, places } from './map'
 export type Action =
+  | StaffAction
   | PlanAction
   | { type: 'promise' | 'decline' }
   | BedAction
@@ -55,7 +57,7 @@ function rest(w: World): World {
     visits: [],
     anchors: { morning: null, afternoon: null },
     preorder: a.preorder?.day === a.day ? null : a.preorder,
-    plan: { ...a.plan, period: 'morning' },
+    plan: { ...a.plan, period: 'morning', coverage: 'self' },
     jobs: a.jobs.map((j) => ({ ...j, ready: j.ready - a.tick })),
     message: 'A fresh morning at the lake.',
   }
@@ -114,6 +116,10 @@ export function apply(w: World, a: Action): World {
   }
   if (at !== 'counter') return w
   switch (a.type) {
+    case 'hire':
+    case 'train':
+    case 'coverage':
+      return staff(w, a)
     case 'period':
     case 'menu':
     case 'bun':
@@ -146,6 +152,6 @@ export function apply(w: World, a: Action): World {
     case 'serve':
       return handover(w, a.id, 'player')
     case 'cancel':
-      return cancel(w, a.id)
+      return w.tickets.find((t) => t.id === a.id)?.actor === 'helper' ? w : cancel(w, a.id)
   }
 }

@@ -31,6 +31,7 @@ export function cast(scene: Phaser.Scene) {
   }
   const hero = person(0, 82),
     grandma = person(1, 75),
+    assistant = person(2, 76),
     supplier = person(4, 80),
     queue = Array.from({ length: 4 }, () => person(3, 79)),
     diners = Array.from({ length: 4 }, () => person(5, 75))
@@ -79,6 +80,9 @@ export function cast(scene: Phaser.Scene) {
     if (w.day === 1 && !w.household.usual) grandma.stand(292, 287, true)
     else if (w.day === 1) grandma.stand(634, 357)
     else grandma.stand(670, 194)
+    if (w.shift) assistant.stand(292, 287, true)
+    else if (w.successful >= 2 && !w.helper.hired) assistant.stand(458, 284)
+    else assistant.actor.setVisible(false)
     queue.forEach((a, i) => {
       const ticket = w.tickets[i]
       if (!ticket) {

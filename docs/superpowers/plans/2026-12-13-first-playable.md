@@ -151,7 +151,7 @@ test('guest changes available stock', () => {
 
 **Files** — `src/sim/helper.ts`, `src/sim/service.ts`, `src/sim/world.ts`, `src/content.ts`, `src/view.ts`, `src/main.tsx`, `src/save.ts`, `test/play.ts` and `test/helper.test.ts`.
 
-- [ ] Add this test to `test/helper.test.ts` with the referenced imports and fixtures.
+- [x] Add this test to `test/helper.test.ts` with the referenced imports and fixtures.
 
 ```ts
 test('last tick settles exactly once', () => {
@@ -164,12 +164,12 @@ test('last tick settles exactly once', () => {
 })
 ```
 
-- [ ] Run `pnpm exec vitest run test/helper.test.ts`. Expect failure at the missing feature or assertion.
-- [ ] In helper.ts bookShift(world,employeeId,window) → World holds 10 against spendable cash. settleShift(world,shiftId) → World charges the hold once at shift end including early close. Define finalTickFixture() with a reserved wage and due helper handover at closing. Return unfinished active tickets to player control if service continues.
-- [ ] Implement chooseAction(world,employeeId) → Command|null. Recruit after two completed services with sales. Show training, remaining portions, drink capacity, hours and wage before opening. Use normal accept, production and handover commands with exclusive ticket ownership and identical quality. No bulk prep or purchases. Record actor, location of player, time and lines on each receipt.
-- [ ] Run `pnpm exec vitest run test/helper.test.ts` and `pnpm test`. Expect zero failures.
-- [ ] Walk to the bench before a new request. Reload with the helper making tea. Verify a real helper receipt there, equal quality, reduced stock, no excess sales and one wage. Repeat with untrained coffee excluded.
-- [ ] Review the task diff and commit only its files with `git commit -m "Walk away during paid service"` after staging them.
+- [x] Run `pnpm exec vitest run test/helper.test.ts`. Expect failure at the missing feature or assertion.
+- [x] In helper.ts bookShift(world,employeeId,window) → World holds 10 against spendable cash. settleShift(world,shiftId) → World charges the hold once at shift end including early close. Define finalTickFixture() with a reserved wage and due helper handover at closing. Return unfinished active tickets to player control if service continues.
+- [x] Implement chooseAction(world,employeeId) → Command|null. Recruit after two completed services with sales. Show training, remaining portions, drink capacity, hours and wage before opening. Use normal accept, production and handover commands with exclusive ticket ownership and identical quality. No bulk prep or purchases. Record actor, location of player, time and lines on each receipt.
+- [x] Run `pnpm exec vitest run test/helper.test.ts` and `pnpm test`. Expect zero failures.
+- [x] Walk to the bench before a new request. Reload with the helper making tea. Verify a real helper receipt there, equal quality, reduced stock, no excess sales and one wage. Repeat with untrained coffee excluded.
+- [x] Review the task diff and commit only its files with `git commit -m "Walk away during paid service"` after staging them.
 
 ### Task 7: Keep a small café solvent
 

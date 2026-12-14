@@ -1,3 +1,5 @@
+import { Cover } from './Staff'
+import { covered } from '../sim/demand'
 import { act } from '../game/session'
 import { type World } from '../sim/model'
 import {
@@ -98,6 +100,7 @@ export function Plan({ w }: { w: World }) {
           </select>
         </label>
       </div>
+      {w.helper.hired && <Cover w={w} />}
       {dueToday(w) && (
         <p className="notice">
           Household pickup · 3 tuanzi held for 18 coins, separate from the board.
@@ -161,19 +164,21 @@ export function Plan({ w }: { w: World }) {
               ))}
             </select>
             <small>
-              {available(w, m)
-                ? available(w, m) +
-                  ' listed · +' +
-                  margin +
-                  ' each before wages · ' +
-                  (line.price > 0
-                    ? 'Fewer buyers'
-                    : line.price < 0
-                      ? 'More affordable'
-                      : 'Regular price')
-                : !stock
-                  ? 'Sold out · off board'
-                  : 'Off board'}
+              {!covered(w, m)
+                ? 'Untrained · off board during shift'
+                : available(w, m)
+                  ? available(w, m) +
+                    ' listed · +' +
+                    margin +
+                    ' each before wages · ' +
+                    (line.price > 0
+                      ? 'Fewer buyers'
+                      : line.price < 0
+                        ? 'More affordable'
+                        : 'Regular price')
+                  : !stock
+                    ? 'Sold out · off board'
+                    : 'Off board'}
             </small>
           </div>
         )

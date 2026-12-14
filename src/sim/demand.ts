@@ -1,5 +1,6 @@
 import {
   afternoonEnd,
+  wage,
   afternoonStart,
   morningStart,
   morningEnd,
@@ -50,7 +51,12 @@ export function configure(w: World, a: PlanAction): World {
 }
 export const stockFor = (w: World, m: Food | Drink) =>
   isDrink(m) ? w.stock[m] + w.cups[m] : freePortions(w, m)
+export function covered(w: World, m: Food | Drink) {
+  const working = w.service ? !!w.shift : w.plan.coverage !== 'self'
+  return !working || !isDrink(m) || w.helper[m]
+}
 export function available(w: World, m: Food | Drink) {
+  if (!covered(w, m)) return 0
   const item = itemFor(m)
   if (product(w, item) !== m) return 0
   const limit = w.plan.board[item].limit - w.sold[item]
@@ -121,6 +127,8 @@ export function forthcoming(w: World) {
 }
 export function openProblem(w: World) {
   if (w.service) return 'The shop is already open.'
+  if (w.plan.coverage !== 'self' && (!w.helper.hired || w.cash < wage))
+    return 'Choose solo service or set aside ' + wage + ' coins for help.'
   if (starts(w) + w.plan.duration * minute > ends(w)) return 'Choose an earlier or shorter service.'
   if (!forthcoming(w).length) return 'Everyone has visited this window. Try another period.'
   if (!dueToday(w) && !items.some((item) => available(w, product(w, item))))

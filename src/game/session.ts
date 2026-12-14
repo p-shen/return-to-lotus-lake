@@ -189,7 +189,7 @@ export function inspect() {
 export function back() {
   if (!world.panel) mode('pause')
   else if (world.panel === 'intro' || world.panel === 'ask') mode('pause')
-  else if (world.panel === 'plan') panel('counter')
+  else if (world.panel === 'plan' || world.panel === 'staff') panel('counter')
   else panel('')
 }
 

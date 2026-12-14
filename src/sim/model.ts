@@ -80,6 +80,7 @@ const record = z.strictObject({
     'garden',
     'trial',
     'supplier',
+    'staff',
   ]),
   beds: z.tuple([bed, bed]),
   recipes: z.array(recipe).max(2),
@@ -92,9 +93,20 @@ const record = z.strictObject({
   lots: z.array(lot),
   tickets: z.array(ticket),
   service: opened.nullable(),
+  helper: z.strictObject({ hired: z.boolean(), tea: z.boolean(), coffee: z.boolean() }),
+  shift: z
+    .strictObject({ id, start: nat, until: positive, wage: positive, nextAt: nat })
+    .nullable(),
+  awayReceipt: entry.nullable(),
   household: z.strictObject({ usual: nat, request: z.boolean(), visited: z.boolean() }),
   preorder: z.strictObject({ day: positive, holds: z.array(hold), price: positive }).nullable(),
-  plan: z.strictObject({ period, duration: nat.min(60).max(240), bun, board }),
+  plan: z.strictObject({
+    coverage: z.enum(['self', 'full', 'hour']),
+    period,
+    duration: nat.min(60).max(240),
+    bun,
+    board,
+  }),
   sold: counts,
   anchors: z.strictObject({ morning: nat.nullable(), afternoon: nat.nullable() }),
   seats: z.array(z.strictObject({ guest: z.string(), seat: nat.max(3), at: nat })).max(4),
@@ -133,9 +145,13 @@ export function newGame(): World {
     lots: [],
     tickets: [],
     service: null,
+    helper: { hired: false, tea: false, coffee: false },
+    shift: null,
+    awayReceipt: null,
     household: { usual: 0, request: false, visited: false },
     preorder: null,
     plan: {
+      coverage: 'self',
       period: 'morning',
       duration: 60,
       bun: 'light',
@@ -159,6 +175,23 @@ export const isDrink = (m: Job['method']): m is Drink => m === 'tea' || m === 'c
 
 function valid(w: World) {
   if (!free(w.x, w.y)) return false
+  if (
+    w.shift &&
+    (!w.helper.hired ||
+      !w.service ||
+      w.shift.wage > w.cash ||
+      w.shift.start > w.tick ||
+      w.shift.until <= w.tick ||
+      w.shift.until > w.service.until ||
+      w.ledger.some((e) => e.key === 'wage/' + w.shift?.id))
+  )
+    return false
+  if (!w.helper.hired && (w.helper.tea || w.helper.coffee || w.plan.coverage !== 'self'))
+    return false
+  if (w.tickets.some((t) => t.actor === 'helper' && !w.shift)) return false
+  if (w.awayReceipt && (w.awayReceipt.kind !== 'sale' || w.awayReceipt.actor !== 'helper'))
+    return false
+
   if ((w.panel === 'trial') !== !!w.trial) return false
   if (new Set(w.recipes.map((r) => r.method)).size !== w.recipes.length) return false
   if (

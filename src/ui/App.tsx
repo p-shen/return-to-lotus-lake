@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { start } from '../view'
+import { freePortions } from '../sim/production'
 import { inspect, mode, panel, useHud } from '../game/session'
 import { nearby } from '../sim/world'
 import { time, night } from '../content'
@@ -51,8 +52,16 @@ export function App() {
           <div className="activity">
             {service && (
               <div className="hud">
-                {ticket && !atCounter ? 'Waiting at counter · ' : ''}Open until{' '}
-                {time(w.service!.until)}
+                {w.shift
+                  ? 'Covered · ' +
+                    (freePortions(w, 'tuanzi') + freePortions(w, w.plan.bun)) +
+                    ' portions free · ' +
+                    w.service!.sold +
+                    ' paid · until ' +
+                    time(w.shift.until)
+                  : (ticket && !atCounter ? 'Waiting at counter · ' : '') +
+                    'Open until ' +
+                    time(w.service!.until)}
               </div>
             )}
             {!!w.jobs.length && (
@@ -69,7 +78,7 @@ export function App() {
               Ledger
             </button>
             <div className="center">
-              {ticket && atCounter ? (
+              {ticket && atCounter && ticket.actor !== 'helper' ? (
                 <TicketCard w={w} />
               ) : (
                 <>

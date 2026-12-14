@@ -65,3 +65,19 @@ export function restock(w: World, item: 'kit' | 'tea' | 'coffee' | 'flour' | 'se
 export function steam(w: World) {
   return tick(play(w, { type: 'batch', method: 'tuanzi' }), 600)
 }
+
+export function hire() {
+  const yesterday = play(dayTwo(), { type: 'open' })
+  const second = serve(until(yesterday, (w) => w.tickets.length > 0))
+  const hired = play(
+    second,
+    { type: 'close' },
+    { type: 'hire' },
+    { type: 'train', drink: 'tea' },
+    { type: 'rest' },
+  )
+  return steam(restock(restock(hired, 'kit'), 'tea', 2))
+}
+
+export const staffed = (w: World) =>
+  play(w, { type: 'coverage', coverage: 'full' }, { type: 'open' })

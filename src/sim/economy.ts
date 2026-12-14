@@ -2,7 +2,7 @@ import { supplies, type Supply, night } from '../content'
 import { zone } from './map'
 import type { World, Entry } from './model'
 
-export const spendable = (w: World) => w.cash
+export const spendable = (w: World) => w.cash - (w.shift?.wage ?? 0)
 export function buy(w: World, item: Supply, count: number): World {
   const s = supplies[item]
   const price = s.price * count

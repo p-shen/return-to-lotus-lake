@@ -1,3 +1,4 @@
+import { Staff } from './Staff'
 import { Garden, Supplier } from './Garden'
 import { Trial } from './Craft'
 import { act, back, panel } from '../game/session'
@@ -64,6 +65,8 @@ function Page({ w }: { w: World }) {
       return <Supplier w={w} />
     case 'trial':
       return <Trial w={w} />
+    case 'staff':
+      return <Staff w={w} />
     case 'counter':
       return <Counter w={w} />
     case 'plan':
@@ -82,7 +85,8 @@ function Page({ w }: { w: World }) {
             .map((e) => (
               <div className="line" key={e.key}>
                 <b>
-                  Day {e.day} · {time(e.tick)} · {e.actor}
+                  Day {e.day} · {time(e.tick)} · {e.actor === 'helper' ? 'Assistant' : 'You'} ·{' '}
+                  {e.playerZone === 'bench' ? 'Lakeside bench' : e.playerZone}
                 </b>
                 <p>{e.detail}</p>
                 <p>

@@ -56,3 +56,5 @@ export const filling = {
   generous: { amount: 2, flavor: 'Pronounced' },
 } as const
 export type Bun = keyof typeof filling
+
+export const wage = 10
