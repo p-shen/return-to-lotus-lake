@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { apply } from '../src/sim/world'
-import { begun, reload, play, tick, until, walk } from './play'
+import { begun, reload, restock, play, tick, until, walk } from './play'
 
 const plant = { type: 'bed', index: 1, action: 'plant' } as const
 const water = { ...plant, action: 'water' } as const
@@ -85,4 +85,36 @@ test('a planted scallion feeds an actual customer for the full menu price', () =
   const sold = play(w, { type: 'accept', id }, { type: 'pack', id }, { type: 'serve', id })
   expect(sold.ledger.at(-1)).toMatchObject({ delta: 6, cost: 175 })
   expect(sold.lots[0].qty).toBe(3)
+})
+
+test('folding a familiar bun by hand keeps the same notebook, time, inputs and yield as Repeat', () => {
+  const first = play(
+    trial('light'),
+    { type: 'fold', side: 'right' },
+    { type: 'bake' },
+    { type: 'wait' },
+  )
+  const both = play(
+    restock(first, 'flour', 2),
+    { type: 'trial', method: 'generous' },
+    { type: 'spread' },
+    { type: 'fold', side: 'left' },
+    { type: 'fold', side: 'right' },
+    { type: 'bake' },
+    { type: 'wait' },
+    { type: 'rest' },
+    { type: 'rest' },
+  )
+  const prepared = walk(both, 'counter')
+  const repeated = play(prepared, { type: 'batch', method: 'light' }, { type: 'wait' })
+  const spread = play(prepared, { type: 'trial', method: 'light' }, { type: 'spread' })
+  const folded = play(
+    reload(spread),
+    { type: 'fold', side: 'left' },
+    { type: 'fold', side: 'right' },
+    { type: 'bake' },
+    { type: 'wait' },
+  )
+  expect(folded.recipes).toEqual(prepared.recipes)
+  expect(reload(folded)).toEqual(reload(repeated))
 })

@@ -26,6 +26,16 @@ export function Bakery({ w }: { w: World }) {
             </button>
           )
         })}
+        {w.recipes.map(({ method }) => (
+          <button
+            key={'hand-' + method}
+            className="soft"
+            disabled={!!unavailable(w, method)}
+            onClick={() => act({ type: 'trial', method })}
+          >
+            Fold {method} by hand
+          </button>
+        ))}
       </div>
       {unavailable(w, 'light') ? (
         <p>{unavailable(w, 'light')}</p>
@@ -130,10 +140,11 @@ function Dough({ method, stage }: { method: Bun; stage: number }) {
 export function Trial({ w }: { w: World }) {
   if (!w.trial) return null
   const { stage, method } = w.trial
+  const known = w.recipes.some((r) => r.method === method)
   const ready = w.tick + methods[method].duration * minute
   return (
     <>
-      <p className="kicker">Recipe trial · Time paused</p>
+      <p className="kicker">{known ? 'Folding by hand' : 'Recipe trial'} · Time paused</p>
       <h2>{methods[method].name}</h2>
       <p>
         {
@@ -141,7 +152,9 @@ export function Trial({ w }: { w: World }) {
             'Spread the chopped scallions over the middle.',
             'Bring the left edge to the middle.',
             'Close the right edge over the first fold.',
-            'The seam holds. Keep this method in your recipe book.',
+            known
+              ? 'The seam holds. The buns are ready for the oven.'
+              : 'The seam holds. Keep this method in your recipe book.',
           ][stage]
         }
       </p>
@@ -152,7 +165,8 @@ export function Trial({ w }: { w: World }) {
       </p>
       {stage === 3 ? (
         <button onClick={() => act({ type: 'bake' })}>
-          Record and bake 4 · {ready > night ? 'ready tomorrow' : 'ready at ' + time(ready)}
+          {known ? 'Bake 4 by hand' : 'Record and bake 4'} ·{' '}
+          {ready > night ? 'ready tomorrow' : 'ready at ' + time(ready)}
         </button>
       ) : (
         <small>Click or drag the guide toward the center. Enter works too.</small>

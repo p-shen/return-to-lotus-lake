@@ -161,6 +161,7 @@ export function recordBun(w: World): World {
   if (!w.trial || w.trial.stage !== 3) return w
   const method = w.trial.method
   if (unavailable(w, method)) return w
+  if (w.recipes.some((r) => r.method === method)) return startBatch({ ...w, trial: null }, method)
   const { station, duration, yield: portions } = methods[method]
   const recipe: World['recipes'][number] = {
     method,
@@ -172,7 +173,7 @@ export function recordBun(w: World): World {
     flavor: filling[method].flavor,
     folds: ['left', 'right'],
   }
-  const recipes = [...w.recipes.filter((r) => r.method !== method), recipe]
+  const recipes = [...w.recipes, recipe]
   return startBatch({ ...w, recipes, trial: null }, method)
 }
 
