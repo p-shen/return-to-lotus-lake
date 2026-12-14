@@ -2,10 +2,17 @@ import { drinks, commissionFee, methods, shelfCost, night, countLabel } from '..
 import { act } from '../game/session'
 import { canRecover, spendable } from '../sim/economy'
 import { capacity } from '../sim/equipment'
-import { spaces, holds } from '../sim/production'
+import { spaces, holds, canWrap } from '../sim/production'
 import type { World } from '../sim/model'
 
 export function Commission({ w }: { w: World }) {
+  if (w.cash === 0 && !w.service && canWrap(w) && w.commission === 'none')
+    return (
+      <p className="notice">
+        You can wrap a pair of homemade jars for the afternoon ferry at no extra cost. Look under
+        Town breakfasts.
+      </p>
+    )
   if (!canRecover(w) && ['none', 'paid'].includes(w.commission)) return null
   return (
     <div className="notice">

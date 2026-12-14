@@ -13,7 +13,7 @@ import {
 } from '../content'
 import { fixtures, missing, type Fixture } from './equipment'
 import { zone } from './map'
-import { busy, spaces } from './production'
+import { busy, canWrap, spaces } from './production'
 import type { World, Entry, Summary } from './model'
 
 import { purchase, spendable } from './purchase'
@@ -72,6 +72,7 @@ export function canRecover(w: World) {
     !w.lots.length &&
     !w.jobs.length &&
     !w.stock.kit &&
+    !canWrap(w) &&
     !(w.town && (w.stock.noodleKit || w.stock.flour)) &&
     !drinks.some((id) => w.stock[id] || w.cups[id]) &&
     !w.town?.craft.jobs.length &&

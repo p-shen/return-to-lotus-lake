@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { minute } from '../src/content'
 import { decode } from '../src/save'
 import { available } from '../src/sim/demand'
-import { closeBooks } from '../src/sim/economy'
+import { canRecover, closeBooks } from '../src/sim/economy'
 import { forecast } from '../src/sim/forecast'
 import { apply } from '../src/sim/world'
 import { counter, learn, processBatch, summer, visit } from './next'
@@ -94,4 +94,42 @@ test('cart preserves cannot be relabeled for retail and jars need a recorded hom
   const invalid = packed()
   invalid.town!.craft.records = []
   expect(decode(JSON.stringify({ world: invalid, revision: 2, version: 2 }))).toBeNull()
+})
+
+test('two homemade jars support a sale from zero cash before a commission is needed', () => {
+  const tree = play(visit(summer(), 'allotment'), { type: 'reap', plot: 'tree' })
+  const open = play(
+    processBatch(counter(tree), 'preserve'),
+    { type: 'wait' },
+    { type: 'period', period: 'afternoon' },
+    { type: 'open' },
+  )
+  const tea = serve(until(open, (s) => !!s.tickets.length))
+  const cart = walk(play(tea, { type: 'close' }), 'supplier')
+  expect(cart.cash).toBe(90)
+  const bare = reload(
+    play(
+      cart,
+      { type: 'buy', item: 'seed', count: 22 },
+      { type: 'market', item: 'beans' },
+      { type: 'rest' },
+    ),
+  )
+  expect(bare.cash).toBe(0)
+  expect(bare.lots).toHaveLength(0)
+  expect(bare.town?.land.basket.preserves).toBe(2)
+  expect(canRecover(bare)).toBe(false)
+  expect(apply(bare, { type: 'commission' })).toBe(bare)
+  const shop = play(
+    learn(bare, 'pearJar'),
+    { type: 'wait' },
+    { type: 'period', period: 'afternoon' },
+    { type: 'open' },
+  )
+  const paid = serve(until(shop, (s) => !!s.tickets.length))
+  expect(paid.cash).toBe(4)
+  const shut = restock(play(paid, { type: 'close' }), 'seed')
+  const last = reload(play(shut, { type: 'rest' }, { type: 'rest' }))
+  expect(last.town?.land.basket.preserves).toBe(1)
+  expect(canRecover(last)).toBe(true)
 })

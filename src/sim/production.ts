@@ -44,6 +44,9 @@ export const spaces = (w: World) =>
   w.jobs.filter((j) => !isDrink(j.method)).length
 export const busy = (w: World, method: Job['method']) => slots(w, method) <= 0
 
+export const canWrap = (w: World) =>
+  !!w.town && w.town.land.basket.preserves >= methods.pearJar.yield
+
 export function unavailable(w: World, method: Food, pan = false) {
   if (w.tick === night) return 'The kitchen is closed for the night.'
   if (slots(w, method, pan) <= 0)
@@ -51,9 +54,7 @@ export function unavailable(w: World, method: Food, pan = false) {
   if (spaces(w) < 1) return 'Make room on the shelf before starting another batch.'
   if (method === 'tuanzi') return !w.stock.kit ? 'Pick up a kit from the supplier.' : ''
   if (method === 'pearJar') {
-    return w.town && w.town.land.basket.preserves >= methods.pearJar.yield
-      ? ''
-      : 'Make two jars of pear preserves in the workshop first.'
+    return canWrap(w) ? '' : 'Make two jars of pear preserves in the workshop first.'
   }
   if (isSpecial(method)) {
     if (isBake(method)) {
