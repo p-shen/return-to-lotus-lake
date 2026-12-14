@@ -1,3 +1,4 @@
+import { familySchema } from './family'
 import { peopleSchema } from './people'
 import { craftSchema } from './processing'
 import { fixtures } from './equipment'
@@ -10,6 +11,7 @@ export const townState = z.strictObject({
   land: landSchema.default(familyLand),
   craft: craftSchema,
   people: peopleSchema,
+  family: familySchema,
   improvements: z.array(z.enum(Object.keys(fixtures) as (keyof typeof fixtures)[])).default([]),
   learned: z.array(z.enum(specialties)).max(specialties.length).default([]),
   lesson: z

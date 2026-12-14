@@ -1,3 +1,4 @@
+import { familyValid } from './family'
 import {
   methods,
   craftedDrinks,
@@ -25,6 +26,8 @@ export function reachable(w: World, panel: World['panel']) {
       return !!w.town && site === shoreline(w).start
     case 'improve':
       return site === 'counter' && !!w.town && !w.service
+    case 'family':
+      return !!w.town?.family.step
     case 'company':
       return !!w.town?.people.encounter
     case 'workshop':
@@ -234,7 +237,8 @@ export function consistent(w: World) {
   }
   if (w.town && (!w.story.meal || w.town.since < w.story.meal.day || w.town.since > w.day))
     return false
-  if (!peopleValid(w, nearby(w)?.id)) return false
+  const site = nearby(w)?.id
+  if (!peopleValid(w, site) || !familyValid(w, site)) return false
   if (!reachable(w, w.panel) || !plan(w) || !transactions(w)) return false
   if (
     w.preorder &&

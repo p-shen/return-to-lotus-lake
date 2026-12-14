@@ -49,6 +49,7 @@ export function useGameFocus({ mode, ready, world: w }: ReturnType<typeof useHud
     w.trial?.stage,
     w.town?.lesson?.stage,
     w.town?.people.encounter?.step,
+    w.town?.family.step,
     w.town?.craft.guide?.stage,
     action,
   ])

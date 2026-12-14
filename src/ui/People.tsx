@@ -23,7 +23,10 @@ export function Portrait({ frame }: { frame: number }) {
         onError={(e) => {
           e.currentTarget.hidden = true
         }}
-        style={{ left: (-(frame % 4) * 400) / 3 + '%', top: row ? '-180.56%' : 0 }}
+        style={{
+          left: (-(frame % 4) * 400) / 3 + '%',
+          top: frame === 5 ? '-211%' : row ? '-180.56%' : 0,
+        }}
       />
     </span>
   )

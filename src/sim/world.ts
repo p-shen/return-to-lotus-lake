@@ -1,3 +1,4 @@
+import { atHome, type FamilyAction } from './family'
 import { company, meet, type PeopleAction } from './people'
 import { prepare, finishProcesses, type CraftAction } from './processing'
 import { farm, nextMorning, watered, shoreline, type LandAction } from './land'
@@ -44,6 +45,7 @@ export type Action =
   | LandAction
   | CraftAction
   | PeopleAction
+  | FamilyAction
   | BedAction
   | { type: 'buy'; item: Supply; count: number }
   | { type: 'trial'; method: Bun }
@@ -111,6 +113,15 @@ export function apply(w: World, a: Action): World {
     if (a.type === 'panel' && a.page === 'ask') return { ...w, panel: 'ask' }
     return w
   }
+  if (w.panel === 'family') {
+    return a.type === 'panel' ||
+      a.type === 'childMoment' ||
+      a.type === 'talkAboutGrowing' ||
+      a.type === 'confirmGrowth' ||
+      a.type === 'visitChild'
+      ? atHome(w, a, waitFor)
+      : w
+  }
   if (w.panel === 'company') {
     return a.type === 'panel' ||
       a.type === 'spendTime' ||
@@ -143,6 +154,14 @@ export function apply(w: World, a: Action): World {
     return a.type === 'panel' ? { ...w, trial: null, panel: 'counter' } : w
   }
   switch (a.type) {
+    case 'familyTime':
+    case 'familyWalk':
+      return atHome(w, a, waitFor)
+    case 'talkAboutGrowing':
+    case 'confirmGrowth':
+    case 'childMoment':
+    case 'visitChild':
+      return w
     case 'meet':
       return meet(w, a.who)
     case 'intention':

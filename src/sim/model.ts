@@ -130,6 +130,7 @@ const record = z.strictObject({
     'improve',
     'workshop',
     'company',
+    'family',
     'supplier',
     'staff',
     'seeds',

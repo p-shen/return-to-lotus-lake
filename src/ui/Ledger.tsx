@@ -1,3 +1,4 @@
+import { FamilyButton } from './GrowingUp'
 import { TownBook } from './People'
 import { anyWork } from '../sim/processing'
 import { NextChapter } from './Canal'
@@ -152,6 +153,7 @@ export function Home({ w }: { w: World }) {
       <h2>Home for the evening</h2>
       <Invitation w={w} />
       <NextChapter w={w} />
+      <FamilyButton w={w} />
       <TownBook w={w} />
       <Result s={closeBooks(w)} />
       {w.service && (

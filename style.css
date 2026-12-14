@@ -792,3 +792,51 @@ summary:focus-visible {
 .page-company h2 {
   margin: 0;
 }
+
+.shade.at-home {
+  justify-items: end;
+  background: #4d3c2b;
+}
+.family-room {
+  position: absolute;
+  inset: 0;
+  background: url('/art/home.webp') center / cover no-repeat;
+}
+.figure {
+  position: absolute;
+}
+.figure span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.figure::before {
+  content: '';
+  position: absolute;
+  bottom: -2%;
+  left: 17%;
+  width: 66%;
+  height: 10%;
+  border-radius: 50%;
+  background: #45241466;
+  filter: blur(4px);
+}
+.figure img {
+  position: absolute;
+  max-width: none;
+  width: 400%;
+}
+.at-home .sheet {
+  width: 43%;
+  margin-right: 3%;
+  margin-top: 4%;
+  max-height: 84%;
+  background: #fff9eafa;
+}
+@media (max-width: 1000px) {
+  .at-home .sheet {
+    width: 48%;
+    padding: 1.3rem;
+    margin-right: 1%;
+  }
+}

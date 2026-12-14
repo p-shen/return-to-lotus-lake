@@ -1,3 +1,4 @@
+import { GrowingUp, FamilyRoom } from './GrowingUp'
 import { Company } from './People'
 import { Workshop } from './Workshop'
 import { Improvements } from './Improvements'
@@ -88,6 +89,8 @@ function Page({ w }: { w: World }) {
       return <Supplier w={w} />
     case 'trial':
       return <Trial w={w} />
+    case 'family':
+      return <GrowingUp w={w} />
     case 'company':
       return <Company w={w} />
     case 'workshop':
@@ -118,6 +121,7 @@ function Page({ w }: { w: World }) {
 }
 
 export function Chapter({ w }: { w: World }) {
+  const room = w.panel === 'family' && w.town?.family.step !== 'outing'
   const lakeside = w.panel === 'seeds' || w.panel === 'inspect'
   const supper = ['supper', 'stool', 'meal', 'linger'].includes(w.panel)
   const introduction = w.panel === 'intro' || w.panel === 'ask'
@@ -125,9 +129,18 @@ export function Chapter({ w }: { w: World }) {
     <div
       className={
         'shade ' +
-        (introduction ? 'opening' : lakeside ? 'story lake' : supper ? 'story supper' : '')
+        (room
+          ? 'at-home'
+          : introduction
+            ? 'opening'
+            : lakeside
+              ? 'story lake'
+              : supper
+                ? 'story supper'
+                : '')
       }
     >
+      {room && <FamilyRoom w={w} />}
       {(lakeside || supper) && (
         <img
           className="painting"

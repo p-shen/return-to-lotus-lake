@@ -1,3 +1,4 @@
+import { GrowingNotes } from './GrowingUp'
 import { act, panel } from '../game/session'
 import { time, familyTable } from '../content'
 import { availableScenes, breakfastLine, supperTime } from '../sim/story'
@@ -91,6 +92,7 @@ export function FamilyNotes({ w }: { w: World }) {
           {breakfastLine(w)}
         </p>
       )}
+      <GrowingNotes w={w} />
     </details>
   )
 }
