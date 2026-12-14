@@ -1,6 +1,7 @@
-import { methods, minute, morningEnd, morningStart } from '../content'
+import { methods, minute } from '../content'
+import { itemFor, openProblem, nextVisit, dailyTick } from './demand'
 import { zone } from './map'
-import { allot, amount, busy, freePortions } from './production'
+import { allot, amount, busy } from './production'
 import type { Actor, Entry, Ticket, World } from './model'
 
 function patch(w: World, t: Ticket, change: Partial<Ticket>): World {
@@ -9,7 +10,7 @@ function patch(w: World, t: Ticket, change: Partial<Ticket>): World {
 export function accept(w: World, id: string, actor: Actor): World {
   const t = w.tickets.find((o) => o.id === id)
   if (!t || t.actor) return w
-  const holds = t.food ? allot(w, t.food, t.qty) : []
+  const holds = t.preorder ? t.holds : t.food ? allot(w, t.food, t.qty) : []
   if (amount(holds) !== t.qty) return w
   const d = t.drink
   if (!d) return patch(w, t, { actor, holds })
@@ -100,6 +101,18 @@ export function handover(w: World, id: string, actor: Actor): World {
     detail: t.guest + ' • ' + ticketLines(t),
   }
   const first = t.guest === 'Household' && !w.household.usual
+  const sold = { ...w.sold }
+  if (!t.preorder && t.food) sold[itemFor(t.food)] += t.qty
+  if (t.drink) sold[t.drink]++
+  const seats = [...w.seats]
+  const seat = [0, 1, 2, 3].find((i) => !seats.some((s) => s.seat === i))
+  if (t.dine && seat !== undefined) seats.push({ seat, at: w.tick, guest: t.guest })
+  const household = { ...w.household }
+  if (t.guest === 'Household') {
+    if (t.preorder) household.visited = true
+    else if (first) household.usual = 2
+    else if (!household.visited && !w.preorder) household.request = true
+  }
   return {
     ...w,
     lots,
@@ -107,28 +120,26 @@ export function handover(w: World, id: string, actor: Actor): World {
     ledger: [...w.ledger, receipt],
     cash: w.cash + receipt.delta,
     service: { ...w.service, sold: w.service.sold + 1 },
-    household: first ? { usual: 2 } : w.household,
+    household,
+    sold,
+    seats,
     panel: first ? 'shared' : w.panel,
     message: receipt.detail + ' · +' + receipt.delta + ' coins',
   }
 }
 export function openService(w: World): World {
-  if (
-    w.service ||
-    w.openedToday ||
-    w.tick > morningEnd - 60 * minute ||
-    !w.lots.some((l) => freePortions(w, l.method) > 0)
-  )
-    return w
-  const start = Math.max(w.tick, morningStart)
+  if (openProblem(w)) return w
+  const start = w.tick,
+    period = w.plan.period
   return {
     ...w,
     panel: '',
-    tick: start,
     openedToday: true,
     next: w.next + 1,
+    sold: { tuanzi: 0, bun: 0, tea: 0, coffee: 0 },
+    anchors: { ...w.anchors, [period]: w.anchors[period] ?? start },
     message: 'The counter is open.',
-    service: { id: 's' + w.next, start, until: start + 60 * minute, sold: 0 },
+    service: { id: 's' + w.next, start, until: start + w.plan.duration * minute, sold: 0 },
   }
 }
 export function closeService(w: World): World {
@@ -138,53 +149,12 @@ export function closeService(w: World): World {
     ...unheld,
     successful: w.successful + Number(w.service.sold > 0),
     service: null,
+    sold: { tuanzi: 0, bun: 0, tea: 0, coffee: 0 },
     message: 'The shutters are down. Your ledger is ready.',
   }
 }
 export function serviceTick(w: World): World {
-  if (!w.service) return w
-  if (w.tick >= w.service.until) return closeService(w)
-  if (w.tick === w.service.start + 20 * minute) {
-    const food = freePortions(w, 'light')
-      ? 'light'
-      : freePortions(w, 'generous')
-        ? 'generous'
-        : null
-    if (!food) return w
-    const t: Ticket = {
-      id: 't' + w.next,
-      guest: 'Walker',
-      actor: null,
-      food,
-      qty: 1,
-      price: 6,
-      drink: null,
-      drinkPrice: 0,
-      holds: [],
-      packed: false,
-      cup: 'none',
-    }
-    return { ...w, tickets: [...w.tickets, t], next: w.next + 1 }
-  }
-  if (w.tick !== w.service.start + 5 * minute || freePortions(w, 'tuanzi') < 2) return w
-  const tea = w.stock.tea + w.cups.tea > 0
-  const t: Ticket = {
-    id: 't' + w.next,
-    guest: 'Household',
-    actor: null,
-    food: 'tuanzi',
-    qty: 2,
-    price: 6,
-    drink: tea ? 'tea' : null,
-    drinkPrice: tea ? 3 : 0,
-    holds: [],
-    packed: false,
-    cup: 'none',
-  }
-  return {
-    ...w,
-    tickets: [...w.tickets, t],
-    next: w.next + 1,
-    message: '“Two to take home, please.”',
-  }
+  const a = dailyTick(w)
+  if (!a.service) return a
+  return a.tick >= a.service.until ? closeService(a) : nextVisit(a)
 }

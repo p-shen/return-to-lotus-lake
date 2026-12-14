@@ -1,0 +1,195 @@
+import { act } from '../game/session'
+import { type World } from '../sim/model'
+import {
+  items,
+  openProblem,
+  available,
+  stockFor,
+  priceOf,
+  product,
+  starts,
+  forthcoming,
+  dueToday,
+} from '../sim/demand'
+import { amount, allot, freePortions } from '../sim/production'
+import { methods, minute, time, coins } from '../content'
+import { Icon } from './Icons'
+
+export function Household({ w }: { w: World }) {
+  const count = amount(allot(w, 'tuanzi', 3, true))
+  if (!w.household.usual) return null
+  return (
+    <div className="line">
+      <h3>The basket by the door</h3>
+      <p>Usual breakfast · Two tuanzi for home. Sometimes a tea for the walk.</p>
+      {w.preorder ? (
+        <p>
+          <b>
+            Day {w.preorder.day} · 3 promised · {freePortions(w, 'tuanzi')} free
+          </b>
+          <br />
+          Open in the morning for their 18-coin pickup.
+        </p>
+      ) : w.household.request ? (
+        <>
+          <blockquote>
+            “We’ve a guest coming tonight. Could I collect three for breakfast tomorrow?”
+          </blockquote>
+          {count < 3 ? (
+            <p>Set aside three fresh portions. Food made yesterday won’t keep until tomorrow.</p>
+          ) : (
+            w.service && <p>Close today’s service before making a promise.</p>
+          )}
+          <div className="actions">
+            <button disabled={count < 3 || !!w.service} onClick={() => act({ type: 'promise' })}>
+              Promise 3 · 18 coins
+            </button>
+            <button className="soft" onClick={() => act({ type: 'decline' })}>
+              Maybe next time
+            </button>
+          </div>
+        </>
+      ) : (
+        w.household.visited && <p>Three at home when their guest visits.</p>
+      )}
+    </div>
+  )
+}
+
+const names = { tuanzi: 'Tuanzi', bun: 'Scallion bun', tea: 'Tea', coffee: 'Coffee' }
+export function Plan({ w }: { w: World }) {
+  const { board, period, duration } = w.plan
+  const start = starts(w)
+  const issue = openProblem(w)
+  const counts = forthcoming(w).filter((v) => v.at < start + duration * minute)
+  return (
+    <>
+      <p className="kicker">Service plan · Time paused</p>
+      <h2>The chalkboard</h2>
+      <div className="row choices">
+        <label>
+          Period
+          <select
+            aria-label="Service period"
+            value={period}
+            onChange={(e) =>
+              act({
+                type: 'period',
+                period: e.target.value === 'morning' ? 'morning' : 'afternoon',
+              })
+            }
+          >
+            <option value="morning">Morning · 07–11</option>
+            <option value="afternoon">Afternoon · 13–16</option>
+          </select>
+        </label>
+        <label>
+          Length
+          <select
+            aria-label="Service length"
+            value={duration}
+            onChange={(e) => act({ type: 'duration', minutes: Number(e.target.value) })}
+          >
+            {[1, 2, 3].map((h) => (
+              <option key={h} value={h * 60}>
+                {h} hour{h > 1 ? 's' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {dueToday(w) && (
+        <p className="notice">
+          Household pickup · 3 tuanzi held for 18 coins, separate from the board.
+        </p>
+      )}
+      {w.recipes.length > 1 && (
+        <label>
+          Bun on the menu
+          <select
+            value={w.plan.bun}
+            onChange={(e) =>
+              act({ type: 'bun', method: e.target.value === 'light' ? 'light' : 'generous' })
+            }
+          >
+            <option value="light">Light</option>
+            <option value="generous">Generous</option>
+          </select>
+        </label>
+      )}
+      <div className="board-head">
+        <span>Item · stock</span>
+        <span>Offer</span>
+        <span>Price</span>
+      </div>
+      {items.map((item) => {
+        const m = product(w, item),
+          line = board[item],
+          stock = stockFor(w, m)
+        const unit = priceOf(w, m),
+          margin = coins(unit * 100 - methods[m].cost)
+        return (
+          <div key={item} className="board-row">
+            <strong>
+              {names[item]} · {stock}
+            </strong>
+            <select
+              aria-label={names[item] + ' quantity'}
+              value={line.limit}
+              onChange={(e) => act({ type: 'menu', item, limit: Number(e.target.value) })}
+            >
+              <option value="99">All</option>
+              <option value="0">Off</option>
+              {Array.from(
+                { length: Math.max(8, Math.min(98, stock), line.limit === 99 ? 0 : line.limit) },
+                (_, i) => (
+                  <option value={i + 1} key={i}>
+                    {i + 1}
+                  </option>
+                ),
+              )}
+            </select>
+            <select
+              aria-label={names[item] + ' price'}
+              value={line.price}
+              onChange={(e) => act({ type: 'menu', item, price: Number(e.target.value) })}
+            >
+              {[-1, 0, 1].map((d) => (
+                <option key={d} value={d}>
+                  {methods[m].price + d} · {['Low', 'Usual', 'High'][d + 1]}
+                </option>
+              ))}
+            </select>
+            <small>
+              {available(w, m)
+                ? available(w, m) +
+                  ' listed · +' +
+                  margin +
+                  ' each before wages · ' +
+                  (line.price > 0
+                    ? 'Fewer buyers'
+                    : line.price < 0
+                      ? 'More affordable'
+                      : 'Regular price')
+                : !stock
+                  ? 'Sold out · off board'
+                  : 'Off board'}
+            </small>
+          </div>
+        )
+      })}
+      <p>
+        {counts.length} possible visits
+        {counts.length ? ' · ' + counts.map((v) => v.name).join(', ') : ''}
+      </p>
+      {issue ? (
+        <p className="notice">{issue}</p>
+      ) : (
+        <button onClick={() => act({ type: 'open' })}>
+          Open at {time(start)} · until {time(start + duration * minute)}
+          <Icon name="arrow" />
+        </button>
+      )}
+    </>
+  )
+}

@@ -1,0 +1,207 @@
+import {
+  afternoonEnd,
+  afternoonStart,
+  morningStart,
+  morningEnd,
+  methods,
+  minute,
+  type Bun,
+} from '../content'
+import { type World, type Ticket, type Drink, type Food, isDrink } from './model'
+import { allot, amount, freePortions } from './production'
+
+export type Period = World['plan']['period']
+export type Item = keyof World['plan']['board']
+export const items: Item[] = ['tuanzi', 'bun', 'tea', 'coffee']
+export const product = (w: World, i: Item) => (i === 'bun' ? w.plan.bun : i)
+export const itemFor = (m: Food | Drink): Item => (m === 'light' || m === 'generous' ? 'bun' : m)
+export const priceOf = (w: World, m: Food | Drink) =>
+  methods[m].price + w.plan.board[itemFor(m)].price
+export type PlanAction =
+  | { type: 'period'; period: Period }
+  | { type: 'duration'; minutes: number }
+  | { type: 'bun'; method: Bun }
+  | { type: 'menu'; item: Item; price?: number; limit?: number }
+export function configure(w: World, a: PlanAction): World {
+  if (w.service) return w
+  const plan = { ...w.plan }
+  switch (a.type) {
+    case 'period':
+      plan.period = a.period
+      break
+    case 'duration':
+      if (![60, 120, 180].includes(a.minutes)) return w
+      plan.duration = a.minutes
+      break
+    case 'bun':
+      if (!w.recipes.some((r) => r.method === a.method)) return w
+      plan.bun = a.method
+      break
+    case 'menu': {
+      const line = plan.board[a.item]
+      const limit = a.limit ?? line.limit,
+        price = a.price ?? line.price
+      if (!Number.isInteger(limit) || limit < 0 || limit > 99 || ![-1, 0, 1].includes(price))
+        return w
+      plan.board = { ...plan.board, [a.item]: { limit, price } }
+    }
+  }
+  return { ...w, plan }
+}
+export const stockFor = (w: World, m: Food | Drink) =>
+  isDrink(m) ? w.stock[m] + w.cups[m] : freePortions(w, m)
+export function available(w: World, m: Food | Drink) {
+  const item = itemFor(m)
+  if (product(w, item) !== m) return 0
+  const limit = w.plan.board[item].limit - w.sold[item]
+  let left = stockFor(w, m)
+  let room = limit
+  for (const t of w.tickets) {
+    if (t.preorder) continue
+    const units = t.food === m ? t.qty : Number(t.drink === m)
+    room -= units
+    if (!t.actor) left -= units
+  }
+  return Math.max(0, Math.min(room, left))
+}
+
+type Visit = {
+  name: string
+  offset: number
+  food?: [Food, number][]
+  drink?: [Drink, number][]
+  dine?: boolean
+}
+const visits: Record<Period, Visit[]> = {
+  morning: [
+    { name: 'Household', offset: 5, food: [['tuanzi', 6]], drink: [['tea', 3]] },
+    {
+      name: 'Walker',
+      offset: 20,
+      food: [
+        ['light', 6],
+        ['tuanzi', 6],
+      ],
+      dine: true,
+    },
+    {
+      name: 'Neighbor',
+      offset: 35,
+      food: [
+        ['tuanzi', 7],
+        ['generous', 7],
+      ],
+      dine: true,
+    },
+    {
+      name: 'Commuter',
+      offset: 50,
+      drink: [
+        ['coffee', 4],
+        ['tea', 3],
+      ],
+    },
+  ],
+  afternoon: [
+    { name: 'Visitor', offset: 10, food: [['generous', 7]], drink: [['tea', 4]], dine: true },
+    { name: 'Diner', offset: 30, drink: [['coffee', 5]], dine: true },
+    { name: 'Walker', offset: 45, food: [['light', 5]], dine: true },
+  ],
+}
+export const starts = (w: World) =>
+  Math.max(w.tick, w.plan.period === 'morning' ? morningStart : afternoonStart)
+export const ends = (w: World) => (w.plan.period === 'morning' ? morningEnd : afternoonEnd)
+export const dueToday = (w: World) => w.preorder?.day === w.day && w.plan.period === 'morning'
+export function schedule(w: World) {
+  const anchor = w.anchors[w.plan.period] ?? starts(w)
+  return visits[w.plan.period].map((v) => ({ ...v, at: anchor + minute * v.offset }))
+}
+export function forthcoming(w: World) {
+  return schedule(w).filter((v) => v.at > w.tick && v.at < (w.service?.until ?? ends(w)))
+}
+export function openProblem(w: World) {
+  if (w.service) return 'The shop is already open.'
+  if (starts(w) + w.plan.duration * minute > ends(w)) return 'Choose an earlier or shorter service.'
+  if (!forthcoming(w).length) return 'Everyone has visited this window. Try another period.'
+  if (!dueToday(w) && !items.some((item) => available(w, product(w, item))))
+    return 'Choose an item with stock before opening.'
+  return ''
+}
+export function reserveGuest(w: World): World {
+  if (!w.household.request || w.preorder || w.service) return w
+  const holds = allot(w, 'tuanzi', 3, true)
+  if (amount(holds) !== 3) return w
+  return {
+    ...w,
+    preorder: { day: w.day + 1, price: 6, holds },
+    household: { ...w.household, request: false },
+    message: 'Three tuanzi promised for tomorrow. Open in the morning for pickup.',
+  }
+}
+
+export function nextVisit(w: World): World {
+  if (!w.service) return w
+  const elapsed = w.tick - w.anchors[w.plan.period]!
+  if (elapsed % minute) return w
+  const v = visits[w.plan.period].find((v) => v.offset * minute === elapsed)
+  if (!v) return w
+  const regular = v.name === 'Household'
+  const pickup = regular && dueToday(w) ? w.preorder : null
+  const qty = regular ? 2 : 1
+  const food = pickup
+    ? 'tuanzi'
+    : (v.food?.find(([m, budget]) => priceOf(w, m) <= budget && available(w, m) >= qty)?.[0] ??
+      null)
+  const drink = pickup
+    ? null
+    : (v.drink?.find(([m, budget]) => priceOf(w, m) <= budget && available(w, m) > 0)?.[0] ?? null)
+  const missed = regular ? !food : !food && !drink
+  const dine = !!v.dine && w.seats.length + w.tickets.filter((t) => t.dine).length < 4
+  const reason = missed
+    ? 'No suitable choice at this price and stock'
+    : dine
+      ? 'Courtyard'
+      : v.dine
+        ? 'Full · takeaway'
+        : 'Takeaway'
+  const history = [...w.visits, { name: v.name, at: w.tick, reason }]
+  if (missed)
+    return { ...w, visits: history, message: v.name + ' will try another time. ' + reason + '.' }
+  const t: Ticket = {
+    id: 't' + w.next,
+    guest: v.name,
+    actor: null,
+    food,
+    qty: pickup ? 3 : food ? qty : 0,
+    price: pickup?.price ?? (food ? priceOf(w, food) : 0),
+    drink,
+    drinkPrice: drink ? priceOf(w, drink) : 0,
+    holds: pickup?.holds ?? [],
+    arrived: w.tick,
+    dine,
+    preorder: !!pickup,
+    packed: false,
+    cup: 'none',
+  }
+  return {
+    ...w,
+    next: w.next + 1,
+    preorder: pickup ? null : w.preorder,
+    tickets: [...w.tickets, t],
+    visits: history,
+    message: pickup
+      ? '“Our guest is here. Thank you for saving all three.”'
+      : v.name + ' is at the counter.',
+  }
+}
+export function dailyTick(w: World): World {
+  if (w.preorder?.day === w.day && w.tick >= morningEnd)
+    w = {
+      ...w,
+      preorder: null,
+      message: 'Morning pickup missed. The three portions are free again.',
+    }
+  if (w.seats.some((s) => s.at + 22 * minute <= w.tick))
+    w = { ...w, seats: w.seats.filter((s) => s.at + 22 * minute > w.tick) }
+  return w
+}

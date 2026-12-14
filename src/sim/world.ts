@@ -1,4 +1,5 @@
-import { minute, morningStart, night, type Bun, type Supply } from '../content'
+import { starts, configure, reserveGuest, forthcoming, type PlanAction } from './demand'
+import { night, type Bun, type Supply } from '../content'
 import { move, nearby, moveAtMost, type Point } from './map'
 import { type World, type Food } from './model'
 import { grow, tendBed, type BedAction } from './garden'
@@ -18,6 +19,8 @@ import {
 export { newGame, type World } from './model'
 export { free, nearby, places } from './map'
 export type Action =
+  | PlanAction
+  | { type: 'promise' | 'decline' }
   | BedAction
   | { type: 'buy'; item: Supply; count: number }
   | { type: 'trial'; method: Bun }
@@ -48,6 +51,11 @@ function rest(w: World): World {
     beds: grow(a.beds),
     tick: 0,
     openedToday: false,
+    seats: [],
+    visits: [],
+    anchors: { morning: null, afternoon: null },
+    preorder: a.preorder?.day === a.day ? null : a.preorder,
+    plan: { ...a.plan, period: 'morning' },
     jobs: a.jobs.map((j) => ({ ...j, ready: j.ready - a.tick })),
     message: 'A fresh morning at the lake.',
   }
@@ -60,9 +68,7 @@ export function waitFor(w: World, target: number) {
   return next
 }
 export function nextEvent(w: World) {
-  const arrival = w.service
-    ? w.service.start + (w.tick < w.service.start + 5 * minute ? 5 : 20) * minute
-    : 0
+  const arrival = w.service ? (forthcoming(w)[0]?.at ?? 0) : 0
   const ticks = [...w.jobs.map((j) => j.ready), arrival, w.service?.until ?? 0]
   return Math.min(...ticks.filter((t) => t > w.tick && t <= night))
 }
@@ -108,6 +114,15 @@ export function apply(w: World, a: Action): World {
   }
   if (at !== 'counter') return w
   switch (a.type) {
+    case 'period':
+    case 'menu':
+    case 'bun':
+    case 'duration':
+      return configure(w, a)
+    case 'promise':
+      return reserveGuest(w)
+    case 'decline':
+      return w.household.request ? { ...w, household: { ...w.household, request: false } } : w
     case 'trial':
       return experiment(w, a.method)
     case 'fold':
@@ -118,7 +133,7 @@ export function apply(w: World, a: Action): World {
       return startBatch(w, a.method)
     case 'open': {
       const active: World = { ...w, panel: '' }
-      const ready = waitFor(active, morningStart)
+      const ready = waitFor(active, starts(w))
       const opened = openService(ready)
       return opened === ready ? w : opened
     }

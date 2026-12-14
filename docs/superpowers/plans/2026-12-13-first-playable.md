@@ -128,7 +128,7 @@ test('repeat a discovered method', () => {
 
 **Files** — `src/sim/demand.ts`, `src/sim/service.ts`, `src/sim/world.ts`, `src/content.ts`, `src/view.ts`, `src/main.tsx`, `src/save.ts`, `test/play.ts` and `test/demand.test.ts`.
 
-- [ ] Add this test to `test/demand.test.ts` with the referenced imports and fixtures.
+- [x] Add this test to `test/demand.test.ts` with the referenced imports and fixtures.
 
 ```ts
 test('guest changes available stock', () => {
@@ -140,12 +140,12 @@ test('guest changes available stock', () => {
 })
 ```
 
-- [ ] Run `pnpm exec vitest run test/demand.test.ts`. Expect failure at the missing feature or assertion.
-- [ ] Implement freePortions(world,itemId) → number and nextVisit(world) → World in demand.ts. Persist a finite daily list with budgets, flavor preferences and morning or afternoon windows. Reopening cannot reset it. Show lower, standard and higher price effects and contribution. Add coffee, sold-out substitutions and polite departures.
-- [ ] Use service holds for next-morning preorders. Reserve only lots valid through pickup. Offer decline and expire missed pickups at window end. Show the usual order and explanation before commitment. Route diners to four seats with timed release and clearing. Offer takeaway when full.
-- [ ] Run `pnpm exec vitest run test/demand.test.ts` and `pnpm test`. Expect zero failures.
-- [ ] Compare the two household requests. Fill all seats, observe a fifth visitor, exhaust demand and reopen. Confirm no additional visits or double allocation.
-- [ ] Review the task diff and commit only its files with `git commit -m "Plan finite service and household pickup"` after staging them.
+- [x] Run `pnpm exec vitest run test/demand.test.ts`. Expect failure at the missing feature or assertion.
+- [x] Implement freePortions(world,itemId) → number and nextVisit(world) → World in demand.ts. Persist a finite daily list with budgets, flavor preferences and morning or afternoon windows. Reopening cannot reset it. Show lower, standard and higher price effects and contribution. Add coffee, sold-out substitutions and polite departures.
+- [x] Use service holds for next-morning preorders. Reserve only lots valid through pickup. Offer decline and expire missed pickups at window end. Show the usual order and explanation before commitment. Route diners to four seats with timed release and clearing. Offer takeaway when full.
+- [x] Run `pnpm exec vitest run test/demand.test.ts` and `pnpm test`. Expect zero failures.
+- [x] Compare the two household requests. Fill all seats, observe a fifth visitor, exhaust demand and reopen. Confirm no additional visits or double allocation.
+- [x] Review the task diff and commit only its files with `git commit -m "Plan finite service and household pickup"` after staging them.
 
 ### Task 6: Walk away during paid service
 

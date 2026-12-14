@@ -3,7 +3,8 @@ import { Trial } from './Craft'
 import { act, back, panel } from '../game/session'
 import { nearby, type World } from '../sim/world'
 import { time } from '../content'
-import { Counter, Plan } from './Cafe'
+import { Counter } from './Cafe'
+import { Plan } from './Plan'
 import { Icon } from './Icons'
 
 function Page({ w }: { w: World }) {
@@ -120,7 +121,7 @@ export function Chapter({ w }: { w: World }) {
   const introduction = w.panel === 'intro' || w.panel === 'ask'
   return (
     <div className={'shade ' + (introduction ? 'opening' : '')}>
-      <article role="dialog" aria-label="Courtyard" className="sheet">
+      <article role="dialog" aria-label="Courtyard" className={'sheet page-' + w.panel}>
         {!introduction && (
           <button className="cross" onClick={back} aria-label="Back">
             <Icon name="close" />

@@ -1,5 +1,6 @@
+import { Household } from './Plan'
 import { Bakery } from './Craft'
-import { methods, time, minute, morningStart, morningEnd, night } from '../content'
+import { methods, time, minute, night } from '../content'
 import { act, panel } from '../game/session'
 import { busy, freePortions, spaces } from '../sim/production'
 import { ticketLines, total } from '../sim/service'
@@ -23,10 +24,25 @@ export function TicketCard({ w }: { w: World }) {
   return (
     <div className="ticket">
       <div className="row">
-        <strong>{t.guest} pickup</strong>
+        <strong>
+          {t.guest} · {t.preorder ? 'Reserved pickup' : t.dine ? 'Dine in' : 'Takeaway'}
+        </strong>
         <strong>{total(t)} coins</strong>
       </div>
       <p>{ticketLines(t)}</p>
+      {t.preorder && <small>Three for the guest visit · already held</small>}
+      {t.actor && (
+        <small>
+          {t.food ? (t.packed ? 'Packed' : 'Held') + ' · ' : ''}
+          {t.drink
+            ? t.cup === 'ready'
+              ? 'Cup ready'
+              : t.cup === 'brewing'
+                ? 'At the kettle'
+                : 'Needs brewing'
+            : 'No drink'}
+        </small>
+      )}
       <div className="actions">
         {!t.actor ? (
           <button onClick={() => act({ type: 'accept', id })}>Accept ticket</button>
@@ -61,6 +77,7 @@ export function Counter({ w }: { w: World }) {
     <>
       <p className="kicker">Family kitchen</p>
       <h2>Breakfast counter</h2>
+      {w.household.request && <Household w={w} />}
       <div className="line">
         <h3>Grandma’s tuanzi</h3>
         <p>{w.stock.kit} kits · 4 portions per kit · 20 minutes</p>
@@ -96,6 +113,7 @@ export function Counter({ w }: { w: World }) {
         )}
         <Wait w={w} />
       </div>
+      {!w.household.request && <Household w={w} />}
     </>
   )
 }
@@ -108,35 +126,4 @@ export function Jobs({ w }: { w: World }) {
         : 'ready at ' + time(j.ready)}
     </p>
   ))
-}
-export function Plan({ w }: { w: World }) {
-  const start = Math.max(morningStart, w.tick)
-  const canOpen =
-    !w.openedToday &&
-    start + 60 * minute <= morningEnd &&
-    w.lots.some((l) => freePortions(w, l.method) > 0)
-  return (
-    <>
-      <p className="kicker">Morning service</p>
-      <h2>The chalkboard</h2>
-      <p>Our regular likes to bring two portions home. Tea is for the walk.</p>
-      <div className="line">
-        <div className="row">
-          Tuanzi · {freePortions(w, 'tuanzi')} ready <b>6 coins</b>
-        </div>
-        <div className="row">
-          House tea · {w.stock.tea} available <b>3 coins</b>
-        </div>
-      </div>
-      {canOpen ? (
-        <button onClick={() => act({ type: 'open' })}>Open at {time(start)} · one hour</button>
-      ) : (
-        <p>
-          {w.openedToday || start + 60 * minute > morningEnd
-            ? 'Come back tomorrow morning.'
-            : 'Steam a batch before opening.'}
-        </p>
-      )}
-    </>
-  )
 }

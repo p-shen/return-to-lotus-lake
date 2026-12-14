@@ -43,3 +43,25 @@ export function walk(w: World, to: (typeof places)[number]['id']) {
   expect(w.y).toBe(end.y)
   return w
 }
+
+export function serve(w: World) {
+  const t = w.tickets[0]
+  if (!t) throw new Error('No customer to serve')
+  const id = t.id
+  let next = t.actor ? w : play(w, { type: 'accept', id })
+  if (t.food) next = play(next, { type: 'pack', id })
+  if (next.tickets[0].cup === 'reserved') next = play(next, { type: 'brew', id })
+  if (t.drink) next = until(next, (w) => w.tickets[0].cup === 'ready')
+  return play(next, { type: 'serve', id })
+}
+export function dayTwo() {
+  const paid = serve(breakfast())
+  return play(paid, { type: 'close' }, { type: 'rest' })
+}
+
+export function restock(w: World, item: 'kit' | 'tea' | 'coffee' | 'flour' | 'seed', count = 1) {
+  return walk(play(walk(w, 'supplier'), { type: 'buy', item, count }), 'counter')
+}
+export function steam(w: World) {
+  return tick(play(w, { type: 'batch', method: 'tuanzi' }), 600)
+}

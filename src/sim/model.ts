@@ -23,6 +23,9 @@ const ticket = z.strictObject({
   drinkPrice: nat,
   holds: z.array(hold),
   packed: z.boolean(),
+  dine: z.boolean(),
+  preorder: z.boolean(),
+  arrived: nat,
   cup: z.enum(['none', 'reserved', 'brewing', 'ready']),
 })
 const entry = z.strictObject({
@@ -36,7 +39,16 @@ const entry = z.strictObject({
   playerZone: z.string(),
   detail: z.string(),
 })
+const period = z.enum(['morning', 'afternoon'])
 const opened = z.strictObject({ id, start: nat, until: positive, sold: nat })
+const boardLine = z.strictObject({ price: z.int().min(-1).max(1), limit: nat.max(99) })
+const board = z.strictObject({
+  tuanzi: boardLine,
+  bun: boardLine,
+  tea: boardLine,
+  coffee: boardLine,
+})
+const counts = z.strictObject({ tuanzi: nat, bun: nat, tea: nat, coffee: nat })
 const bed = z.enum(['empty', 'planted', 'watered', 'mature'])
 const bun = z.enum(['light', 'generous'])
 const recipe = z.strictObject({
@@ -80,7 +92,13 @@ const record = z.strictObject({
   lots: z.array(lot),
   tickets: z.array(ticket),
   service: opened.nullable(),
-  household: z.strictObject({ usual: nat }),
+  household: z.strictObject({ usual: nat, request: z.boolean(), visited: z.boolean() }),
+  preorder: z.strictObject({ day: positive, holds: z.array(hold), price: positive }).nullable(),
+  plan: z.strictObject({ period, duration: nat.min(60).max(240), bun, board }),
+  sold: counts,
+  anchors: z.strictObject({ morning: nat.nullable(), afternoon: nat.nullable() }),
+  seats: z.array(z.strictObject({ guest: z.string(), seat: nat.max(3), at: nat })).max(4),
+  visits: z.array(z.strictObject({ name: z.string(), at: nat, reason: z.string() })),
   successful: nat,
   openedToday: z.boolean(),
   message: z.string(),
@@ -115,7 +133,23 @@ export function newGame(): World {
     lots: [],
     tickets: [],
     service: null,
-    household: { usual: 0 },
+    household: { usual: 0, request: false, visited: false },
+    preorder: null,
+    plan: {
+      period: 'morning',
+      duration: 60,
+      bun: 'light',
+      board: {
+        tuanzi: { price: 0, limit: 99 },
+        bun: { price: 0, limit: 99 },
+        tea: { price: 0, limit: 99 },
+        coffee: { price: 0, limit: 99 },
+      },
+    },
+    sold: { tuanzi: 0, bun: 0, tea: 0, coffee: 0 },
+    anchors: { morning: null, afternoon: null },
+    seats: [],
+    visits: [],
     successful: 0,
     openedToday: false,
     message: '',
@@ -154,9 +188,33 @@ function valid(w: World) {
   )
     return false
   const held = new Map<string, number>()
+  if (
+    new Set(w.seats.map((s) => s.seat)).size !== w.seats.length ||
+    w.seats.some((s) => s.at > w.tick)
+  )
+    return false
+  if (w.preorder) {
+    if (
+      w.preorder.day < w.day ||
+      w.preorder.day > w.day + 1 ||
+      w.preorder.holds.reduce((n, h) => n + h.qty, 0) !== 3
+    )
+      return false
+    for (const h of w.preorder.holds) {
+      if (
+        !w.lots.some(
+          (l) => l.id === h.lot && l.method === 'tuanzi' && l.born + 1 >= w.preorder!.day,
+        )
+      )
+        return false
+      held.set(h.lot, (held.get(h.lot) ?? 0) + h.qty)
+    }
+  }
   for (const t of w.tickets) {
+    if (t.preorder && (t.qty !== 3 || t.food !== 'tuanzi')) return false
+    if (new Set(t.holds.map((h) => h.lot)).size !== t.holds.length) return false
     if ((!t.drink && !t.food) || !!t.food !== !!t.qty) return false
-    if (t.holds.reduce((n, h) => n + h.qty, 0) !== (t.actor ? t.qty : 0)) return false
+    if (t.holds.reduce((n, h) => n + h.qty, 0) !== (t.actor || t.preorder ? t.qty : 0)) return false
     for (const h of t.holds) {
       if (!w.lots.some((l) => l.id === h.lot && l.method === t.food)) return false
       held.set(h.lot, (held.get(h.lot) ?? 0) + h.qty)

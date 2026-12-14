@@ -2,7 +2,7 @@ import { methods, minute, night, filling, type Bun } from '../content'
 import { isDrink, type World, type Food, type Hold, type Job } from './model'
 
 export function holds(w: World) {
-  return w.tickets.flatMap((t) => t.holds)
+  return [...w.tickets.flatMap((t) => t.holds), ...(w.preorder?.holds ?? [])]
 }
 export function allot(w: World, food: Food, qty: number, fresh = false) {
   const reserved = holds(w),
@@ -47,6 +47,7 @@ export function startBatch(w: World, method: Food): World {
     ...w,
     next: w.next + 1,
     panel: '',
+    plan: method === 'tuanzi' ? w.plan : { ...w.plan, bun: method },
     stock,
     jobs: [
       ...w.jobs,

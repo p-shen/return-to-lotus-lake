@@ -1,3 +1,4 @@
+import { minute } from '../content'
 import type Phaser from 'phaser'
 import type { World } from '../sim/model'
 
@@ -31,7 +32,18 @@ export function cast(scene: Phaser.Scene) {
   const hero = person(0, 82),
     grandma = person(1, 75),
     supplier = person(4, 80),
-    buyer = person(3, 81)
+    queue = Array.from({ length: 4 }, () => person(3, 79)),
+    diners = Array.from({ length: 4 }, () => person(5, 75))
+  const faces: Record<string, number> = {
+    Household: 3,
+    Walker: 5,
+    Visitor: 5,
+    Neighbor: 6,
+    Diner: 6,
+    Commuter: 7,
+  }
+  const stools = [634, 716, 796, 876]
+  const trays = stools.map((x) => scene.add.ellipse(x, 345, 18, 7, 0xf4d7a1).setDepth(356))
   supplier.stand(187, 416)
   let lastX = -1,
     lastY = -1,
@@ -67,7 +79,28 @@ export function cast(scene: Phaser.Scene) {
     if (w.day === 1 && !w.household.usual) grandma.stand(292, 287, true)
     else if (w.day === 1) grandma.stand(634, 357)
     else grandma.stand(670, 194)
-    if (w.tickets.length) buyer.stand(246, 355)
-    else buyer.actor.setVisible(false)
+    queue.forEach((a, i) => {
+      const ticket = w.tickets[i]
+      if (!ticket) {
+        a.actor.setVisible(false)
+        return
+      }
+      a.sprite.setFrame(faces[ticket.guest] ?? 3)
+      a.stand(246 + i * 42, 355 + i * 26)
+    })
+    diners.forEach((a, i) => {
+      const seat = w.seats.find((s) => s.seat === i)
+      const since = seat ? w.tick - seat.at : 0
+      trays[i].setVisible(!!seat && since >= 20 * minute)
+      if (!seat || since >= 20 * minute) {
+        a.actor.setVisible(false)
+        return
+      }
+      const travel = Math.min(1, since / 80)
+      const x = 246 + (stools[i] - 246) * travel
+      const y = 355 + Math.sin(travel * Math.PI) * 55 + 19 * travel
+      a.sprite.setFrame(faces[seat.guest] ?? 5).setFlipX(travel === 1 && i % 2 === 1)
+      a.stand(x, y, travel === 1)
+    })
   }
 }
