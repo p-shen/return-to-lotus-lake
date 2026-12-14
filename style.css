@@ -327,6 +327,25 @@ h3 {
 .row {
   justify-content: space-between;
 }
+.staple {
+  flex-wrap: wrap;
+  padding-block: 0.55rem;
+}
+.staple .actions:has(select) {
+  display: grid;
+  grid-template-columns: 4.5rem 13rem;
+}
+.staple button {
+  margin: 0;
+}
+.staple .actions {
+  margin-left: auto;
+  gap: 0.5rem;
+}
+.staple select {
+  font-weight: 700;
+  min-height: 2.5rem;
+}
 .actions {
   gap: 0.24rem;
   flex-wrap: wrap;

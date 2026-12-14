@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Deliveries } from './Delivery'
 import { Dish } from './Dish'
 import { StopBy } from './Routines'
@@ -72,6 +73,45 @@ export function Garden({ w }: { w: World }) {
   )
 }
 
+function Staple({ w, item }: { w: World; item: Supply }) {
+  const [count, setCount] = useState(1)
+  const s = supplies[item]
+  const cost = s.price * count
+  return (
+    <div className="line row staple">
+      <div>
+        <b>{s.name}</b>
+        <br />
+        {s.unit} · {w.stock[item]} on hand
+      </div>
+      <div className="actions">
+        {w.town && (
+          <select
+            aria-label={s.name + ' order size'}
+            value={count}
+            onChange={(e) => setCount(Number(e.target.value))}
+          >
+            {Array.from({ length: 10 }, (_, i) => (
+              <option key={i} value={i + 1}>
+                {i + 1}×
+              </option>
+            ))}
+          </select>
+        )}
+        <button
+          disabled={w.tick === night || spendable(w) < cost}
+          onClick={() => {
+            act({ type: 'buy', item, count })
+            setCount(1)
+          }}
+        >
+          Buy {s.name.toLowerCase()} · {cost}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export function Supplier({ w }: { w: World }) {
   return (
     <>
@@ -80,26 +120,22 @@ export function Supplier({ w }: { w: World }) {
         Supplier
       </p>
       <h2>The morning cart</h2>
-      <p>{countLabel(spendable(w), 'coin')} available · Purchases go straight to the kitchen.</p>
+      <p>
+        {countLabel(spendable(w), 'coin')} available
+        {w.shift && <> · {w.shift.wage} reserved for wages</>}
+        {w.town ? (
+          <>
+            <br />
+            Choose a quantity. The button shows the total cost.
+          </>
+        ) : (
+          ' · Purchases go straight to the kitchen.'
+        )}
+      </p>
       <Deliveries w={w} />
       {(Object.keys(supplies) as Supply[]).map((item) => {
         if (!w.town && item === 'noodleKit') return null
-        const s = supplies[item]
-        return (
-          <div key={item} className="line row">
-            <div>
-              <b>{s.name}</b>
-              <br />
-              {s.unit} · {w.stock[item]} on hand
-            </div>
-            <button
-              disabled={w.tick === night || spendable(w) < s.price}
-              onClick={() => act({ type: 'buy', item, count: 1 })}
-            >
-              Buy {s.name.toLowerCase()} · {s.price}
-            </button>
-          </div>
-        )
+        return <Staple key={item} item={item} w={w} />
       })}
       {w.town && (
         <>
