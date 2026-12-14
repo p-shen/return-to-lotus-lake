@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { minute, night } from '../content'
+import { installed } from './equipment'
+import { minute, night, isCraftDrink } from '../content'
 import { type Crop, cropNames } from './land'
 import { purchase, spendable } from './purchase'
 import type { World } from './model'
@@ -13,7 +14,7 @@ type Specification = {
   duration: number
   yield: number
   output: string
-  steps: [string, string]
+  steps: string[]
   note: string
 }
 export const processes = {
@@ -41,6 +42,72 @@ export const processes = {
     steps: ['Slice the pears', 'Set out two jars'],
     note: 'Small pieces of golden fruit hold their shape in a tart.',
   },
+  yellowTea: {
+    name: 'Yellow tea leaves',
+    station: 'Tea rack',
+    inputs: ['leaves'],
+    supplies: 'Fuel and paper',
+    cost: 2,
+    duration: 42,
+    yield: 4,
+    output: 'cups',
+    steps: [
+      'Spread the leaves and heat them',
+      'Cool and partly dry',
+      'Wrap for the first yellowing',
+      'Dry again and wrap for the second yellowing',
+      'Finish drying and sort',
+    ],
+    note: 'Two rests in the paper turn the buds golden. The cup is mellow and bright.',
+  },
+  herbTea: {
+    name: 'Garden blend',
+    station: 'Tea rack',
+    inputs: ['leaves', 'herbs'],
+    supplies: 'Fuel and paper',
+    cost: 2,
+    duration: 18,
+    yield: 4,
+    output: 'cups',
+    steps: ['Warm and dry the leaves', 'Blend with fragrant herbs'],
+    note: 'A house invention. The herbs from the shore leave a fresh scent on the cup.',
+  },
+  dawnRoast: {
+    name: 'Dawn roast',
+    station: 'Roaster',
+    inputs: [],
+    supplies: 'Green beans from the cart',
+    cost: 4,
+    duration: 16,
+    yield: 4,
+    output: 'cups',
+    steps: ['Warm the drum', 'Cool at the lighter color'],
+    note: 'A light roast with a bright finish. The first afternoon visitor likes this one.',
+  },
+  deepRoast: {
+    name: 'Deep roast',
+    station: 'Roaster',
+    inputs: [],
+    supplies: 'Green beans from the cart',
+    cost: 4,
+    duration: 22,
+    yield: 4,
+    output: 'cups',
+    steps: ['Warm the drum', 'Wait for the darker color'],
+    note: 'A deeper roast with a long finish. The late afternoon reader likes this one.',
+  },
+  espresso: {
+    name: 'Glasshouse espresso',
+    station: 'Roaster',
+    inputs: ['green'],
+    supplies: 'Fuel and storage',
+    cost: 2,
+    duration: 20,
+    yield: 4,
+    output: 'shots',
+    steps: ['Roast a small lot', 'Choose a fine grind', 'Practice tamping the basket'],
+    note: 'Keep the beans for the espresso machine. Pull one short shot per order.',
+  },
 } satisfies Record<string, Specification>
 export type Process = keyof typeof processes
 export const processList = Object.keys(processes) as Process[]
@@ -48,7 +115,7 @@ const processId = z.enum(processList)
 const record = z.strictObject({
   milled: z.int().nonnegative(),
   records: z.array(processId).max(processList.length),
-  guide: z.strictObject({ method: processId, stage: z.int().min(0).max(2) }).nullable(),
+  guide: z.strictObject({ method: processId, stage: z.int().min(0).max(5) }).nullable(),
   jobs: z
     .array(z.strictObject({ id: z.string(), method: processId, ready: z.int().positive() }))
     .max(processList.length),
@@ -56,9 +123,18 @@ const record = z.strictObject({
 export const craftSchema = record.default(() => ({ milled: 0, records: [], guide: null, jobs: [] }))
 export type CraftAction =
   { type: 'study' | 'process'; method: Process } | { type: 'guide'; step: number }
+function equipmentProblem(w: World, method: Process) {
+  if (processes[method].station === 'Roaster' && !installed(w, 'roaster'))
+    return 'Install the roaster first.'
+  if (method === 'espresso' && !installed(w, 'press'))
+    return 'Needs the espresso machine and glasshouse.'
+  return ''
+}
 export function workshopProblem(w: World, method: Process) {
   if (!w.town || w.tick === night) return 'Closed for the night.'
   const spec: Specification = processes[method]
+  const issue = equipmentProblem(w, method)
+  if (issue) return issue
   if (w.town.craft.jobs.some((j) => processes[j.method].station === spec.station))
     return spec.station + ' in use.'
   for (const crop of spec.inputs)
@@ -71,7 +147,8 @@ export function prepare(w: World, a: CraftAction): World {
   const craft = w.town.craft,
     guide = craft.guide
   if (a.type === 'guide') {
-    if (!guide || guide.stage !== a.step || guide.stage >= 2) return w
+    if (!guide || guide.stage !== a.step || guide.stage >= processes[guide.method].steps.length)
+      return w
     return {
       ...w,
       town: { ...w.town, craft: { ...craft, guide: { ...guide, stage: guide.stage + 1 } } },
@@ -84,7 +161,10 @@ export function prepare(w: World, a: CraftAction): World {
     if (known || guide) return w
     return { ...w, town: { ...w.town, craft: { ...craft, guide: { method, stage: 0 } } } }
   }
-  if (guide ? guide.method !== method || guide.stage !== 2 : !known) return w
+  if (
+    guide ? guide.method !== method || guide.stage !== processes[guide.method].steps.length : !known
+  )
+    return w
   const p: Specification = processes[method]
   const paid = purchase(w, p.cost, p.name + ' · ' + p.supplies)
   if (paid === w) return w
@@ -122,6 +202,7 @@ export function finishProcesses(w: World): World {
       stock.flour += p.yield
       craft.milled += p.yield
     } else if (j.method === 'preserve') basket.preserves += p.yield
+    else if (isCraftDrink(j.method)) stock[j.method] += p.yield
     done.push(p.name)
   }
   return {
@@ -134,7 +215,9 @@ export function finishProcesses(w: World): World {
 export function validWorkshop(w: World) {
   if (!w.town) return true
   const { records, jobs, guide, milled } = w.town.craft
-  if (new Set(records).size !== records.length) return false
+  if (new Set(records).size !== records.length || records.some((id) => !!equipmentProblem(w, id)))
+    return false
+  if (guide && guide.stage > processes[guide.method].steps.length) return false
   if (milled > w.stock.flour || (milled && !records.includes('mill'))) return false
   if (w.town.land.basket.preserves && !records.includes('preserve')) return false
   if (

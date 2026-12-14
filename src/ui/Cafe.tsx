@@ -55,7 +55,7 @@ export function TicketCard({ w }: { w: World }) {
           </button>
         ) : t.cup === 'reserved' && t.drink ? (
           <button disabled={busy(w, t.drink)} onClick={() => act({ type: 'brew', id })}>
-            Brew {methods[t.drink].name}
+            {t.drink === 'espresso' ? 'Pull a shot' : 'Brew ' + methods[t.drink].name}
           </button>
         ) : t.cup === 'brewing' ? (
           <>

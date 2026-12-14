@@ -67,10 +67,40 @@ export const methods = {
     yield: 4,
     cost: 150,
   },
+  yellowTea: { name: 'Yellow tea', station: 'Kettle', duration: 5, price: 4, yield: 1, cost: 50 },
+  herbTea: { name: 'Garden tea', station: 'Kettle', duration: 4, price: 4, yield: 1, cost: 50 },
+  dawnRoast: { name: 'Dawn roast', station: 'Kettle', duration: 6, price: 5, yield: 1, cost: 100 },
+  deepRoast: { name: 'Deep roast', station: 'Kettle', duration: 5, price: 5, yield: 1, cost: 100 },
+  espresso: {
+    name: 'Glasshouse espresso',
+    station: 'Espresso machine',
+    duration: 3,
+    price: 6,
+    yield: 1,
+    cost: 50,
+  },
   tea: { name: 'House tea', station: 'Kettle', duration: 4, price: 3, yield: 1, cost: 100 },
   coffee: { name: 'Simple coffee', station: 'Kettle', duration: 6, price: 4, yield: 1, cost: 200 },
 } as const
 
+export const teas = ['tea', 'yellowTea', 'herbTea'] as const
+export const coffees = ['coffee', 'dawnRoast', 'deepRoast', 'espresso'] as const
+export const craftedDrinks = ['yellowTea', 'herbTea', 'dawnRoast', 'deepRoast', 'espresso'] as const
+export type CraftedDrink = (typeof craftedDrinks)[number]
+export const isCraftDrink = (id: string): id is CraftedDrink => craftedDrinks.some((m) => m === id)
+export const isTea = (id: string): id is (typeof teas)[number] => teas.some((m) => m === id)
+export const isCoffee = (id: string): id is (typeof coffees)[number] =>
+  coffees.some((m) => m === id)
+export const drinks = [...teas, ...coffees] as const
+export const emptyCups = () => ({
+  tea: 0,
+  coffee: 0,
+  yellowTea: 0,
+  herbTea: 0,
+  dawnRoast: 0,
+  deepRoast: 0,
+  espresso: 0,
+})
 export const townBakes = ['pearTart', 'beanPocket', 'seedCake', 'rootCrisp'] as const
 export type Bake = (typeof townBakes)[number]
 export const isBake = (method: string): method is Bake => townBakes.some((id) => id === method)

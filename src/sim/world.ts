@@ -225,6 +225,7 @@ export function apply(w: World, a: Action): World {
     case 'practice':
     case 'record':
       return lesson(w, a)
+    case 'drink':
     case 'special':
     case 'period':
     case 'menu':

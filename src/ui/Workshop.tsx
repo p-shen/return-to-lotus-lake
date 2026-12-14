@@ -15,7 +15,7 @@ export function Workshop({ w }: { w: World }) {
     return (
       <>
         <p className="kicker">
-          {spec.station} · Step {stage + 1} of 3
+          {spec.station} · Step {stage + 1} of {steps.length}
         </p>
         <h2>{spec.name}</h2>
         <div className="process-steps">
@@ -32,7 +32,11 @@ export function Workshop({ w }: { w: World }) {
         </p>
         <button
           onClick={() =>
-            act(stage === 2 ? { type: 'process', method } : { type: 'guide', step: stage })
+            act(
+              stage === spec.steps.length
+                ? { type: 'process', method }
+                : { type: 'guide', step: stage },
+            )
           }
         >
           {steps[stage]}
@@ -46,10 +50,14 @@ export function Workshop({ w }: { w: World }) {
   return (
     <>
       <p className="kicker">The workshop · {spendable(w)} coins available</p>
-      <h2>From the garden</h2>
+      <h2>Mill, tea & roaster</h2>
       <Basket w={w} />
       <p>
         {milled} bags of home-milled flour · {w.stock.flour - milled} from the cart
+      </p>
+      <p>
+        After processing, choose your drink on the chalkboard. Teach the assistant each new method
+        before a covered shift.
       </p>
       <div className="plot-grid">
         {processList.map((method) => {

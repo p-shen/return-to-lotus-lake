@@ -16,7 +16,8 @@ import {
   dueToday,
 } from '../sim/demand'
 import { amount, allot, freePortions } from '../sim/production'
-import { methods, minute, time, coins } from '../content'
+import { recorded } from '../sim/menu'
+import { isCraftDrink, teas, coffees, methods, minute, time, coins } from '../content'
 import { Icon } from './Icons'
 
 export function Household({ w }: { w: World }) {
@@ -178,6 +179,28 @@ export function Plan({ w }: { w: World }) {
               </select>
             </label>
           )}
+          {(['tea', 'coffee'] as const).map((slot) => {
+            const options = (slot === 'tea' ? teas : coffees).filter((id) => recorded(w, id))
+            if (options.length === 1) return null
+            return (
+              <label key={slot}>
+                {slot === 'tea' ? 'Tea' : 'Coffee'} on the menu
+                <select
+                  aria-label={(slot === 'tea' ? 'Tea' : 'Coffee') + ' on the menu'}
+                  value={w.plan[slot]}
+                  onChange={(e) =>
+                    act({ type: 'drink', method: e.target.value as (typeof w.plan)[typeof slot] })
+                  }
+                >
+                  {options.map((id) => (
+                    <option key={id} value={id}>
+                      {methods[id].name} · {stockFor(w, id)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )
+          })}
           <div className="board-head">
             <span>Item · stock</span>
             <span>Offer</span>
@@ -187,7 +210,7 @@ export function Plan({ w }: { w: World }) {
             const m = product(w, item),
               line = board[item],
               stock = stockFor(w, m)
-            const name = item === 'special' ? methods[m].name : names[item]
+            const name = item === 'special' || isCraftDrink(m) ? methods[m].name : names[item]
             const unit = priceOf(w, m)
             const portions = isDrink(m) ? [] : allot(w, m, available(w, m))
             const margins = portions.map(

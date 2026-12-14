@@ -106,7 +106,7 @@ export function handover(w: World, id: string, actor: Actor): World {
   const first = t.guest === 'Household' && !w.household.usual
   const sold = { ...w.sold }
   if (!t.preorder && t.food) sold[itemFor(t.food)] += t.qty
-  if (t.drink) sold[t.drink]++
+  if (t.drink) sold[itemFor(t.drink)]++
   const seats = [...w.seats]
   const seat = [0, 1, 2, 3].find((i) => !seats.some((s) => s.seat === i))
   if (t.dine && seat !== undefined) seats.push({ seat, at: w.tick, guest: t.guest })

@@ -1,3 +1,4 @@
+import { processes, type Process } from '../src/sim/processing'
 import { decode } from '../src/save'
 import { type World } from '../src/sim/world'
 import { inTown, type townPlaces } from '../src/sim/map'
@@ -26,14 +27,11 @@ export function counter(w: World) {
   return walk(w, 'counter')
 }
 
-export function processBatch(w: World, method: import('../src/sim/processing').Process) {
-  const a = play(w, { type: 'panel', page: 'workshop' }, { type: 'study', method })
-  return play(
-    a,
-    { type: 'guide', step: 0 },
-    { type: 'guide', step: 1 },
-    { type: 'process', method },
-  )
+export function processBatch(w: World, method: Process) {
+  let a = play(w, { type: 'panel', page: 'workshop' }, { type: 'study', method })
+  for (let step = 0; step < processes[method].steps.length; step++)
+    a = play(a, { type: 'guide', step })
+  return play(a, { type: 'process', method })
 }
 export function learn(w: World, method: import('../src/content').Special) {
   return play(

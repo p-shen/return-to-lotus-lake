@@ -1,5 +1,6 @@
 import { minute, wage } from '../content'
 import type { Drink, Entry, World } from './model'
+import { recorded } from './menu'
 import { zone } from './map'
 import { accept, pack, brew, handover } from './tickets'
 
@@ -20,7 +21,7 @@ export function staff(w: World, a: StaffAction): World {
   }
   if (!w.helper.hired) return w
   if (a.type === 'train') {
-    if (w.helper[a.drink]) return w
+    if (!recorded(w, a.drink) || w.helper[a.drink]) return w
     return { ...w, helper: { ...w.helper, [a.drink]: true } }
   }
   return { ...w, plan: { ...w.plan, coverage: a.coverage } }

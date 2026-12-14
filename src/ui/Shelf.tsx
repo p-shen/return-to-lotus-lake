@@ -1,4 +1,4 @@
-import { commissionFee, methods, shelfCost, night } from '../content'
+import { drinks, commissionFee, methods, shelfCost, night } from '../content'
 import { act } from '../game/session'
 import { canRecover, spendable } from '../sim/economy'
 import { capacity } from '../sim/equipment'
@@ -56,7 +56,16 @@ export function Shelf({ w }: { w: World }) {
         )
       })}
       <p>
-        {w.stock.tea} tea · {w.stock.coffee} coffee · {w.cups.tea + w.cups.coffee} brewed cups
+        {drinks
+          .filter((id) => w.stock[id] > 0 || w.cups[id] > 0 || id === 'tea' || id === 'coffee')
+          .map(
+            (id) =>
+              methods[id].name +
+              ' × ' +
+              w.stock[id] +
+              (w.cups[id] ? ' + ' + w.cups[id] + ' brewed' : ''),
+          )
+          .join(' · ')}
       </p>
       {!w.shelf && (
         <>

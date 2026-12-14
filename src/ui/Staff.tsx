@@ -1,4 +1,5 @@
-import { methods, wage, time, minute } from '../content'
+import { recorded } from '../sim/menu'
+import { drinks, methods, wage, time, minute } from '../content'
 import { act, panel } from '../game/session'
 import { starts } from '../sim/demand'
 import type { World } from '../sim/model'
@@ -32,20 +33,22 @@ export function Staff({ w }: { w: World }) {
             Ready for pickup, packing and payment. I’ll use your exact recipes. Please prepare the
             food before I start.
           </p>
-          {(['tea', 'coffee'] as const).map((drink) => (
-            <div className="row line" key={drink}>
-              <span>
-                {methods[drink].name} · {methods[drink].duration} min
-              </span>
-              {w.helper[drink] ? (
-                <b>Trained</b>
-              ) : (
-                <button className="soft" onClick={() => act({ type: 'train', drink })}>
-                  Teach {methods[drink].name}
-                </button>
-              )}
-            </div>
-          ))}
+          {drinks
+            .filter((id) => recorded(w, id))
+            .map((drink) => (
+              <div className="row line" key={drink}>
+                <span>
+                  {methods[drink].name} · {methods[drink].duration} min
+                </span>
+                {w.helper[drink] ? (
+                  <b>Trained</b>
+                ) : (
+                  <button className="soft" onClick={() => act({ type: 'train', drink })}>
+                    Teach {methods[drink].name}
+                  </button>
+                )}
+              </div>
+            ))}
           <p>Drinks I haven’t learned will stay off the board during my shift.</p>
           <button onClick={() => panel('plan')}>Plan service</button>
         </>

@@ -29,6 +29,7 @@ const pots = {
   Skillet: [148, 214],
   Steamer: [224, 194],
   Oven: [168, 205],
+  'Espresso machine': [280, 230],
   Kettle: [206, 239],
   Fryer: [309, 242],
   'Assembly bench': [271, 233],

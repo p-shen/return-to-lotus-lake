@@ -1,5 +1,6 @@
 import {
   methods,
+  craftedDrinks,
   minute,
   wage,
   shelfCost,
@@ -135,6 +136,9 @@ function transactions(w: World) {
 
 function plan(w: World) {
   const { service, shift, anchors, story, plan } = w
+  if (!recorded(w, plan.tea) || !recorded(w, plan.coffee)) return false
+  if (craftedDrinks.some((id) => (w.stock[id] || w.cups[id] || w.helper[id]) && !recorded(w, id)))
+    return false
   if (![60, 120, 180].includes(plan.duration)) return false
   if (!!story.breakfast !== (anchors.morning !== null)) return false
   if (w.openedToday !== (anchors.morning !== null || anchors.afternoon !== null)) return false
@@ -188,8 +192,14 @@ function plan(w: World) {
       }
     } else if (t.price || t.packed) return false
     if (t.drink) {
-      if (t.drinkPrice !== methods[t.drink].price + plan.board[t.drink].price) return false
-      count[t.drink]++
+      const item = itemFor(t.drink)
+      if (
+        product(w, item) !== t.drink ||
+        !recorded(w, t.drink) ||
+        t.drinkPrice !== methods[t.drink].price + plan.board[item].price
+      )
+        return false
+      count[item]++
     } else if (t.drinkPrice) return false
   }
   return (Object.keys(count) as (keyof typeof count)[]).every(

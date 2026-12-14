@@ -1,6 +1,8 @@
 import {
   afternoonEnd,
   wage,
+  isTea,
+  isCraftDrink,
   isBake,
   townBakes,
   afternoonStart,
@@ -16,7 +18,7 @@ import { allot, amount, freePortions } from './production'
 
 import { seats, installed } from './equipment'
 import { calendar } from './calendar'
-import { items, itemFor, product, type Item } from './menu'
+import { recorded, items, itemFor, product, type Item } from './menu'
 
 export type Period = World['plan']['period']
 export { items, itemFor, product, type Item }
@@ -27,6 +29,7 @@ export type PlanAction =
   | { type: 'duration'; minutes: number }
   | { type: 'bun'; method: Bun }
   | { type: 'special'; method: Special }
+  | { type: 'drink'; method: Drink }
   | { type: 'menu'; item: Item; price?: number; limit?: number }
 export function configure(w: World, a: PlanAction): World {
   if (w.service) return w
@@ -42,6 +45,11 @@ export function configure(w: World, a: PlanAction): World {
     case 'bun':
       if (!w.recipes.some((r) => r.method === a.method)) return w
       plan.bun = a.method
+      break
+    case 'drink':
+      if (!recorded(w, a.method)) return w
+      if (isTea(a.method)) plan.tea = a.method
+      else plan.coffee = a.method
       break
     case 'special':
       if (!w.town?.learned.includes(a.method)) return w
@@ -149,6 +157,8 @@ const canalVisits: Record<Period, Visit[]> = {
     },
   ],
   afternoon: [
+    { name: 'Calligrapher', offset: 14, drink: [['tea', 5]], dine: true },
+    { name: 'Tea reader', offset: 49, drink: [['tea', 4]], dine: true },
     { name: 'Book club', offset: 6, food: pastries, dine: true },
     { name: 'Potter', offset: 36, food: pastries, dine: true },
     {
@@ -169,8 +179,32 @@ const shelter: Visit = { name: 'Sheltering traveler', offset: 32, drink: [['tea'
 const sheltered = [...expanded.morning, shelter].sort((a, b) => a.offset - b.offset)
 function pattern(w: World) {
   if (!w.town) return visits[w.plan.period]
-  if (w.plan.period === 'morning' && installed(w, 'canopy') && calendar(w).rain) return sheltered
-  return expanded[w.plan.period]
+  const base =
+    w.plan.period === 'morning' && installed(w, 'canopy') && calendar(w).rain
+      ? sheltered
+      : expanded[w.plan.period]
+  const { tea, coffee } = w.plan
+  if (tea === 'tea' && coffee === 'coffee') return base
+  const list = base.map((v): Visit => ({
+    ...v,
+    drink: v.drink?.map(([m, budget]) => [isTea(m) ? tea : coffee, budget]),
+  }))
+  if (w.plan.period === 'afternoon' && coffee !== 'coffee') {
+    const time = coffee === 'dawnRoast' ? 3 : coffee === 'deepRoast' ? 40 : 26
+    list.push({
+      name:
+        coffee === 'dawnRoast'
+          ? 'Early reader'
+          : coffee === 'deepRoast'
+            ? 'Late reader'
+            : 'Coffee regular',
+      offset: time,
+      drink: [[coffee, 6]],
+      dine: true,
+    })
+    list.sort((a, b) => a.offset - b.offset)
+  }
+  return list
 }
 
 export const starts = (w: World) =>
@@ -220,17 +254,18 @@ export function preference(v: Visit) {
   function choices(list: [Food | Drink, number][] = []) {
     return list
       .map(([m, budget]) => {
-        const name = isBake(m)
-          ? methods[m].name.toLowerCase()
-          : m === 'light'
-            ? 'a mild bun'
-            : m === 'generous'
-              ? 'a generous bun'
-              : m === 'tuanzi'
-                ? 'one tuanzi'
-                : m === 'noodles'
-                  ? 'rice noodles'
-                  : m
+        const name =
+          isBake(m) || isCraftDrink(m)
+            ? methods[m].name.toLowerCase()
+            : m === 'light'
+              ? 'a mild bun'
+              : m === 'generous'
+                ? 'a generous bun'
+                : m === 'tuanzi'
+                  ? 'one tuanzi'
+                  : m === 'noodles'
+                    ? 'rice noodles'
+                    : m
         return (v.qty ? v.qty + ' × ' : '') + name + ' up to ' + budget + (v.qty ? ' each' : '')
       })
       .join(' or ')

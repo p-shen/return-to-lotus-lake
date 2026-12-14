@@ -1,4 +1,14 @@
-import { supplies, type Supply, night, methods, minute, shelfCost, commissionFee } from '../content'
+import {
+  drinks,
+  emptyCups,
+  supplies,
+  type Supply,
+  night,
+  methods,
+  minute,
+  shelfCost,
+  commissionFee,
+} from '../content'
 import { fixtures, missing, type Fixture } from './equipment'
 import { zone } from './map'
 import { busy, spaces } from './production'
@@ -61,10 +71,8 @@ export function canRecover(w: World) {
     !w.jobs.length &&
     !w.stock.kit &&
     !(w.town && (w.stock.noodleKit || w.stock.flour)) &&
-    !w.stock.tea &&
-    !w.stock.coffee &&
-    !w.cups.tea &&
-    !w.cups.coffee &&
+    !drinks.some((id) => w.stock[id] || w.cups[id]) &&
+    !w.town?.craft.jobs.length &&
     !(w.stock.flour && w.stock.scallion)
   )
 }
@@ -154,7 +162,7 @@ export function closeBooks(w: World): Summary {
 }
 export function finishDay(w: World): World {
   const spoiled = w.lots.filter((l) => l.born < w.day).reduce((n, l) => n + l.cost * l.qty, 0)
-  const loss = spoiled + w.cups.tea * methods.tea.cost + w.cups.coffee * methods.coffee.cost
+  const loss = spoiled + drinks.reduce((total, id) => total + w.cups[id] * methods[id].cost, 0)
   const ledger = w.ledger.filter((e) => e.day > w.day - 7)
   if (loss)
     ledger.push({
@@ -172,7 +180,7 @@ export function finishDay(w: World): World {
     ...w,
     ledger,
     lots: w.lots.filter((l) => l.born === w.day),
-    cups: { tea: 0, coffee: 0 },
+    cups: emptyCups(),
     commission: w.commission === 'paid' ? 'none' : w.commission,
     history: [...w.history, closeBooks({ ...w, ledger })].slice(-30),
   }

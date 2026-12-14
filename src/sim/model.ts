@@ -2,7 +2,7 @@ import { capacity, slots, seats } from './equipment'
 import { townState } from './townState'
 import { consistent } from './integrity'
 import { z } from 'zod'
-import { methods, night, filling, specialties } from '../content'
+import { methods, night, filling, specialties, drinks, teas, coffees, emptyCups } from '../content'
 import { free } from './map'
 
 export const nat = z.int().nonnegative()
@@ -10,7 +10,16 @@ const positive = nat.positive()
 const id = z.string().min(1).max(64)
 const actor = z.enum(['player', 'helper'])
 const food = z.enum(['tuanzi', 'light', 'generous', ...specialties])
-const drink = z.enum(['tea', 'coffee'])
+const drink = z.enum(drinks)
+const cupCounts = {
+  tea: nat,
+  coffee: nat,
+  yellowTea: nat.default(0),
+  herbTea: nat.default(0),
+  dawnRoast: nat.default(0),
+  deepRoast: nat.default(0),
+  espresso: nat.default(0),
+}
 const method = z.enum([...food.options, ...drink.options])
 const hold = z.strictObject({ lot: id, qty: positive })
 const lot = z.strictObject({
@@ -140,14 +149,13 @@ const record = z.strictObject({
   trial: z.strictObject({ method: bun, stage: nat.max(3) }).nullable(),
   stock: z.strictObject({
     kit: nat,
-    tea: nat,
-    coffee: nat,
+    ...cupCounts,
     flour: nat,
     seed: nat,
     scallion: nat,
     noodleKit: nat.default(0),
   }),
-  cups: z.strictObject({ tea: nat, coffee: nat }),
+  cups: z.strictObject(cupCounts),
   cash: nat,
   ledger: z.array(entry),
   shelf: z.boolean(),
@@ -157,7 +165,16 @@ const record = z.strictObject({
   lots: z.array(lot),
   tickets: z.array(ticket),
   service: opened.nullable(),
-  helper: z.strictObject({ hired: z.boolean(), tea: z.boolean(), coffee: z.boolean() }),
+  helper: z.strictObject({
+    hired: z.boolean(),
+    tea: z.boolean(),
+    coffee: z.boolean(),
+    yellowTea: z.boolean().default(false),
+    herbTea: z.boolean().default(false),
+    dawnRoast: z.boolean().default(false),
+    deepRoast: z.boolean().default(false),
+    espresso: z.boolean().default(false),
+  }),
   shift: z
     .strictObject({ id, start: nat, until: positive, wage: positive, nextAt: nat })
     .nullable(),
@@ -174,6 +191,8 @@ const record = z.strictObject({
     period,
     duration: nat.min(60).max(240),
     bun,
+    tea: z.enum(teas).default('tea'),
+    coffee: z.enum(coffees).default('coffee'),
     special: z.enum(specialties).default('youtiao'),
     board,
   }),
@@ -209,8 +228,8 @@ export function newGame(): World {
     beds: ['mature', 'empty'],
     recipes: [],
     trial: null,
-    stock: { kit: 1, tea: 2, coffee: 0, flour: 1, seed: 1, scallion: 0, noodleKit: 0 },
-    cups: { tea: 0, coffee: 0 },
+    stock: { kit: 1, ...emptyCups(), tea: 2, flour: 1, seed: 1, scallion: 0, noodleKit: 0 },
+    cups: emptyCups(),
     cash: 12,
     ledger: [],
     shelf: false,
@@ -220,7 +239,16 @@ export function newGame(): World {
     lots: [],
     tickets: [],
     service: null,
-    helper: { hired: false, tea: false, coffee: false },
+    helper: {
+      hired: false,
+      tea: false,
+      coffee: false,
+      yellowTea: false,
+      herbTea: false,
+      dawnRoast: false,
+      deepRoast: false,
+      espresso: false,
+    },
     shift: null,
     awayReceipt: null,
     story: { breakfast: null, lotus: null, meal: null },
@@ -231,6 +259,8 @@ export function newGame(): World {
       period: 'morning',
       duration: 60,
       bun: 'light',
+      tea: 'tea',
+      coffee: 'coffee',
       special: 'youtiao',
       board: {
         tuanzi: { price: 0, limit: 99 },
@@ -249,7 +279,7 @@ export function newGame(): World {
     message: '',
   }
 }
-export const isDrink = (m: Job['method']): m is Drink => m === 'tea' || m === 'coffee'
+export const isDrink = (m: Job['method']): m is Drink => drinks.some((d) => d === m)
 
 function valid(w: World) {
   if (!free(w.x, w.y) || !consistent(w)) return false
@@ -292,7 +322,7 @@ function valid(w: World) {
       w.ledger.some((e) => e.key === 'wage/' + w.shift?.id))
   )
     return false
-  if (!w.helper.hired && (w.helper.tea || w.helper.coffee || w.plan.coverage !== 'self'))
+  if (!w.helper.hired && (drinks.some((d) => w.helper[d]) || w.plan.coverage !== 'self'))
     return false
   if (w.tickets.some((t) => t.actor === 'helper' && !w.shift)) return false
 
