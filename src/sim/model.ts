@@ -1,3 +1,4 @@
+import { consistent } from './integrity'
 import { z } from 'zod'
 import { methods, night, filling } from '../content'
 import { free } from './map'
@@ -211,7 +212,7 @@ export function newGame(): World {
 export const isDrink = (m: Job['method']): m is Drink => m === 'tea' || m === 'coffee'
 
 function valid(w: World) {
-  if (!free(w.x, w.y)) return false
+  if (!free(w.x, w.y) || !consistent(w)) return false
   const { lotus, meal } = w.story
   if (lotus && lotus.day > w.day) return false
   if (
@@ -254,8 +255,6 @@ function valid(w: World) {
   if (!w.helper.hired && (w.helper.tea || w.helper.coffee || w.plan.coverage !== 'self'))
     return false
   if (w.tickets.some((t) => t.actor === 'helper' && !w.shift)) return false
-  if (w.awayReceipt && (w.awayReceipt.kind !== 'sale' || w.awayReceipt.actor !== 'helper'))
-    return false
 
   if ((w.panel === 'trial') !== !!w.trial) return false
   if (new Set(w.recipes.map((r) => r.method)).size !== w.recipes.length) return false
@@ -273,11 +272,7 @@ function valid(w: World) {
   const ids = [...w.lots, ...w.jobs, ...w.tickets, ...(w.service ? [w.service] : [])].map(
     (o) => o.id,
   )
-  if (
-    new Set(ids).size !== ids.length ||
-    ids.some((i) => !/^\w+\d+$/.test(i) || Number(i.slice(1)) >= w.next)
-  )
-    return false
+  if (new Set(ids).size !== ids.length) return false
   if (new Set(w.ledger.map((e) => e.key)).size !== w.ledger.length) return false
   if (w.tickets.length && !w.service) return false
   if (

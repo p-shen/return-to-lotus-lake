@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-import { begun as newGame } from './play'
+import { begun as newGame, walk } from './play'
 import { step } from '../src/sim/world'
 import { openLake, load, save, recover, decode, encode } from '../src/save'
 
@@ -16,7 +16,7 @@ describe('local save book', () => {
   test('a walk survives reload, restoring time, position and inspection together', async () => {
     let world = newGame()
     for (let i = 0; i < 45; i++) world = step(world, 1, 0)
-    world = { ...world, panel: 'inspect' }
+    world = { ...walk(world, 'bench'), panel: 'inspect' }
     expect(await load(db)).toMatchObject({ status: 'empty', revision: 0 })
     expect(await save(db, world, 0)).toEqual({ status: 'saved', revision: 1 })
     db.close()

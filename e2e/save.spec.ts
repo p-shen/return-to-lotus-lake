@@ -48,3 +48,54 @@ test('a stale tab pauses without overwriting the latest walk', async ({ page, co
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await expect(page.getByRole('dialog')).toContainText('Kitchen garden')
 })
+
+test('a newer save remains untouched until an explicit restore from a good export', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const button = (name: RegExp) => page.getByRole('button', { name })
+  await button(/Take the apron/).click()
+  await button(/Breakfast counter/).click()
+  await button(/^Pause$/).click()
+  await button(/Save now/).click()
+  await expect(page.getByRole('status')).toContainText('Saved')
+  const download = page.waitForEvent('download')
+  await button(/Export save/).click()
+  const file = await (await download).path()
+  // This is an isolated Playwright browser context. Install a future-version
+  // fixture in its own local database and test the ordinary recovery UI.
+  const original = '{"version":99,"content":"keep this copy"}'
+  const slot = (id: string, value?: string) =>
+    page.evaluate(
+      ({ id, value }) =>
+        new Promise<string>((resolve, reject) => {
+          const req = indexedDB.open('lotus.v1')
+          req.onsuccess = () => {
+            const db = req.result
+            const tx = db.transaction('slots', value === undefined ? 'readonly' : 'readwrite')
+            const store = tx.objectStore('slots')
+            if (value !== undefined) store.put(value, id)
+            const read = store.get(id)
+            tx.oncomplete = () => {
+              db.close()
+              resolve(read.result)
+            }
+            tx.onerror = () => reject(tx.error)
+          }
+          req.onerror = () => reject(req.error)
+        }),
+      { id, value },
+    )
+  await slot('current', original)
+  await page.reload()
+  await expect(page.getByRole('dialog')).toContainText('needs attention')
+  await button(/Previous save/).click()
+  await expect(page.getByRole('dialog')).toContainText('Day 1')
+  await button(/Cancel/).click()
+  expect(await slot('current')).toBe(original)
+  await page.getByLabel('Import save').setInputFiles(file)
+  await button(/Restore this save/).click()
+  await button(/^Continue$/).click()
+  await expect(page.getByRole('dialog')).toContainText('Breakfast counter')
+  expect(await slot('quarantine')).toBe(original)
+})

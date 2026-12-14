@@ -1,3 +1,4 @@
+import { reachable } from './integrity'
 import { availableScenes, share, supperTime, type StoryAction } from './story'
 import { staff, type StaffAction } from './helper'
 import { starts, configure, reserveGuest, forthcoming, type PlanAction } from './demand'
@@ -128,7 +129,7 @@ export function apply(w: World, a: Action): World {
         )
       )
         return w
-      return { ...w, panel: a.page }
+      return reachable(w, a.page) ? { ...w, panel: a.page } : w
     case 'rest':
       return rest(w)
     case 'wait': {

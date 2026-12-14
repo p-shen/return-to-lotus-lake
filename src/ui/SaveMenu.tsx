@@ -1,3 +1,4 @@
+import { time } from '../content'
 import { Preferences } from './Preferences'
 import { newGame } from '../sim/world'
 import {
@@ -21,6 +22,18 @@ export function SaveMenu() {
     <>
       <button onClick={backup}>Previous save</button>
       <button onClick={() => preview(newGame())}>New game</button>
+      <label>
+        Import save
+        <input
+          type="file"
+          accept=".json"
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (f) void readImport(f)
+          }}
+        />
+      </label>
     </>
   )
   return (
@@ -41,28 +54,16 @@ export function SaveMenu() {
             {!unsaved && <button onClick={() => void checkpoint(true)}>Save now</button>}
             {exportButton}
             <Preferences />
-            {!unsaved && (
-              <>
-                {recoverButtons}
-                <label>
-                  Import save
-                  <input
-                    type="file"
-                    accept=".json"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0]
-                      e.target.value = ''
-                      if (f) void readImport(f)
-                    }}
-                  />
-                </label>
-              </>
-            )}
+            {!unsaved && <>{recoverButtons}</>}
           </>
         )}
         {state === 'restore' && pending && (
           <>
             <h2>Replace this game?</h2>
+            <p className="notice">
+              Day {pending.day} · {time(pending.tick)} · {pending.cash} coins · {pending.successful}{' '}
+              completed services with sales
+            </p>
             <p>
               Your current session will be replaced. Export a copy first if you want to keep it.
             </p>

@@ -1,0 +1,201 @@
+import {
+  methods,
+  minute,
+  wage,
+  shelfCost,
+  commissionFee,
+  morningStart,
+  morningEnd,
+  afternoonStart,
+  afternoonEnd,
+} from '../content'
+import { nearby, places } from './map'
+import type { Entry, World } from './model'
+
+export function reachable(w: World, panel: World['panel']) {
+  const site = nearby(w)?.id
+  switch (panel) {
+    case 'counter':
+      return site === 'counter'
+    case 'plan':
+      return site === 'counter' && !w.service
+    case 'staff':
+      return site === 'counter' && !w.service && w.successful >= 2
+    case 'trial':
+      return (
+        site === 'counter' &&
+        !!w.trial &&
+        !!w.stock.flour &&
+        w.stock.scallion >= (w.trial.method === 'light' ? 1 : 2)
+      )
+    case 'garden':
+    case 'supplier':
+      return site === panel
+    case 'inspect':
+    case 'seeds':
+      return site === 'bench'
+    case 'shared':
+      return (
+        site === 'counter' && !!w.service && !!w.household.usual && w.ledger.at(-1)?.kind === 'sale'
+      )
+    case 'intro':
+    case 'ask':
+      return w.day === 1 && w.tick === 0 && !w.openedToday && !w.ledger.length && !w.story.lotus
+    default:
+      return true
+  }
+}
+
+function knownId(w: World, id: string, prefix: string) {
+  return (
+    id.startsWith(prefix) &&
+    /^[1-9]\d*$/.test(id.slice(prefix.length)) &&
+    Number(id.slice(prefix.length)) < w.next
+  )
+}
+const locations = new Set<string>(['lane', 'courtyard', ...places.map((p) => p.id)])
+function receipt(w: World, e: Entry) {
+  if (e.day > w.day || (e.day === w.day && e.tick > w.tick) || !locations.has(e.playerZone))
+    return false
+  switch (e.kind) {
+    case 'sale':
+      if (e.key === 'commission/' + e.day)
+        return e.actor === 'player' && e.delta === commissionFee && e.cost === 0
+      return knownId(w, e.key, 'sale/t') && e.delta > 0 && e.cost > 0
+    case 'wage':
+      return knownId(w, e.key, 'wage/s') && e.delta === -wage && e.actor === 'helper' && !e.cost
+    case 'purchase':
+      return knownId(w, e.key, 'buy/') && e.delta < 0 && e.actor === 'player' && !e.cost
+    case 'loss':
+      return e.key === 'loss/' + e.day && !e.delta && e.cost > 0
+    case 'upgrade':
+      return knownId(w, e.key, 'shelf/') && e.delta === -shelfCost && w.shelf
+  }
+}
+
+function transactions(w: World) {
+  if (!w.ledger.every((e) => receipt(w, e))) return false
+  if ((w.commission === 'paid') !== w.ledger.some((e) => e.key === 'commission/' + w.day))
+    return false
+  const a = w.awayReceipt
+  if (a) {
+    if (
+      !receipt(w, a) ||
+      a.actor !== 'helper' ||
+      a.kind !== 'sale' ||
+      !w.helper.hired ||
+      !['bench', 'lane', 'supplier', 'garden'].includes(a.playerZone)
+    )
+      return false
+    if (a.day >= w.day - 7) {
+      const copy = w.ledger.find((e) => e.key === a.key)
+      if (!copy || Object.keys(a).some((k) => copy[k as keyof Entry] !== a[k as keyof Entry]))
+        return false
+    }
+  }
+  const recorded = w.history
+  if (
+    recorded.some(
+      (s, i) =>
+        s.day !== w.day - recorded.length + i ||
+        s.operating !== (s.sales - s.wages) * 100 - s.inputs - s.loss ||
+        s.cashChange !== s.sales - s.wages - s.purchases - s.improvements,
+    )
+  )
+    return false
+  return true
+}
+
+function plan(w: World) {
+  const { service, shift, anchors, story, plan } = w
+  if (![60, 120, 180].includes(plan.duration)) return false
+  if (!!story.breakfast !== (anchors.morning !== null)) return false
+  if (w.openedToday !== (anchors.morning !== null || anchors.afternoon !== null)) return false
+  if (
+    anchors.morning !== null &&
+    (anchors.morning < morningStart || anchors.morning > w.tick || anchors.morning >= morningEnd)
+  )
+    return false
+  if (
+    anchors.afternoon !== null &&
+    (anchors.afternoon < afternoonStart ||
+      anchors.afternoon > w.tick ||
+      anchors.afternoon >= afternoonEnd)
+  )
+    return false
+  if (w.visits.some((v) => v.at > w.tick)) return false
+  if (service) {
+    const anchor = anchors[plan.period]
+    if (
+      anchor === null ||
+      anchor > service.start ||
+      !knownId(w, service.id, 's') ||
+      service.until > (plan.period === 'morning' ? morningEnd : afternoonEnd)
+    )
+      return false
+    if (
+      shift &&
+      (shift.id !== service.id ||
+        shift.wage !== wage ||
+        shift.start !== service.start ||
+        plan.coverage === 'self')
+    )
+      return false
+    if (!shift && plan.coverage !== 'self' && !w.ledger.some((e) => e.key === 'wage/' + service.id))
+      return false
+  }
+  const count = { ...w.sold }
+  for (const t of w.tickets) {
+    if (!knownId(w, t.id, 't') || !service || t.arrived < service.start || t.arrived > w.tick)
+      return false
+    if (t.actor === 'helper' && t.drink && !w.helper[t.drink]) return false
+    if (t.preorder && (t.guest !== 'Household' || t.drink || t.price !== 6 || w.preorder))
+      return false
+    if (t.food) {
+      const item = t.food === 'tuanzi' ? 'tuanzi' : 'bun'
+      if (item === 'bun' && t.food !== w.plan.bun) return false
+      if (!t.preorder) {
+        if (t.price !== methods[t.food].price + plan.board[item].price) return false
+        count[item] += t.qty
+      }
+    } else if (t.price || t.packed) return false
+    if (t.drink) {
+      if (t.drinkPrice !== methods[t.drink].price + plan.board[t.drink].price) return false
+      count[t.drink]++
+    } else if (t.drinkPrice) return false
+  }
+  return (Object.keys(count) as (keyof typeof count)[]).every(
+    (item) => count[item] <= plan.board[item].limit,
+  )
+}
+
+export function consistent(w: World) {
+  if (!reachable(w, w.panel) || !plan(w) || !transactions(w)) return false
+  if (
+    w.preorder &&
+    (w.preorder.price !== 6 ||
+      !w.household.usual ||
+      new Set(w.preorder.holds.map((h) => h.lot)).size !== w.preorder.holds.length)
+  )
+    return false
+  if (
+    ![0, 2].includes(w.household.usual) ||
+    (w.household.request && (!w.household.usual || w.household.visited || !!w.preorder))
+  )
+    return false
+  for (const l of w.lots) {
+    if (
+      !knownId(w, l.id, 'l') ||
+      l.cost !== methods[l.method].cost ||
+      (l.method !== 'tuanzi' && !w.recipes.some((r) => r.method === l.method))
+    )
+      return false
+  }
+  return w.jobs.every(
+    (j) =>
+      knownId(w, j.id, 'j') &&
+      j.ready <= w.tick + methods[j.method].duration * minute &&
+      j.cost === (j.commission ? 0 : methods[j.method].cost) &&
+      (!['light', 'generous'].includes(j.method) || w.recipes.some((r) => r.method === j.method)),
+  )
+}
