@@ -92,6 +92,8 @@ export const isTea = (id: string): id is (typeof teas)[number] => teas.some((m) 
 export const isCoffee = (id: string): id is (typeof coffees)[number] =>
   coffees.some((m) => m === id)
 export const drinks = [...teas, ...coffees] as const
+export const isDrink = (m: string): m is (typeof drinks)[number] => drinks.some((d) => d === m)
+export const cookEnd = 480 * minute
 export const emptyCups = () => ({
   tea: 0,
   coffee: 0,

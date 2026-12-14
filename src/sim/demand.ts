@@ -2,6 +2,7 @@ import {
   afternoonEnd,
   wage,
   isTea,
+  isDrink,
   isCraftDrink,
   isBake,
   townBakes,
@@ -13,7 +14,7 @@ import {
   type Bun,
   type Special,
 } from '../content'
-import { type World, type Ticket, type Drink, type Food, isDrink } from './model'
+import { type World, type Ticket, type Drink, type Food } from './model'
 import { allot, amount, freePortions } from './production'
 
 import { seats, installed } from './equipment'

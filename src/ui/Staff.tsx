@@ -1,3 +1,4 @@
+import { CookButton } from './Cook'
 import { recorded } from '../sim/menu'
 import { drinks, methods, wage, time, minute } from '../content'
 import { act, panel } from '../game/session'
@@ -51,6 +52,7 @@ export function Staff({ w }: { w: World }) {
             ))}
           <p>Drinks I haven’t learned will stay off the board during my shift.</p>
           <button onClick={() => panel('plan')}>Plan service</button>
+          <CookButton w={w} />
         </>
       )}
     </>

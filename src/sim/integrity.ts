@@ -1,7 +1,9 @@
+import { cookValid, cookFee } from './cook'
 import { tableValid } from './table'
 import { familyValid } from './family'
 import {
   methods,
+  cookEnd,
   craftedDrinks,
   minute,
   wage,
@@ -27,6 +29,8 @@ export function reachable(w: World, panel: World['panel']) {
       return !!w.town && site === shoreline(w).start
     case 'improve':
       return site === 'counter' && !!w.town && !w.service
+    case 'cook':
+      return !!w.town?.cook.hired
     case 'table':
       return !!w.town?.table.plan
     case 'family':
@@ -81,6 +85,7 @@ function knownId(w: World, id: string, prefix: string) {
 }
 const locations = new Set<string>(['lane', 'courtyard', 'canal', ...allSites.map((p) => p.id)])
 function receipt(w: World, e: Entry) {
+  if (e.actor === 'cook' && e.kind !== 'wage') return false
   if (e.day > w.day || (e.day === w.day && e.tick > w.tick) || !locations.has(e.playerZone))
     return false
   switch (e.kind) {
@@ -89,6 +94,14 @@ function receipt(w: World, e: Entry) {
         return e.actor === 'player' && e.delta === commissionFee && e.cost === 0
       return knownId(w, e.key, 'sale/t') && e.delta > 0 && e.cost > 0
     case 'wage':
+      if (e.actor === 'cook')
+        return (
+          knownId(w, e.key, 'cook/j') &&
+          e.delta === -cookFee &&
+          e.tick < cookEnd &&
+          e.day >= (w.town?.since ?? Infinity) &&
+          !e.cost
+        )
       return knownId(w, e.key, 'wage/s') && e.delta === -wage && e.actor === 'helper' && !e.cost
     case 'purchase':
       return knownId(w, e.key, 'buy/') && e.delta < 0 && e.actor === 'player' && !e.cost
@@ -242,6 +255,7 @@ export function consistent(w: World) {
     return false
   const site = nearby(w)?.id
   if (!peopleValid(w, site) || !familyValid(w, site) || !tableValid(w, site)) return false
+  if (!cookValid(w)) return false
   if (!reachable(w, w.panel) || !plan(w) || !transactions(w)) return false
   if (
     w.preorder &&

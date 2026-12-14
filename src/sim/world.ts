@@ -1,3 +1,4 @@
+import { kitchen, type KitchenAction } from './cook'
 import { gather, type TableAction } from './table'
 import { atHome, type FamilyAction } from './family'
 import { company, meet, type PeopleAction } from './people'
@@ -48,6 +49,7 @@ export type Action =
   | PeopleAction
   | FamilyAction
   | TableAction
+  | KitchenAction
   | BedAction
   | { type: 'buy'; item: Supply; count: number }
   | { type: 'trial'; method: Bun }
@@ -165,6 +167,10 @@ export function apply(w: World, a: Action): World {
     return a.type === 'panel' ? { ...w, trial: null, panel: 'counter' } : w
   }
   switch (a.type) {
+    case 'hireCook':
+    case 'teachCook':
+    case 'assignCook':
+      return kitchen(w, a)
     case 'joinTable':
       return gather(w, a, waitFor)
     case 'invite':

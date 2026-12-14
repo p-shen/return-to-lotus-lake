@@ -1,3 +1,4 @@
+import { CookButton } from './Cook'
 import { JoinTable } from './Table'
 import { FamilyButton } from './GrowingUp'
 import { TownBook } from './People'
@@ -82,6 +83,7 @@ export function Ledger({ w }: { w: World }) {
           {assistant.reduce((s, e) => s + e.delta, 0)} coins
         </div>
       )}
+      <CookButton w={w} />
       <FamilyNotes w={w} />
       <TownBook w={w} />
       <h3>Recent entries</h3>
@@ -100,7 +102,8 @@ export function Ledger({ w }: { w: World }) {
                 </span>
               </div>
               <small>
-                Day {e.day} · {time(e.tick)} · {e.actor === 'helper' ? 'Assistant' : 'You'} ·{' '}
+                Day {e.day} · {time(e.tick)} ·{' '}
+                {e.actor === 'cook' ? 'Cook' : e.actor === 'helper' ? 'Assistant' : 'You'} ·{' '}
                 {allSites.find((p) => p.id === e.playerZone)?.name ??
                   (e.playerZone === 'canal'
                     ? 'Canal lane'

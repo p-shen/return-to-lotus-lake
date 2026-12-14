@@ -3,7 +3,7 @@ import { installed } from '../sim/equipment'
 import { Cover } from './Staff'
 import { forecast } from '../sim/forecast'
 import { act } from '../game/session'
-import { type World, isDrink } from '../sim/model'
+import type { World } from '../sim/model'
 import {
   items,
   openProblem,
@@ -17,7 +17,7 @@ import {
 } from '../sim/demand'
 import { amount, allot, freePortions } from '../sim/production'
 import { recorded } from '../sim/menu'
-import { isCraftDrink, teas, coffees, methods, minute, time, coins } from '../content'
+import { isDrink, isCraftDrink, teas, coffees, methods, minute, time, coins } from '../content'
 import { Icon } from './Icons'
 
 export function Household({ w }: { w: World }) {

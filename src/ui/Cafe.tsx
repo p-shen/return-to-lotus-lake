@@ -138,7 +138,12 @@ export function Counter({ w }: { w: World }) {
 }
 export function Jobs({ w }: { w: World }) {
   const active = [
-    ...w.jobs.map((j) => ({ ...j, name: j.pan ? 'Pan-fried tuanzi' : methods[j.method].name })),
+    ...w.jobs.map((j) => ({
+      ...j,
+      name:
+        (j.id === w.town?.cook.duty?.job ? 'Cook · ' : '') +
+        (j.pan ? 'Pan-fried tuanzi' : methods[j.method].name),
+    })),
     ...(w.town?.craft.jobs ?? []).map((j) => ({ ...j, name: processes[j.method].name })),
   ]
   return active

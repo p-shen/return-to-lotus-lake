@@ -6,6 +6,7 @@ import {
   filling,
   isSpecial,
   isBake,
+  isDrink,
   fillings,
   specialInputs,
   supplies,
@@ -15,7 +16,7 @@ import {
 import { cropNames } from './land'
 import { usesFlour } from './menu'
 import { capacity, slots } from './equipment'
-import { isDrink, type World, type Food, type Hold, type Job } from './model'
+import type { World, Food, Hold, Job } from './model'
 
 export function holds(w: World) {
   return [...w.tickets.flatMap((t) => t.holds), ...(w.preorder?.holds ?? [])]
@@ -42,9 +43,10 @@ export const spaces = (w: World) =>
   w.jobs.filter((j) => !isDrink(j.method)).length
 export const busy = (w: World, method: Job['method']) => slots(w, method) <= 0
 
-export function unavailable(w: World, method: Food) {
+export function unavailable(w: World, method: Food, pan = false) {
   if (w.tick === night) return 'The kitchen is closed for the night.'
-  if (busy(w, method)) return methods[method].station + ' in use.'
+  if (slots(w, method, pan) <= 0)
+    return (pan ? skillet.station : methods[method].station) + ' in use.'
   if (spaces(w) < 1) return 'Make room on the shelf before starting another batch.'
   if (method === 'tuanzi') return !w.stock.kit ? 'Pick up a kit from the supplier.' : ''
   if (isSpecial(method)) {
@@ -59,16 +61,7 @@ export function unavailable(w: World, method: Food) {
   return !w.stock.flour ? 'Pick up flour from the supplier.' : ''
 }
 export function startBatch(w: World, method: Food, pan = false): World {
-  if (
-    pan
-      ? method !== 'tuanzi' ||
-        !w.stock.kit ||
-        slots(w, method, true) <= 0 ||
-        spaces(w) <= 0 ||
-        w.tick === night
-      : unavailable(w, method)
-  )
-    return w
+  if ((pan && method !== 'tuanzi') || unavailable(w, method, pan)) return w
   const stock = { ...w.stock }
   const m = methods[method]
   let plan = w.plan
@@ -173,6 +166,11 @@ export function finishDue(w: World): World {
     if (job.ready > w.tick) continue
     const m = methods[job.method]
     result.message = m.name + ' ready.'
+    if (result.town?.cook.duty?.job === job.id) {
+      const { cook } = result.town
+      result.town = { ...result.town, cook: { ...cook, duty: null, completed: cook.completed + 1 } }
+      result.message = 'Cook · ' + (job.pan ? 'Pan-fried tuanzi' : m.name) + ' ready.'
+    }
     if (job.commission) {
       result.commission = 'ready'
       result.message = 'A household is here to collect their breakfast.'

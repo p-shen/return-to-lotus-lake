@@ -2,7 +2,17 @@ import { capacity, slots, seats } from './equipment'
 import { townState } from './townState'
 import { consistent } from './integrity'
 import { z } from 'zod'
-import { methods, night, filling, specialties, drinks, teas, coffees, emptyCups } from '../content'
+import {
+  isDrink,
+  methods,
+  night,
+  filling,
+  specialties,
+  drinks,
+  teas,
+  coffees,
+  emptyCups,
+} from '../content'
 import { free } from './map'
 
 export const nat = z.int().nonnegative()
@@ -63,7 +73,7 @@ const entry = z.strictObject({
   kind: z.enum(['sale', 'wage', 'purchase', 'upgrade', 'loss']),
   delta: z.int(),
   cost: nat,
-  actor,
+  actor: z.enum(['player', 'helper', 'cook']),
   playerZone: z.string(),
   detail: z.string(),
 })
@@ -132,6 +142,7 @@ const record = z.strictObject({
     'company',
     'family',
     'table',
+    'cook',
     'supplier',
     'staff',
     'seeds',
@@ -282,7 +293,6 @@ export function newGame(): World {
     message: '',
   }
 }
-export const isDrink = (m: Job['method']): m is Drink => drinks.some((d) => d === m)
 
 function valid(w: World) {
   if (!free(w.x, w.y) || !consistent(w)) return false

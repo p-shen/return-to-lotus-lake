@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { minute, night } from '../content'
+import { minute, night, cookEnd } from '../content'
 import type { World } from './model'
 
 export const roles = { binder: 'Bookbinder', wright: 'Boatwright' } as const
@@ -191,4 +191,11 @@ export function meetingSpot(w: World, who: Person) {
   const location = whereabouts(w, who)
   const [x, y] = stands[location]
   return { x, y, location }
+}
+
+export function cookSpot(w: World) {
+  if (w.town?.cook.duty) return { x: 180, y: 287, location: 'counter' as const }
+  if (w.tick < cookEnd) return { x: 1096, y: 210, location: 'bindery' as const }
+  if (w.tick < 660 * minute) return { x: 1742, y: 211, location: 'allotment' as const }
+  return { x: 1488, y: 379, location: 'bridge' as const }
 }

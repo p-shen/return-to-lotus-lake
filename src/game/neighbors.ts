@@ -1,6 +1,6 @@
 import type Phaser from 'phaser'
 import type { World } from '../sim/model'
-import { meetingSpot, residents } from '../sim/people'
+import { cookSpot, meetingSpot, residents } from '../sim/people'
 
 // The source has a small gap at y=520 between two runs of four figures.
 export function neighbors(scene: Phaser.Scene) {
@@ -22,7 +22,18 @@ export function neighbors(scene: Phaser.Scene) {
         sprite.setFlipX(x > 1440)
       }
     })
-    render = (w) => people.forEach((show) => show(w))
+    const shade = scene.add.ellipse(0, 0, 39, 8, 0x41251d, 0.28)
+    const cook = scene.add.image(0, 0, 'neighbors', 2).setOrigin(0.5, 1).setScale(0.151)
+    const figure = scene.add.container(0, 0, [shade, cook])
+    render = (w) => {
+      people.forEach((show) => show(w))
+      const { x, y, location } = cookSpot(w)
+      figure.setVisible(!!w.town).setPosition(x, y).setDepth(y)
+      shade.setVisible(location !== 'counter')
+      if (location === 'counter') cook.setCrop(0, 0, 384, 312)
+      else cook.setCrop()
+      cook.setFlipX(x > 1440)
+    }
     render(latest)
   }
   return (w: World) => {

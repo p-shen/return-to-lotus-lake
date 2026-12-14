@@ -1,3 +1,4 @@
+import { Cook } from './Cook'
 import { Table, SeasonPicture } from './Table'
 import { calendar } from '../sim/calendar'
 import { GrowingUp, FamilyRoom } from './GrowingUp'
@@ -91,6 +92,8 @@ function Page({ w }: { w: World }) {
       return <Supplier w={w} />
     case 'trial':
       return <Trial w={w} />
+    case 'cook':
+      return <Cook w={w} />
     case 'table':
       return <Table w={w} />
     case 'family':
