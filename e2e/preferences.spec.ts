@@ -53,9 +53,7 @@ async function watchSounds(page: Page) {
   return starts
 }
 
-test('a real Web Audio graph plays loops and a single lid and sale chime in Chrome', async ({
-  page,
-}) => {
+test('a real Web Audio graph plays loops and a single lid and sale chime', async ({ page }) => {
   const starts = await watchSounds(page)
   const { click, start, wait, open, tea } = player(page)
   await start()

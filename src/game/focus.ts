@@ -29,20 +29,37 @@ export function useGameFocus({ mode, ready, world: w }: ReturnType<typeof useHud
         focus.scrollIntoView({ block: 'nearest' })
       }
     }
-    const remember = (e: FocusEvent) => {
-      const el = e.target
-      if (
-        el instanceof HTMLElement &&
-        el.matches(commands) &&
-        !el.closest('header') &&
-        !el.closest('.ticket') &&
-        !el.closest('details')
-      ) {
+    const remember = (e: Event) => {
+      // Pointer clicks can activate buttons without firing focusin in WebKit.
+      const el = e.target instanceof Element ? e.target.closest<HTMLElement>(commands) : null
+      if (el && !el.closest('header') && !el.closest('.ticket') && !el.closest('details')) {
         memory.current.set(screen, keyFor(el))
       }
     }
+    // Some browsers skip every button when tabbing. Keep the open sheet's full
+    // controls in page order, including the close and pause controls at the edge.
+    const navigate = (event: KeyboardEvent) => {
+      if (!dialog || event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return
+      const stops = [
+        ...dialog.querySelectorAll<HTMLElement>(commands),
+        ...dialog.querySelectorAll<HTMLElement>('.cross:enabled'),
+        ...root.querySelectorAll<HTMLElement>('header button:enabled'),
+      ].filter((el) => el.getClientRects().length)
+      if (!stops.length) return
+      const index = stops.findIndex((el) => el === document.activeElement)
+      const start = index < 0 && event.shiftKey ? 0 : index
+      const next = (start + (event.shiftKey ? -1 : 1) + stops.length) % stops.length
+      event.preventDefault()
+      stops[next].focus()
+    }
+    root.addEventListener('keydown', navigate)
     root.addEventListener('focusin', remember)
-    return () => root.removeEventListener('focusin', remember)
+    root.addEventListener('click', remember, true)
+    return () => {
+      root.removeEventListener('keydown', navigate)
+      root.removeEventListener('focusin', remember)
+      root.removeEventListener('click', remember, true)
+    }
   }, [
     ready,
     screen,
