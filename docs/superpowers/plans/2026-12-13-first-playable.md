@@ -53,7 +53,7 @@ Try a four-portion batch costing 8 coins, standard price 6 each and a fixed shif
 
 ## Implementation sequence
 
-Paths are relative to the repository root. Tasks 2–8 describe future work. Test snippets illustrate assertions using Vitest. In test/play.ts provide play(...commands) → World from newGame(), continuing from a supplied World when passed first. Translate fixture strings into player commands with bounded waits. Use explicit fixtures only for isolated boundary tests.
+Paths are relative to the repository root. All eight steps have been implemented. Consult the playtest record for actual results. Test snippets illustrate assertions using Vitest. In test/play.ts provide play(...commands) → World from newGame(), continuing from a supplied World when passed first. Translate fixture strings into player commands with bounded waits. Use explicit fixtures only for isolated boundary tests.
 
 ### Task 1: Walk from the courtyard to the garden
 

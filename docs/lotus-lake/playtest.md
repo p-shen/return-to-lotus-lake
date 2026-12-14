@@ -49,3 +49,21 @@ I inspected the desktop opening in Chrome and played a separate route by choosin
 I capped the first batch at two portions so the next household could have the rest. I planted and watered the south bed while the first batch ran and baked a generous bun from that harvest on day 2. The walker passed at 07:20. The neighbor bought one at 07:35. After promising the guest order and teaching coffee, I visited the bench on day 3 and let the assistant serve three reserved portions at 07:08 for 18 coins. I bought flour and repeated the bun during service. The day closed on 52 coins after 34 in sales, six spent on flour and ten in wages. The two expiring buns cost four, reducing operating surplus to eight. Supper remembered the walk and the assistant. I resumed on day 4.
 
 The original “no suitable choice” message left the walker’s preference unclear. The revised planning sheet uses the same order selection as arriving customers and shows preferences, likely tickets, ingredients, wage and net contribution. A test compares a four-ticket forecast to the actual staffed receipts. Preparing another variation during service now preserves the approved board. Browser checks at 1280 × 720 found the Open button partly clipped in a one-column layout. It now fits alongside the menu, and keyboard focus follows the fold guides and returns from the plan.
+
+## Built game checks
+
+The December 14 check of the four-item chapter passed 62 Vitest tests and 20 Chrome scenarios using `pnpm test` and `pnpm verify:dist`. The production scenarios include missing-art retry, Canvas rendering without WebGL, clickable people, keyboard operation, corrupt-save recovery, paused-tab return and actual Web Audio source starts. Source and mix tests check the generated tracks. A listening session is still needed to judge musical taste and fatigue.
+
+A 40-morning test in `test/integrity.test.ts` restocked a kit and two teas after each one-hour shift. Cash increased by 400 coins after forty normal wages and restocks. The first away receipt survived rotation of seven days of detailed entries and 30 daily summaries. The calendar, wages and prices are adjustable game rules. A longer run with different customer routines could behave differently.
+
+The following images come from the production Chrome run. At this opening the stock includes only **one tea**, explaining the smaller estimate than on the two-tea reference route.
+
+![The chalkboard predicts three tickets and eight coins after costs](screens/coverage.webp)
+![At the bench before payment, the assistant has held two portions and started tea](screens/away.webp)
+
+<details>
+<summary>See the supper scene after the quiet bench choice</summary>
+
+![The proprietor passes a bowl to Grandma at the crowded table](screens/supper.webp)
+
+</details>

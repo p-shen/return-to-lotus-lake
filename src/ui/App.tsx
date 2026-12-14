@@ -1,7 +1,6 @@
 import { useGameFocus } from '../game/focus'
 import { invitation } from './Family'
 import { useEffect } from 'react'
-import { start } from '../view'
 import { freePortions } from '../sim/production'
 import { inspect, mode, panel, useHud } from '../game/session'
 import { nearby } from '../sim/world'
@@ -12,7 +11,21 @@ import { Icon } from './Icons'
 import { Jobs, TicketCard, Wait } from './Cafe'
 
 export function App() {
-  useEffect(start, [])
+  useEffect(() => {
+    let disposed = false
+    let stop: (() => void) | undefined
+    void import('../view')
+      .then(({ start }) => {
+        if (!disposed) stop = start()
+      })
+      .catch(() => {
+        if (!disposed) useHud.setState({ failed: true })
+      })
+    return () => {
+      disposed = true
+      stop?.()
+    }
+  }, [])
   const hud = useHud()
   useGameFocus(hud)
   const { world: w, ready, mode: state, unsaved } = hud
@@ -24,7 +37,17 @@ export function App() {
   return (
     <div className="game">
       <div id="world" className="absolute inset-0" />
-      {(!ready || state === 'loading') && <div className="loading">Opening the courtyard…</div>}
+      {hud.failed ? (
+        <div className="loading" role="alert">
+          <div className="sheet">
+            <h2>The courtyard couldn’t load</h2>
+            <p>Check your connection and try again. Retrying keeps your local save.</p>
+            <button onClick={() => location.reload()}>Retry</button>
+          </div>
+        </div>
+      ) : (
+        (!ready || state === 'loading') && <div className="loading">Opening the courtyard…</div>
+      )}
       <header>
         <div className="hud date">
           <Icon name={w.tick >= 720 * 30 ? 'moon' : 'sun'} />

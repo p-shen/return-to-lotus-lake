@@ -1,3 +1,4 @@
+import type { World } from './model'
 import layout from '../maps/courtyard.json'
 
 export type Point = { x: number; y: number }
@@ -105,4 +106,17 @@ export function route(start: Point, end: Point): Point[] {
     }
   }
   return []
+}
+
+// Positions coincide with the foot origins used by the painted cast.
+export function personPoint(w: World, x: number, y: number) {
+  const hit = (px: number, py: number) => Math.abs(px - x) < 22 && y <= py + 5 && y >= py - 70
+  if (hit(187, 416)) return 'supplier'
+  if ((w.day > 1 || w.story.lotus) && hit(670, 194)) return 'bench'
+  if (w.day === 1 && w.household.usual && !w.story.lotus && hit(594, 336)) return 'bench'
+  if (!w.helper.hired && w.successful >= 2 && hit(458, 284)) return 'counter'
+}
+export function destination(w: World, x: number, y: number) {
+  const person = personPoint(w, x, y)
+  return person ? places.find((p) => p.id === person) : pointOfInterest(x, y)
 }

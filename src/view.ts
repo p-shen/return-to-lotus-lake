@@ -3,7 +3,7 @@ import { atmosphere } from './game/atmosphere'
 import { useSettings } from './game/settings'
 import { plants } from './game/garden'
 import { cast } from './game/characters'
-import { pointOfInterest } from './sim/map'
+import { destination } from './sim/map'
 import Phaser from 'phaser'
 
 import {
@@ -29,6 +29,7 @@ function focus() {
   clock.pause('blur', !document.hasFocus())
 }
 function key(e: KeyboardEvent) {
+  if (!useHud.getState().ready) return
   const k = e.key.toLowerCase()
   if (e.type === 'keyup') {
     held.delete(k)
@@ -62,6 +63,10 @@ class Lake extends Phaser.Scene {
     this.load.image('walk', '/art/walk.webp')
   }
   create() {
+    if (!['lake', 'cast', 'walk'].every((id) => this.textures.exists(id))) {
+      useHud.setState({ failed: true })
+      return
+    }
     this.cameras.main.setZoom(2).centerOn(480, 270)
     this.add.image(480, 270, 'lake').setDisplaySize(960, 540)
     this.drawCast = cast(this)
@@ -77,12 +82,13 @@ class Lake extends Phaser.Scene {
     })
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       const pos = this.cameras.main.getWorldPoint(p.x, p.y)
-      this.game.canvas.style.cursor = pointOfInterest(pos.x, pos.y) ? 'pointer' : 'default'
+      this.game.canvas.style.cursor = destination(current(), pos.x, pos.y) ? 'pointer' : 'default'
     })
     focus()
-    if (this.textures.exists('lake')) ready()
+    ready()
   }
   update() {
+    if (!this.drawCast) return
     const settings = useSettings.getState()
     const n = clock.frame(performance.now(), settings.pace)
 
@@ -102,12 +108,11 @@ class Lake extends Phaser.Scene {
 export function start() {
   void boot()
   const game = new Phaser.Game({
-    type: Phaser.WEBGL,
+    type: Phaser.AUTO,
     parent: 'world',
     width: 1920,
     height: 1080,
     scene: Lake,
-
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   })
   window.addEventListener('keydown', key)

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { type Point, route, pointOfInterest } from '../sim/map'
+import { type Point, route, destination } from '../sim/map'
 
 import { createClock } from '../runtime'
 import { openLake, load, save, encode, recover, decode } from '../save'
@@ -10,6 +10,7 @@ type Hud = {
   world: World
   mode: Mode
   ready: boolean
+  failed?: boolean
   status: string
   pending?: World
   unsaved: boolean
@@ -46,7 +47,7 @@ export function stop() {
 export function travel(x: number, y: number) {
   if (world.panel || useHud.getState().mode !== 'live') return
   stop()
-  const site = pointOfInterest(x, y)
+  const site = destination(world, x, y)
   visit = !!site
   path = route(world, site?.approach ?? { x, y })
 }
