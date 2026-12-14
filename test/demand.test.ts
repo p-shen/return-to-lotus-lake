@@ -107,3 +107,29 @@ test('afternoon coffee is brewed from purchased beans and paid once', () => {
   expect(b.cash).toBe(14)
   expect(b.ledger.at(-1)).toMatchObject({ cost: 200, delta: 4 })
 })
+
+test('closing over the reserved visit frees breakfast once and prevents paying for an impossible pickup', () => {
+  const planned = play(
+    promise(),
+    { type: 'rest' },
+    { type: 'menu', item: 'tuanzi', limit: 0 },
+    { type: 'menu', item: 'bun', limit: 0 },
+    { type: 'menu', item: 'tea', limit: 0 },
+    { type: 'menu', item: 'coffee', limit: 0 },
+    { type: 'open' },
+    { type: 'close' },
+  )
+  const before = tick(planned, minute * 5 - 1)
+  expect(before.preorder).not.toBeNull()
+  const honored = tick(play(before, { type: 'open' }), 1)
+  expect(honored.tickets[0].preorder).toBe(true)
+  const missed = tick(reload(before), 1)
+  expect(missed.preorder).toBeNull()
+  expect(missed.message).toContain('pickup missed')
+  expect(freePortions(missed, 'tuanzi')).toBe(4)
+  expect(apply(missed, { type: 'open' })).toBe(missed)
+  const offered = play(missed, { type: 'menu', item: 'tuanzi', limit: 4 }, { type: 'open' })
+  const later = until(offered, (s) => !!s.tickets.length)
+  expect(later.tickets[0].guest).toBe('Walker')
+  expect(later.visits.filter((v) => v.name === 'Household')).toHaveLength(1)
+})

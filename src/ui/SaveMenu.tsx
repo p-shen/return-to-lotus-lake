@@ -6,6 +6,7 @@ import {
   cancelRestore,
   checkpoint,
   download,
+  hasOriginal,
   mode,
   playWithoutStorage,
   preview,
@@ -17,7 +18,18 @@ import {
 export function SaveMenu() {
   const { mode: state, pending, status, unsaved } = useHud()
   if (state === 'live' || state === 'loading') return null
-  const exportButton = <button onClick={download}>Export save</button>
+  const exportButton = (
+    <>
+      <button onClick={() => download()}>
+        {!unsaved && hasOriginal() ? 'Export original file' : 'Export save'}
+      </button>
+      {unsaved && hasOriginal() && (
+        <button className="soft" onClick={() => download(true)}>
+          Export original file
+        </button>
+      )}
+    </>
+  )
   const recoverButtons = (
     <>
       <button onClick={backup}>Previous save</button>

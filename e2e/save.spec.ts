@@ -99,3 +99,58 @@ test('a newer save remains untouched until an explicit restore from a good expor
   await expect(page.getByRole('dialog')).toContainText('Breakfast counter')
   expect(await slot('quarantine')).toBe(original)
 })
+
+test('after a failed recovery write, offline play resumes the chosen backup and exports live progress', async ({
+  page,
+}) => {
+  test.setTimeout(50000)
+  const click = (name: RegExp) => page.getByRole('button', { name }).click({ timeout: 6500 })
+  await page.goto('/')
+  await click(/Take the apron/)
+  await click(/Breakfast counter/)
+  await click(/^Pause$/)
+  await click(/Save now/)
+  await expect(page.getByRole('status')).toContainText('Saved')
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open('lotus.v1')
+        req.onsuccess = () => {
+          const db = req.result,
+            tx = db.transaction('slots', 'readwrite')
+          tx.objectStore('slots').put('{"version":99}', 'current')
+          tx.oncomplete = () => {
+            db.close()
+            resolve()
+          }
+          tx.onerror = () => reject(tx.error)
+        }
+        req.onerror = () => reject(req.error)
+      }),
+  )
+  await page.reload()
+  await click(/Previous save/)
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException('Full test device', 'QuotaExceededError')
+    }
+  })
+  await click(/Restore this save/)
+  await click(/Continue without saving/)
+  await expect(page.getByRole('dialog')).toContainText('Breakfast counter')
+  await click(/Steam 4/)
+  await click(/Wait until/)
+  await click(/^Pause$/)
+  const downloaded = page.waitForEvent('download')
+  await click(/^Export save$/)
+  const file = await (await downloaded).path()
+  await page.reload()
+  await expect(page.getByRole('dialog')).toContainText('needs attention')
+  await page.getByLabel('Import save').setInputFiles(file)
+  await click(/Restore this save/)
+  await click(/^Continue$/)
+  await expect(page.getByText(/tuanzi ready/)).toBeVisible()
+  await click(/Breakfast counter/)
+  await page.getByText(/Preparation shelf/).click()
+  await expect(page.getByRole('dialog')).toContainText('4 portions · 0 held')
+})

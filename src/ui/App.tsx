@@ -33,6 +33,7 @@ export function App() {
   const active = ready && state === 'live'
   const service = !!w.service
   const ticket = w.tickets[0]
+  const owned = w.tickets.find((t) => t.actor === 'player')
   const atCounter = place?.id === 'counter'
   return (
     <div className="game">
@@ -79,16 +80,20 @@ export function App() {
           <div className="activity">
             {service && (
               <div className="hud">
-                {w.shift
-                  ? 'Covered · ' +
-                    (freePortions(w, 'tuanzi') + freePortions(w, w.plan.bun)) +
-                    ' portions free · ' +
-                    w.service!.sold +
-                    ' paid · until ' +
-                    time(w.shift.until)
-                  : (ticket && !atCounter ? 'Waiting at counter · ' : '') +
-                    'Open until ' +
-                    time(w.service!.until)}
+                {w.shift && owned
+                  ? 'Your ticket · ' +
+                    owned.guest +
+                    (atCounter ? ' · Finish at the counter' : ' · Return to the counter')
+                  : w.shift
+                    ? 'Covered · ' +
+                      (freePortions(w, 'tuanzi') + freePortions(w, w.plan.bun)) +
+                      ' portions free · ' +
+                      w.service!.sold +
+                      ' paid · until ' +
+                      time(w.shift.until)
+                    : (ticket && !atCounter ? 'Waiting at counter · ' : '') +
+                      'Open until ' +
+                      time(w.service!.until)}
               </div>
             )}
             {service && !ticket && w.message.includes('Passed ·') && (

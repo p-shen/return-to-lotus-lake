@@ -89,7 +89,9 @@ export function ready() {
 
 export function playWithoutStorage() {
   offline = true
-  useHud.setState({ unsaved: true })
+  const chosen = useHud.getState().pending
+  if (chosen) replace(chosen)
+  useHud.setState({ unsaved: true, pending: undefined })
   mode('live')
 }
 
@@ -116,10 +118,11 @@ export function checkpoint(manual = false) {
   return writes
 }
 
-export function download() {
-  const raw = blocked ?? encode(world, revision)
+export const hasOriginal = () => blocked !== undefined
+export function download(original = false) {
+  const raw = (original || !offline) && blocked !== undefined ? blocked : encode(world, revision)
   const link = document.createElement('a')
-  link.download = 'lotus-lake-' + revision + '.json'
+  link.download = raw === blocked ? 'lotus-lake-original.json' : 'lotus-lake-' + revision + '.json'
   link.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' }))
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
@@ -163,14 +166,19 @@ export async function restore() {
   if (result.status === 'saved') {
     revision = result.revision
     blocked = undefined
+    useHud.setState({ pending: undefined })
     lastSaved = target
     replace(target)
     mode('resume')
   } else if (result.status === 'error') {
-    mode('error', 'Could not restore the selected save.')
+    mode(
+      'error',
+      'Storage failed. Continue without saving to play the selected day and export your progress.',
+    )
   } else mode('conflict')
 }
 export function cancelRestore() {
+  useHud.setState({ pending: undefined })
   mode(blocked !== undefined ? 'blocked' : 'pause')
 }
 export function act(command: Action) {

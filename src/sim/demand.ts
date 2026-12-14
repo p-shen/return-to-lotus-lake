@@ -228,9 +228,19 @@ export function quoteVisit(w: World, v: Visit): World {
   }
 }
 export function dailyTick(w: World): World {
-  if (w.preorder?.day === w.day && w.tick >= morningEnd)
+  // Once a morning is anchored its household has exactly one visit, even if
+  // the shutters go down and up again. A closed counter releases that hold.
+  const missed =
+    w.anchors.morning !== null &&
+    !w.service &&
+    w.tick >= w.anchors.morning + visits.morning[0].offset * minute
+  if (w.preorder?.day === w.day && (missed || w.tick >= morningEnd))
     w = {
       ...w,
+      visits: [
+        ...w.visits,
+        { name: 'Household', at: w.tick, reason: 'Pickup missed · shop closed' },
+      ],
       preorder: null,
       message: 'Morning pickup missed. The three portions are free again.',
     }

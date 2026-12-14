@@ -82,3 +82,24 @@ test('an experimental second bake leaves the approved menu in place until servic
   const walker = until(reload(experiment), (w) => !!w.tickets.length)
   expect(walker.tickets[0].food).toBe('light')
 })
+
+test('the very first generous recipe learned during service is listable after closing', () => {
+  const harvest = play(walk(begun(), 'garden'), { type: 'bed', index: 0, action: 'harvest' })
+  const trial = play(
+    walk(harvest, 'counter'),
+    { type: 'open' },
+    { type: 'trial', method: 'generous' },
+    { type: 'spread' },
+    { type: 'fold', side: 'left' },
+    { type: 'fold', side: 'right' },
+    { type: 'bake' },
+  )
+  const baked = tick(trial, 25 * minute)
+  expect(baked.plan.bun).toBe('light')
+  const closed = play(reload(baked), { type: 'close' })
+  expect(closed.plan.bun).toBe('generous')
+  const reopened = play(closed, { type: 'open' })
+  const buyer = until(reopened, (s) => !!s.tickets.length)
+  expect(buyer.tickets[0]).toMatchObject({ guest: 'Neighbor', food: 'generous' })
+  expect(serve(buyer).cash).toBe(18)
+})

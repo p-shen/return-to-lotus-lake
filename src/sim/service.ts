@@ -30,6 +30,7 @@ export function closeService(w: World): World {
   const unheld = w.tickets.reduce((state, t) => cancel(state, t.id), settled)
   return {
     ...unheld,
+    plan: w.recipes.length === 1 ? { ...w.plan, bun: w.recipes[0].method } : w.plan,
     successful: w.successful + Number(w.service.sold > 0),
     service: null,
     sold: { tuanzi: 0, bun: 0, tea: 0, coffee: 0 },

@@ -67,3 +67,9 @@ The following images come from the production Chrome run. At this opening the st
 ![The proprietor passes a bowl to Grandma at the crowded table](screens/supper.webp)
 
 </details>
+
+## First-chapter review
+
+A separate code review found three important issues. The final first-chapter run passed 64 Vitest checks and 22 production Chrome scenarios after corrections. A failed recovery write now preserves both the original file and an exportable offline session starting from the chosen backup. A first generous recipe discovered while open becomes available when that service closes. A shuttered shop releases a missed guest pickup at the anchored time. The coverage line also warns about a ticket the proprietor has accepted personally.
+
+The four-item schedule never fills all four seats concurrently. The fifth-diner takeaway rule is verified in a full-courtyard fixture in `test/demand.test.ts`. This is boundary evidence, not an observed crowd in the ordinary first chapter.
