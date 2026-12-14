@@ -1,3 +1,5 @@
+import { Table, SeasonPicture } from './Table'
+import { calendar } from '../sim/calendar'
 import { GrowingUp, FamilyRoom } from './GrowingUp'
 import { Company } from './People'
 import { Workshop } from './Workshop'
@@ -89,6 +91,8 @@ function Page({ w }: { w: World }) {
       return <Supplier w={w} />
     case 'trial':
       return <Trial w={w} />
+    case 'table':
+      return <Table w={w} />
     case 'family':
       return <GrowingUp w={w} />
     case 'company':
@@ -121,6 +125,7 @@ function Page({ w }: { w: World }) {
 }
 
 export function Chapter({ w }: { w: World }) {
+  const festive = w.panel === 'table' && w.town?.table.plan?.place === 'bridge'
   const room = w.panel === 'family' && w.town?.family.step !== 'outing'
   const lakeside = w.panel === 'seeds' || w.panel === 'inspect'
   const supper = ['supper', 'stool', 'meal', 'linger'].includes(w.panel)
@@ -129,18 +134,23 @@ export function Chapter({ w }: { w: World }) {
     <div
       className={
         'shade ' +
-        (room
-          ? 'at-home'
-          : introduction
-            ? 'opening'
-            : lakeside
-              ? 'story lake'
-              : supper
-                ? 'story supper'
-                : '')
+        (festive
+          ? 'at-table'
+          : w.panel === 'table'
+            ? 'at-table home-meal'
+            : room
+              ? 'at-home'
+              : introduction
+                ? 'opening'
+                : lakeside
+                  ? 'story lake'
+                  : supper
+                    ? 'story supper'
+                    : '')
       }
     >
       {room && <FamilyRoom w={w} />}
+      {festive && <SeasonPicture season={calendar(w).season} />}
       {(lakeside || supper) && (
         <img
           className="painting"

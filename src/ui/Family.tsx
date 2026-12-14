@@ -1,3 +1,4 @@
+import { TableNotes } from './Table'
 import { GrowingNotes } from './GrowingUp'
 import { act, panel } from '../game/session'
 import { time, familyTable } from '../content'
@@ -93,6 +94,7 @@ export function FamilyNotes({ w }: { w: World }) {
         </p>
       )}
       <GrowingNotes w={w} />
+      <TableNotes w={w} />
     </details>
   )
 }

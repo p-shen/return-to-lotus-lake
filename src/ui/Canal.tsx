@@ -1,3 +1,5 @@
+import { JoinTable } from './Table'
+import { attended } from '../sim/table'
 import { FamilyWalk } from './GrowingUp'
 import { Neighbors } from './People'
 import { Allotment, Pond, Path } from './Land'
@@ -34,7 +36,9 @@ export function NextChapter({ w }: { w: World }) {
         {gatherings[season]} ·{' '}
         {day < 7
           ? 'Meet on the bridge on days 7 and 8.'
-          : 'The neighbors are gathering on the bridge.'}
+          : attended(w, 'bridge')
+            ? 'You’ve joined the table this year.'
+            : 'The neighbors are gathering on the bridge.'}
       </p>
     </div>
   )
@@ -48,6 +52,7 @@ export function Canal({ w }: { w: World }) {
       <p className="kicker">Canal lane · {seasonNames[season]}</p>
       <h2>{where?.name}</h2>
       <p>{where?.text}</p>
+      <JoinTable w={w} />
       <FamilyWalk w={w} />
       <Neighbors w={w} />
       {w.panel === 'allotment' && <Allotment w={w} />}

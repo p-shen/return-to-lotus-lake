@@ -1,3 +1,4 @@
+import { tableValid } from './table'
 import { familyValid } from './family'
 import {
   methods,
@@ -26,6 +27,8 @@ export function reachable(w: World, panel: World['panel']) {
       return !!w.town && site === shoreline(w).start
     case 'improve':
       return site === 'counter' && !!w.town && !w.service
+    case 'table':
+      return !!w.town?.table.plan
     case 'family':
       return !!w.town?.family.step
     case 'company':
@@ -238,7 +241,7 @@ export function consistent(w: World) {
   if (w.town && (!w.story.meal || w.town.since < w.story.meal.day || w.town.since > w.day))
     return false
   const site = nearby(w)?.id
-  if (!peopleValid(w, site) || !familyValid(w, site)) return false
+  if (!peopleValid(w, site) || !familyValid(w, site) || !tableValid(w, site)) return false
   if (!reachable(w, w.panel) || !plan(w) || !transactions(w)) return false
   if (
     w.preorder &&

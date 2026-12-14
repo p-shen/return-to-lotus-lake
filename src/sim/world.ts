@@ -1,3 +1,4 @@
+import { gather, type TableAction } from './table'
 import { atHome, type FamilyAction } from './family'
 import { company, meet, type PeopleAction } from './people'
 import { prepare, finishProcesses, type CraftAction } from './processing'
@@ -46,6 +47,7 @@ export type Action =
   | CraftAction
   | PeopleAction
   | FamilyAction
+  | TableAction
   | BedAction
   | { type: 'buy'; item: Supply; count: number }
   | { type: 'trial'; method: Bun }
@@ -113,6 +115,15 @@ export function apply(w: World, a: Action): World {
     if (a.type === 'panel' && a.page === 'ask') return { ...w, panel: 'ask' }
     return w
   }
+  if (w.panel === 'table') {
+    return a.type === 'panel' ||
+      a.type === 'invite' ||
+      a.type === 'pot' ||
+      a.type === 'shareTable' ||
+      a.type === 'contribute'
+      ? gather(w, a, waitFor)
+      : w
+  }
   if (w.panel === 'family') {
     return a.type === 'panel' ||
       a.type === 'childMoment' ||
@@ -154,6 +165,13 @@ export function apply(w: World, a: Action): World {
     return a.type === 'panel' ? { ...w, trial: null, panel: 'counter' } : w
   }
   switch (a.type) {
+    case 'joinTable':
+      return gather(w, a, waitFor)
+    case 'invite':
+    case 'pot':
+    case 'shareTable':
+    case 'contribute':
+      return w
     case 'familyTime':
     case 'familyWalk':
       return atHome(w, a, waitFor)

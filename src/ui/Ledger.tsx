@@ -1,3 +1,4 @@
+import { JoinTable } from './Table'
 import { FamilyButton } from './GrowingUp'
 import { TownBook } from './People'
 import { anyWork } from '../sim/processing'
@@ -154,6 +155,7 @@ export function Home({ w }: { w: World }) {
       <Invitation w={w} />
       <NextChapter w={w} />
       <FamilyButton w={w} />
+      <JoinTable w={w} />
       <TownBook w={w} />
       <Result s={closeBooks(w)} />
       {w.service && (
