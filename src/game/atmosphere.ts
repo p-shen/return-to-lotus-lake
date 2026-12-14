@@ -1,5 +1,6 @@
 import type Phaser from 'phaser'
-import { methods, minute } from '../content'
+import { technique } from '../sim/equipment'
+import { minute } from '../content'
 import type { World } from '../sim/model'
 import { calendar } from '../sim/calendar'
 import { nearby, inTown } from '../sim/map'
@@ -20,11 +21,12 @@ export function effects(w: World, reduced: boolean) {
     fireflies: season === 'summer' && !rain,
     season,
     phase: reduced ? 0 : w.tick / 20,
-    steam: w.jobs.map((j) => methods[j.method].station),
+    steam: w.jobs.map((j) => technique(j).station),
   }
 }
 
 const pots = {
+  Skillet: [148, 214],
   Steamer: [224, 194],
   Oven: [168, 205],
   Kettle: [206, 239],

@@ -9,9 +9,10 @@ import {
   afternoonStart,
   afternoonEnd,
 } from '../content'
-import { fixtures, installed } from './equipment'
+import { fixtures, installed, technique } from './equipment'
 import { landValid, shoreline } from './land'
-import { itemFor, product, recorded } from './menu'
+import { validWorkshop } from './processing'
+import { finishCount, itemFor, product, recorded, validCost } from './menu'
 import { nearby, allSites, inTown } from './map'
 import type { Entry, World } from './model'
 
@@ -22,6 +23,7 @@ export function reachable(w: World, panel: World['panel']) {
       return !!w.town && site === shoreline(w).start
     case 'improve':
       return site === 'counter' && !!w.town && !w.service
+    case 'workshop':
     case 'specialties':
       return site === 'counter' && !!w.town
     case 'counter':
@@ -173,6 +175,7 @@ function plan(w: World) {
   for (const t of w.tickets) {
     if (!knownId(w, t.id, 't') || !service || t.arrived < service.start || t.arrived > w.tick)
       return false
+    if ((t.panFried ?? 0) !== (t.actor ? finishCount(w, t.holds) : 0)) return false
     if (t.actor === 'helper' && t.drink && !w.helper[t.drink]) return false
     if (t.preorder && (t.guest !== 'Household' || t.drink || t.price !== 6 || w.preorder))
       return false
@@ -206,7 +209,7 @@ export function consistent(w: World) {
   )
     return false
   if (w.town) {
-    if (!landValid(w)) return false
+    if (!landValid(w) || !validWorkshop(w)) return false
     if (installed(w, 'press') && (!installed(w, 'glasshouse') || !installed(w, 'roaster')))
       return false
     const { learned, lesson } = w.town
@@ -232,14 +235,14 @@ export function consistent(w: World) {
   )
     return false
   for (const l of w.lots) {
-    if (!knownId(w, l.id, 'l') || l.cost !== methods[l.method].cost || !recorded(w, l.method))
+    if (!knownId(w, l.id, 'l') || !validCost(w, l.method, l.cost) || !recorded(w, l.method))
       return false
   }
   return w.jobs.every(
     (j) =>
       knownId(w, j.id, 'j') &&
-      j.ready <= w.tick + methods[j.method].duration * minute &&
-      j.cost === (j.commission ? 0 : methods[j.method].cost) &&
+      j.ready <= w.tick + technique(j).duration * minute &&
+      (j.commission ? j.cost === 0 : validCost(w, j.method, j.cost)) &&
       recorded(w, j.method),
   )
 }

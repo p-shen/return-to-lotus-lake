@@ -1,5 +1,5 @@
 import { act, panel } from '../game/session'
-import { time } from '../content'
+import { time, familyTable } from '../content'
 import { availableScenes, breakfastLine, supperTime } from '../sim/story'
 import type { World } from '../sim/model'
 import { Icon } from './Icons'
@@ -48,6 +48,14 @@ export function FamilyNotes({ w }: { w: World }) {
     <details className="line">
       <summary>Family notebook</summary>
       <p>Grandma gave me her apron. Now she can walk with her friends in the mornings.</p>
+      <p>
+        <b>Tuanzi</b> · {familyTable.tuanzi} Steam them or pan-fry them.
+      </p>
+      {w.town && (
+        <p>
+          <b>Rice noodles</b> · {familyTable.noodles}
+        </p>
+      )}
       {w.household.usual > 0 && (
         <p>
           <b>The household basket</b> · Two tuanzi for home
@@ -77,6 +85,8 @@ export function FamilyNotes({ w }: { w: World }) {
       {meal && (
         <p>
           <b>Supper with Grandma · Day {meal.day}</b>
+          <br />
+          Grass carp and seasonal vegetables filled the hotpot.
           <br />
           {breakfastLine(w)}
         </p>
@@ -139,8 +149,8 @@ export function Supper({ w }: { w: World }) {
       {w.panel === 'supper' && (
         <>
           <p>
-            Every place around the hotpot is taken. Then the whole table shuffles sideways. Grandma
-            pats the little gap beside her.
+            Grass carp and seasonal vegetables fill the hotpot. Every stool is taken. Then the whole
+            table shuffles sideways. Grandma pats the little gap beside her.
           </p>
           <button onClick={() => act({ type: 'stool' })}>Pull up a stool</button>
         </>

@@ -1,3 +1,4 @@
+import { anyWork } from '../sim/processing'
 import { NextChapter } from './Canal'
 import { FamilyNotes, Invitation } from './Family'
 import { coins, time, lanterns } from '../content'
@@ -164,7 +165,7 @@ export function Home({ w }: { w: World }) {
         </p>
       )}
       {w.lots.some((l) => l.born < w.day) && <p>Stored portions from yesterday expire tonight.</p>}
-      {!!w.jobs.length && <p>Running batches will pick up at 06:00 tomorrow.</p>}
+      {anyWork(w) && <p>Running batches will pick up at 06:00 tomorrow.</p>}
       <div className="actions">
         <button onClick={() => act({ type: 'rest' })}>Rest until morning</button>
         <button className="soft" onClick={() => panel('')}>

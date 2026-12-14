@@ -1,6 +1,8 @@
 import {
   afternoonEnd,
   wage,
+  isBake,
+  townBakes,
   afternoonStart,
   morningStart,
   morningEnd,
@@ -123,6 +125,7 @@ const visits: Record<Period, Visit[]> = {
     { name: 'Walker', offset: 45, food: [['light', 5]], dine: true },
   ],
 }
+const pastries: [Food, number][] = townBakes.map((m) => [m, 7])
 const canalVisits: Record<Period, Visit[]> = {
   morning: [
     { name: 'Ferry household', offset: 12, qty: 2, food: [['youtiao', 4]] },
@@ -146,6 +149,8 @@ const canalVisits: Record<Period, Visit[]> = {
     },
   ],
   afternoon: [
+    { name: 'Book club', offset: 6, food: pastries, dine: true },
+    { name: 'Potter', offset: 36, food: pastries, dine: true },
     {
       name: 'Ferry passenger',
       offset: 20,
@@ -215,8 +220,9 @@ export function preference(v: Visit) {
   function choices(list: [Food | Drink, number][] = []) {
     return list
       .map(([m, budget]) => {
-        const name =
-          m === 'light'
+        const name = isBake(m)
+          ? methods[m].name.toLowerCase()
+          : m === 'light'
             ? 'a mild bun'
             : m === 'generous'
               ? 'a generous bun'

@@ -711,6 +711,8 @@ summary:focus-visible {
   margin: 1rem auto;
 }
 
+.sheet.page-specialties:not(:has(.worktop)),
+.sheet.page-workshop:not(:has(.process-steps)),
 .sheet.page-improve,
 .sheet.page-allotment {
   width: min(48rem, 90%);
@@ -723,4 +725,40 @@ summary:focus-visible {
 .plot-grid small {
   color: var(--leaf);
   font-weight: 750;
+}
+
+.process-steps {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+.process-steps > div {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem 0.8rem;
+  background: #f5ebce;
+  border-radius: 0.7rem;
+}
+.process-steps span {
+  background: #675337;
+  color: var(--paper);
+  display: inline-grid;
+  place-items: center;
+  height: 1.75rem;
+  width: 1.75rem;
+  border-radius: 50%;
+  font-weight: 800;
+}
+.process-steps [data-stage='now'] {
+  outline: 2px solid var(--clay);
+  color: var(--clay);
+  font-weight: 800;
+}
+.process-steps [data-stage='done'] {
+  color: var(--pine);
+  background: #e5ecd4;
+}
+.process-steps [data-stage='done'] span {
+  background: var(--pine);
 }

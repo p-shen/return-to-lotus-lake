@@ -13,11 +13,19 @@ const food = z.enum(['tuanzi', 'light', 'generous', ...specialties])
 const drink = z.enum(['tea', 'coffee'])
 const method = z.enum([...food.options, ...drink.options])
 const hold = z.strictObject({ lot: id, qty: positive })
-const lot = z.strictObject({ id, method: food, qty: positive, born: positive, cost: nat })
+const lot = z.strictObject({
+  id,
+  method: food,
+  pan: z.literal(true).optional(),
+  qty: positive,
+  born: positive,
+  cost: nat,
+})
 const job = z.strictObject({
   id,
   method,
   commission: z.boolean().optional(),
+  pan: z.literal(true).optional(),
   ready: positive,
   link: id.nullable(),
   cost: nat,
@@ -31,6 +39,7 @@ const ticket = z.strictObject({
   price: nat,
   drink: drink.nullable(),
   drinkPrice: nat,
+  panFried: positive.optional(),
   holds: z.array(hold),
   packed: z.boolean(),
   dine: z.boolean(),
@@ -110,6 +119,7 @@ const record = z.strictObject({
     'trial',
     'specialties',
     'improve',
+    'workshop',
     'supplier',
     'staff',
     'seeds',
@@ -354,7 +364,12 @@ function valid(w: World) {
     )
   )
     return false
-  if (w.jobs.some((j) => slots(w, j.method) < 0)) return false
+  if (
+    [...w.jobs, ...w.lots].some((item) => item.pan && item.method !== 'tuanzi') ||
+    w.jobs.some((j) => j.pan && j.commission)
+  )
+    return false
+  if (w.jobs.some((j) => slots(w, j.method, j.pan) < 0)) return false
   return w.jobs.every(
     (j) =>
       j.ready > w.tick &&

@@ -28,9 +28,12 @@ test('learn both breakfasts, reload a step and pick the third line of the board'
   await click(/Breakfast counter/)
   await click(/Town breakfasts/)
   await click(/Learn rice noodles/i)
+  await expect(page.getByRole('dialog')).toContainText(
+    /Flat rice noodles.*stewed beef.*light beef-bone broth/,
+  )
   await click(/Lay out three bowls/)
   await page.screenshot({ path: 'test-results/lesson.png' })
-  await click(/Portion the kit/)
+  await click(/Add stewed beef and broth/)
   await click(/Record and assemble/)
   await wait()
   await click(/Breakfast counter/)

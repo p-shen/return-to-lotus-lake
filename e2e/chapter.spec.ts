@@ -24,6 +24,7 @@ test('walk away to share fresh lotus seeds and pass Grandma a bowl after closing
   await click(/^Home$/)
   await click(/Join supper/)
   await expect(at).toHaveText('18:00')
+  await expect(page.getByRole('dialog')).toContainText(/grass carp.*seasonal vegetables/i)
   await click(/Pull up a stool/)
   await saveReload()
   await expect(page.getByRole('dialog')).toContainText('assistant')

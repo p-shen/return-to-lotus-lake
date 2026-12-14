@@ -4,29 +4,18 @@ import { zone } from './map'
 import { busy, spaces } from './production'
 import type { World, Entry, Summary } from './model'
 
-export const spendable = (w: World) => w.cash - (w.shift?.wage ?? 0)
+import { purchase, spendable } from './purchase'
+export { spendable }
 export function buy(w: World, item: Supply, count: number): World {
   if (item === 'noodleKit' && !w.town) return w
   const s = supplies[item]
   const price = s.price * count
   if (w.tick >= night || !Number.isSafeInteger(count) || count < 1 || price > spendable(w)) return w
-  const receipt: Entry = {
-    key: 'buy/' + w.next,
-    day: w.day,
-    tick: w.tick,
-    kind: 'purchase',
-    actor: 'player',
-    playerZone: zone(w),
-    delta: -price,
-    cost: 0,
-    detail: count + ' × ' + s.name,
-  }
+  const paid = purchase(w, price, count + ' × ' + s.name)
+  if (paid === w) return w
   return {
-    ...w,
-    cash: w.cash - price,
-    next: w.next + 1,
+    ...paid,
     stock: { ...w.stock, [item]: w.stock[item] + count },
-    ledger: [...w.ledger, receipt],
     message: s.name + ' delivered · −' + price + ' coins',
   }
 }

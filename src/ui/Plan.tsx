@@ -3,7 +3,7 @@ import { installed } from '../sim/equipment'
 import { Cover } from './Staff'
 import { forecast } from '../sim/forecast'
 import { act } from '../game/session'
-import { type World } from '../sim/model'
+import { type World, isDrink } from '../sim/model'
 import {
   items,
   openProblem,
@@ -188,8 +188,14 @@ export function Plan({ w }: { w: World }) {
               line = board[item],
               stock = stockFor(w, m)
             const name = item === 'special' ? methods[m].name : names[item]
-            const unit = priceOf(w, m),
-              margin = coins(unit * 100 - methods[m].cost)
+            const unit = priceOf(w, m)
+            const portions = isDrink(m) ? [] : allot(w, m, available(w, m))
+            const margins = portions.map(
+              (h) => unit * 100 - w.lots.find((l) => l.id === h.lot)!.cost,
+            )
+            const min = margins.length ? Math.min(...margins) : unit * 100 - methods[m].cost
+            const max = margins.length ? Math.max(...margins) : min
+            const margin = coins(min) + (max > min ? '–' + coins(max) : '')
             return (
               <div key={item} className="board-row">
                 <strong>

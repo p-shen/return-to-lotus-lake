@@ -1,4 +1,4 @@
-import { isSpecial } from '../content'
+import { isSpecial, specialInputs, methods } from '../content'
 import type { World, Food, Drink } from './model'
 
 export type Item = keyof World['plan']['board']
@@ -13,4 +13,20 @@ export function recorded(w: World, m: Food | Drink) {
   if (isSpecial(m)) return !!w.town?.learned.includes(m)
   if (m === 'light' || m === 'generous') return w.recipes.some((r) => r.method === m)
   return true
+}
+
+export const usesFlour = (method: Food | Drink) =>
+  method === 'light' ||
+  method === 'generous' ||
+  (isSpecial(method) && specialInputs[method] === 'flour')
+export function validCost(w: World, method: Food | Drink, cost: number) {
+  const regular = methods[method].cost
+  return (
+    cost === regular ||
+    (!!w.town?.craft.records.includes('mill') && usesFlour(method) && cost === regular - 100)
+  )
+}
+
+export function finishCount(w: World, holds: World['tickets'][number]['holds']) {
+  return holds.reduce((n, h) => n + (w.lots.find((l) => l.id === h.lot)?.pan ? h.qty : 0), 0)
 }

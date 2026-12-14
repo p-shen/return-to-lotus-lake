@@ -198,7 +198,8 @@ export function inspect() {
 export function back() {
   if (!world.panel) mode('pause')
   else if (world.panel === 'intro' || world.panel === 'ask') mode('pause')
-  else if (['plan', 'staff', 'specialties', 'improve'].includes(world.panel)) panel('counter')
+  else if (['plan', 'staff', 'specialties', 'improve', 'workshop'].includes(world.panel))
+    panel('counter')
   else panel('')
 }
 
@@ -219,6 +220,7 @@ export function advance(count: number, dx: number, dy: number) {
   }
   const changed =
     world.jobs !== before.jobs ||
+    world.town?.craft.jobs !== before.town?.craft.jobs ||
     world.tickets !== before.tickets ||
     world.service !== before.service ||
     world.panel !== before.panel

@@ -1,5 +1,5 @@
 import type { Job, World } from './model'
-import { methods } from '../content'
+import { methods, skillet } from '../content'
 import { calendar } from './calendar'
 
 export const fixtures = {
@@ -40,10 +40,12 @@ export const fixturesList = Object.keys(fixtures) as Fixture[]
 export const installed = (w: World, key: Fixture) => !!w.town?.improvements.includes(key)
 export const capacity = (w: World) => 2 + Number(w.shelf) + 2 * Number(installed(w, 'pantry'))
 export const seats = (w: World) => (calendar(w).rain && !installed(w, 'canopy') ? 0 : 4)
-export function slots(w: World, method: Job['method']) {
-  const station = methods[method].station
+export const technique = (job: Pick<Job, 'method' | 'pan'>) =>
+  job.pan ? skillet : methods[job.method]
+export function slots(w: World, method: Job['method'], pan = false) {
+  const station = pan ? skillet.station : methods[method].station
   const size = station === 'Oven' && installed(w, 'secondOven') ? 2 : 1
-  return size - w.jobs.filter((j) => methods[j.method].station === station).length
+  return size - w.jobs.filter((j) => technique(j).station === station).length
 }
 
 export function missing(w: World, key: Fixture) {

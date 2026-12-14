@@ -1,3 +1,4 @@
+import { prepare, finishProcesses, type CraftAction } from './processing'
 import { farm, nextMorning, watered, shoreline, type LandAction } from './land'
 import { startTown } from './townState'
 import { reachable } from './integrity'
@@ -40,6 +41,7 @@ export type Action =
   | { type: 'promise' | 'decline' }
   | { type: 'shore' }
   | LandAction
+  | CraftAction
   | BedAction
   | { type: 'buy'; item: Supply; count: number }
   | { type: 'trial'; method: Bun }
@@ -48,6 +50,7 @@ export type Action =
   | { type: 'tick' }
   | { type: 'panel'; page: World['panel'] }
   | { type: 'handover' | 'rest' | 'open' | 'close' | 'wait' | 'dusk' }
+  | { type: 'panFry' }
   | { type: 'batch'; method: Food }
   | { type: 'accept' | 'pack' | 'brew' | 'serve' | 'cancel'; id: string }
 
@@ -56,7 +59,7 @@ export function step(w: World, dx: number, dy: number, to?: Point): World {
   const point = to ? moveAtMost(w, to) : dx || dy ? move(w, dx, dy) : null
   if (w.tick === night) return point ? { ...w, ...point } : w
   const next = { ...w, ...point, tick: w.tick + 1 }
-  return serviceTick(finishDue(next))
+  return serviceTick(finishDue(finishProcesses(next)))
 }
 
 function rest(w: World): World {
@@ -90,7 +93,12 @@ export function waitFor(w: World, target: number) {
 }
 export function nextEvent(w: World) {
   const arrival = w.service ? (forthcoming(w)[0]?.at ?? 0) : 0
-  const ticks = [...w.jobs.map((j) => j.ready), arrival, w.service?.until ?? 0]
+  const ticks = [
+    ...(w.town?.craft.jobs ?? []).map((j) => j.ready),
+    ...w.jobs.map((j) => j.ready),
+    arrival,
+    w.service?.until ?? 0,
+  ]
   return Math.min(...ticks.filter((t) => t > w.tick && t <= night))
 }
 export function apply(w: World, a: Action): World {
@@ -99,6 +107,12 @@ export function apply(w: World, a: Action): World {
     if (a.type === 'handover')
       return { ...w, panel: '', message: 'Grandma has set a steamer and tea by the counter.' }
     if (a.type === 'panel' && a.page === 'ask') return { ...w, panel: 'ask' }
+    return w
+  }
+  if (w.town?.craft.guide) {
+    if (a.type === 'panel')
+      return { ...w, town: { ...w.town, craft: { ...w.town.craft, guide: null } } }
+    if (a.type === 'guide' || a.type === 'process') return prepare(w, a)
     return w
   }
   if (w.town?.lesson) {
@@ -191,6 +205,10 @@ export function apply(w: World, a: Action): World {
   }
   if (at !== 'counter') return w
   switch (a.type) {
+    case 'study':
+    case 'guide':
+    case 'process':
+      return prepare(w, a)
     case 'install':
       return improve(w, a.key)
     case 'shelf':
@@ -223,6 +241,8 @@ export function apply(w: World, a: Action): World {
     case 'spread':
     case 'bake':
       return w
+    case 'panFry':
+      return startBatch(w, 'tuanzi', true)
     case 'batch':
       return startBatch(w, a.method)
     case 'open': {

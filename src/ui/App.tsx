@@ -1,3 +1,4 @@
+import { anyWork } from '../sim/processing'
 import { dateLabel } from '../sim/calendar'
 import { inTown } from '../sim/map'
 import { useGameFocus } from '../game/focus'
@@ -105,12 +106,12 @@ export function App() {
                 {w.message}
               </p>
             )}
-            {!!w.jobs.length && (
+            {anyWork(w) && (
               <div className="hud">
                 <Jobs w={w} />
               </div>
             )}
-            {!w.jobs.length && !service && w.message && <p className="hint">{w.message}</p>}
+            {!anyWork(w) && !service && w.message && <p className="hint">{w.message}</p>}
             {w.tick === night && <div className="hud">Nightfall · Return home to rest</div>}
           </div>
           <footer>
@@ -140,7 +141,7 @@ export function App() {
                   <Wait w={w} />
                 </>
               )}
-              {!service && !w.jobs.length && w.day === 1 && (
+              {!service && !anyWork(w) && w.day === 1 && (
                 <small>WASD or arrows to walk · E to visit · Esc to pause</small>
               )}
             </div>

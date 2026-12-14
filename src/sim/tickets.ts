@@ -1,5 +1,5 @@
 import { methods, minute } from '../content'
-import { itemFor } from './demand'
+import { itemFor, finishCount } from './menu'
 import { zone } from './map'
 import { allot, amount, busy } from './production'
 import type { Actor, Entry, Ticket, World } from './model'
@@ -13,18 +13,18 @@ export function accept(w: World, id: string, actor: Actor): World {
   const holds = t.preorder ? t.holds : t.food ? allot(w, t.food, t.qty) : []
   if (amount(holds) !== t.qty) return w
   const d = t.drink
-  if (!d) return patch(w, t, { actor, holds })
+  const qty = finishCount(w, holds)
+  const packedOrder = qty ? { actor, holds, panFried: qty } : { actor, holds }
+  if (!d) return patch(w, t, packedOrder)
   if (w.cups[d] > 0)
     return patch({ ...w, cups: { ...w.cups, [d]: w.cups[d] - 1 } }, t, {
-      actor,
-      holds,
+      ...packedOrder,
       cup: 'ready',
     })
   if (!w.stock[d]) return w
   // The held unit is unavailable to other tickets, and returned on cancellation before brewing.
   return patch({ ...w, stock: { ...w.stock, [d]: w.stock[d] - 1 } }, t, {
-    actor,
-    holds,
+    ...packedOrder,
     cup: 'reserved',
   })
 }
@@ -70,7 +70,10 @@ export function cancel(w: World, id: string): World {
   return next
 }
 export function ticketLines(t: Ticket) {
-  return [t.food && t.qty + ' × ' + methods[t.food].name, t.drink && methods[t.drink].name]
+  const finish = t.panFried
+    ? ' (' + (t.panFried === t.qty ? '' : t.panFried + ' ') + 'pan-fried)'
+    : ''
+  return [t.food && t.qty + ' × ' + methods[t.food].name + finish, t.drink && methods[t.drink].name]
     .filter(Boolean)
     .join(' · ')
 }

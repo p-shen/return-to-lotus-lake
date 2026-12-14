@@ -42,7 +42,14 @@ export function Shelf({ w }: { w: World }) {
           .reduce((n, h) => n + h.qty, 0)
         return (
           <p key={l.id}>
-            <b>{methods[l.method].name}</b> · {l.qty} portions · {held} held
+            <b>
+              {l.pan
+                ? 'Pan-fried tuanzi'
+                : l.method === 'tuanzi'
+                  ? 'Steamed tuanzi'
+                  : methods[l.method].name}
+            </b>{' '}
+            · {l.qty} portions · {held} held · {l.cost / 100} cost each
             <br />
             {w.day === l.born ? 'Fresh · use by tomorrow' : 'Stored · use today'}
           </p>

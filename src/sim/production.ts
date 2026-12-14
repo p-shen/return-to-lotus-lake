@@ -1,14 +1,19 @@
 import {
   methods,
+  skillet,
   minute,
   night,
   filling,
   isSpecial,
+  isBake,
+  fillings,
   specialInputs,
   supplies,
   type Special,
   type Bun,
 } from '../content'
+import { cropNames } from './land'
+import { usesFlour } from './menu'
 import { capacity, slots } from './equipment'
 import { isDrink, type World, type Food, type Hold, type Job } from './model'
 
@@ -43,6 +48,8 @@ export function unavailable(w: World, method: Food) {
   if (spaces(w) < 1) return 'Make room on the shelf before starting another batch.'
   if (method === 'tuanzi') return !w.stock.kit ? 'Pick up a kit from the supplier.' : ''
   if (isSpecial(method)) {
+    if (isBake(method) && !w.town?.land.basket[fillings[method]])
+      return 'Bring ' + cropNames[fillings[method]].toLowerCase() + ' to the kitchen.'
     const input = specialInputs[method]
     return w.town && w.stock[input]
       ? ''
@@ -51,15 +58,30 @@ export function unavailable(w: World, method: Food) {
   if (w.stock.scallion < filling[method].amount) return 'Harvest scallions in the kitchen garden.'
   return !w.stock.flour ? 'Pick up flour from the supplier.' : ''
 }
-export function startBatch(w: World, method: Food): World {
-  if (unavailable(w, method)) return w
+export function startBatch(w: World, method: Food, pan = false): World {
+  if (
+    pan
+      ? method !== 'tuanzi' ||
+        !w.stock.kit ||
+        slots(w, method, true) <= 0 ||
+        spaces(w) <= 0 ||
+        w.tick === night
+      : unavailable(w, method)
+  )
+    return w
   const stock = { ...w.stock }
   const m = methods[method]
   let plan = w.plan
+  let town = w.town
   if (method === 'tuanzi') stock.kit--
   else if (isSpecial(method)) {
     if (!w.town?.learned.includes(method)) return w
     stock[specialInputs[method]]--
+    if (isBake(method) && town) {
+      const basket = { ...town.land.basket }
+      basket[fillings[method]]--
+      town = { ...town, land: { ...town.land, basket } }
+    }
     if (!w.service) plan = { ...w.plan, special: method }
   } else {
     if (!w.service) plan = { ...w.plan, bun: method }
@@ -68,18 +90,32 @@ export function startBatch(w: World, method: Food): World {
     stock.flour -= recipe.flour
     stock.scallion -= recipe.scallion
   }
+  let cost: number = m.cost
+  if (usesFlour(method) && town?.craft.milled) {
+    town = { ...town, craft: { ...town.craft, milled: town.craft.milled - 1 } }
+    cost -= 100
+  }
   return {
     ...w,
+    town,
     next: w.next + 1,
     panel: '',
     plan,
     stock,
     jobs: [
       ...w.jobs,
-      { id: 'j' + w.next, method, ready: w.tick + m.duration * minute, link: null, cost: m.cost },
+      {
+        id: 'j' + w.next,
+        method,
+        ...(pan ? { pan: true as const } : {}),
+        ready: w.tick + (pan ? skillet.duration : m.duration) * minute,
+        link: null,
+        cost,
+      },
     ],
-    message:
-      w.day === 1 && !w.household.usual
+    message: pan
+      ? 'Four tuanzi in the skillet.'
+      : w.day === 1 && !w.household.usual
         ? 'Grandma points out the garden while the steam builds.'
         : m.name + ' started.',
   }
@@ -148,7 +184,14 @@ export function finishDue(w: World): World {
     } else {
       result.lots = [
         ...result.lots,
-        { id: 'l' + result.next++, method: job.method, qty: m.yield, born: w.day, cost: job.cost },
+        {
+          id: 'l' + result.next++,
+          method: job.method,
+          ...(job.pan ? { pan: true as const } : {}),
+          qty: m.yield,
+          born: w.day,
+          cost: job.cost,
+        },
       ]
     }
   }

@@ -7,6 +7,14 @@ export const morningEnd = 300 * minute
 export const afternoonStart = 420 * minute
 export const afternoonEnd = 600 * minute
 
+export const skillet = { station: 'Skillet', duration: 16 } as const
+export const familyTable = {
+  tuanzi:
+    'A glutinous rice wrapper around carrots, meat and scallions. Savory, with a little heat.',
+  noodles: 'Flat rice noodles and stewed beef in a light beef-bone broth, without spice heat.',
+  pots: ['grass carp', 'lamb', 'duck', 'goose', 'turtle'],
+} as const
+
 export const methods = {
   tuanzi: {
     name: 'Grandma’s tuanzi',
@@ -41,16 +49,47 @@ export const methods = {
     yield: 3,
     cost: 300,
   },
+  pearTart: { name: 'Pear tart', station: 'Oven', duration: 22, price: 7, yield: 4, cost: 175 },
+  beanPocket: { name: 'Bean pocket', station: 'Oven', duration: 24, price: 6, yield: 4, cost: 150 },
+  seedCake: {
+    name: 'Lotus seed cake',
+    station: 'Oven',
+    duration: 20,
+    price: 7,
+    yield: 4,
+    cost: 150,
+  },
+  rootCrisp: {
+    name: 'Lotus root crisp',
+    station: 'Oven',
+    duration: 18,
+    price: 6,
+    yield: 4,
+    cost: 150,
+  },
   tea: { name: 'House tea', station: 'Kettle', duration: 4, price: 3, yield: 1, cost: 100 },
   coffee: { name: 'Simple coffee', station: 'Kettle', duration: 6, price: 4, yield: 1, cost: 200 },
 } as const
 
-export const specialties = ['youtiao', 'noodles'] as const
+export const townBakes = ['pearTart', 'beanPocket', 'seedCake', 'rootCrisp'] as const
+export type Bake = (typeof townBakes)[number]
+export const isBake = (method: string): method is Bake => townBakes.some((id) => id === method)
+export const fillings = {
+  pearTart: 'preserves',
+  beanPocket: 'beans',
+  seedCake: 'seeds',
+  rootCrisp: 'roots',
+} as const
+export const specialties = ['youtiao', 'noodles', ...townBakes] as const
 export type Special = (typeof specialties)[number]
 export const isSpecial = (food: string): food is Special => specialties.some((s) => s === food)
 export const specialInputs = {
   youtiao: 'flour',
   noodles: 'noodleKit',
+  pearTart: 'flour',
+  beanPocket: 'flour',
+  seedCake: 'flour',
+  rootCrisp: 'flour',
 } as const
 
 export function time(tick: number) {

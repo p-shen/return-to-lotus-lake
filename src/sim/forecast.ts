@@ -1,7 +1,7 @@
 import { methods, minute, wage } from '../content'
 import { forthcoming, preference, quoteVisit, starts } from './demand'
 import type { World } from './model'
-import { ticketLines, total } from './tickets'
+import { accept, ticketLines, total } from './tickets'
 
 // Keep each projected ticket outstanding, so later offers see exactly the
 // remaining stock and board limits. No payment, time or job touches the real world.
@@ -21,8 +21,11 @@ export function forecast(w: World) {
       if (t) {
         tickets++
         sales += total(t)
-        inputs +=
-          (t.food ? methods[t.food].cost * t.qty : 0) + (t.drink ? methods[t.drink].cost : 0)
+        preview = accept(preview, t.id, 'player')
+        const reserved = preview.tickets[before]
+        for (const h of reserved.holds)
+          inputs += h.qty * preview.lots.find((l) => l.id === h.lot)!.cost
+        if (t.drink) inputs += methods[t.drink].cost
       }
       return {
         guest: v.name,

@@ -1,7 +1,9 @@
 import { Commission, Shelf } from './Shelf'
 import { Household } from './Plan'
 import { Bakery } from './Craft'
-import { methods, time, minute, night } from '../content'
+import { slots } from '../sim/equipment'
+import { processes } from '../sim/processing'
+import { methods, familyTable, skillet, time, minute, night } from '../content'
 import { act, panel } from '../game/session'
 import { busy, spaces } from '../sim/production'
 import { ticketLines, total } from '../sim/service'
@@ -80,7 +82,12 @@ export function Counter({ w }: { w: World }) {
       <Commission w={w} />
       {w.town && (
         <button className="soft" onClick={() => panel('specialties')}>
-          Town breakfasts
+          Town breakfasts & bakes
+        </button>
+      )}
+      {w.town && (
+        <button className="soft" onClick={() => panel('workshop')}>
+          Workshop
         </button>
       )}
       {w.town && !w.service && (
@@ -96,12 +103,20 @@ export function Counter({ w }: { w: World }) {
       {w.household.request && <Household w={w} />}
       <div className="line">
         <h3>Grandma’s tuanzi</h3>
-        <p>{w.stock.kit} kits · 4 portions per kit · 20 minutes</p>
+        <p>{familyTable.tuanzi}</p>
+        <p>{w.stock.kit} kits · 4 portions per kit</p>
         <button
           disabled={!w.stock.kit || steam || !spaces(w) || w.tick === night}
           onClick={() => act({ type: 'batch', method: 'tuanzi' })}
         >
-          Steam 4 tuanzi
+          Steam 4 tuanzi · {methods.tuanzi.duration} min
+        </button>
+        <button
+          className="soft"
+          disabled={!w.stock.kit || slots(w, 'tuanzi', true) <= 0 || !spaces(w) || w.tick === night}
+          onClick={() => act({ type: 'panFry' })}
+        >
+          Pan-fry 4 tuanzi · {skillet.duration} min
         </button>
       </div>
       <Bakery w={w} />
@@ -122,12 +137,18 @@ export function Counter({ w }: { w: World }) {
   )
 }
 export function Jobs({ w }: { w: World }) {
-  return w.jobs.map((j) => (
-    <p key={j.id}>
-      {methods[j.method].name} ·{' '}
-      {j.ready > night
-        ? 'Tomorrow after ' + Math.ceil((j.ready - night) / minute) + ' min'
-        : 'ready at ' + time(j.ready)}
-    </p>
-  ))
+  const active = [
+    ...w.jobs.map((j) => ({ ...j, name: j.pan ? 'Pan-fried tuanzi' : methods[j.method].name })),
+    ...(w.town?.craft.jobs ?? []).map((j) => ({ ...j, name: processes[j.method].name })),
+  ]
+  return active
+    .sort((a, b) => a.ready - b.ready)
+    .map((j) => (
+      <p key={j.id}>
+        {j.name} ·{' '}
+        {j.ready > night
+          ? 'Tomorrow after ' + Math.ceil((j.ready - night) / minute) + ' min'
+          : 'ready at ' + time(j.ready)}
+      </p>
+    ))
 }

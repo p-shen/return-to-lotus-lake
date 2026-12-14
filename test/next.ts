@@ -25,3 +25,23 @@ export function counter(w: World) {
   if (inTown(w)) w = play(w, { type: 'cross' })
   return walk(w, 'counter')
 }
+
+export function processBatch(w: World, method: import('../src/sim/processing').Process) {
+  const a = play(w, { type: 'panel', page: 'workshop' }, { type: 'study', method })
+  return play(
+    a,
+    { type: 'guide', step: 0 },
+    { type: 'guide', step: 1 },
+    { type: 'process', method },
+  )
+}
+export function learn(w: World, method: import('../src/content').Special) {
+  return play(
+    w,
+    { type: 'panel', page: 'specialties' },
+    { type: 'learn', method },
+    { type: 'practice', step: 0 },
+    { type: 'practice', step: 1 },
+    { type: 'record' },
+  )
+}

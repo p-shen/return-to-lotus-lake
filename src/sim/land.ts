@@ -105,7 +105,11 @@ export function nextMorning(w: World): World['town'] {
     else land[plot] = { nights, watered: false }
   }
   if (land.pond !== null) land.pond = Math.min(2, land.pond + 1)
-  return { ...w.town, land }
+  const craft = {
+    ...w.town.craft,
+    jobs: w.town.craft.jobs.map((j) => ({ ...j, ready: j.ready - w.tick })),
+  }
+  return { ...w.town, land, craft }
 }
 export function shoreline(w: World) {
   const { season } = calendar(w)
