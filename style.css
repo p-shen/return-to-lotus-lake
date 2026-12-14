@@ -876,6 +876,12 @@ summary:focus-visible {
   aspect-ratio: 1;
   background: #795335 url('/art/seasons.webp') 0 0 / 201% 201%;
 }
+.season-summer.daylight,
+.season-winter.daylight,
+.season-autumn.dusk,
+.season-spring.dusk {
+  background-image: url('/art/seasons-alternate.webp');
+}
 .season-autumn {
   background-position: 100% 0;
 }

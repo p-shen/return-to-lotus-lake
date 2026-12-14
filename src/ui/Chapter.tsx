@@ -3,6 +3,7 @@ import { Guide } from './Guide'
 import { AfterVisit, Terrace, QuietBench } from './Routines'
 import { Cook } from './Cook'
 import { Table, SeasonPicture } from './Table'
+import { tableMemory } from '../sim/table'
 import { calendar } from '../sim/calendar'
 import { GrowingUp, FamilyRoom } from './GrowingUp'
 import { Company } from './People'
@@ -165,7 +166,12 @@ export function Chapter({ w }: { w: World }) {
       }
     >
       {room && <FamilyRoom w={w} />}
-      {festive && <SeasonPicture season={calendar(w).season} />}
+      {festive && (
+        <SeasonPicture
+          season={calendar(w).season}
+          tick={w.town?.table.plan?.joined ? tableMemory(w, 'bridge')?.servedAt : w.tick}
+        />
+      )}
       {(lakeside || supper) && (
         <img
           className="painting"

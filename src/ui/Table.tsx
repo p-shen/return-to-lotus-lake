@@ -1,7 +1,7 @@
 import { act, panel } from '../game/session'
-import { familyTable } from '../content'
+import { familyTable, lanterns, time } from '../content'
 import { memories } from '../keepsakes'
-import { calendar, gatherings, seasons, seasonNames, type Season } from '../sim/calendar'
+import { calendar, dateLabel, gatherings, seasons, seasonNames, type Season } from '../sim/calendar'
 import { cropNames } from '../sim/land'
 import { residents, roles, type Person } from '../sim/people'
 import {
@@ -26,7 +26,7 @@ const stories = {
       'You tell the table about your first morning back. Grandma interrupts to put the apron on you again. Someone ties the strings in an enormous bow.',
     offering:
       'You pass a handful of fresh lotus seeds down the table. The empty husks find their way back to you.',
-    home: 'Grandma has spent the morning drawing the boats. She has used up the back of every old menu in the house.',
+    home: 'Grandma shows you her drawings of the boats. She’s used up the back of every old menu in the house.',
   },
   autumn: {
     intro:
@@ -43,7 +43,7 @@ const stories = {
     intro:
       'The wind drives everyone indoors. Wet scarves hang from the rafters. A friend of Grandma’s has brought a second pot.',
     listen:
-      '“I promised we’d walk every morning. Today we got as far as the end of the lane. Then we stood there talking until it was time for lunch.”',
+      '“I promised we’d walk every morning. Yesterday we got as far as the end of the lane. Then we stood there talking until it was time for lunch.”',
     stories:
       'You describe the day you trusted someone else with the kettle. Grandma’s friend laughs. “I was with her. We had to sit where she could hear it.”',
     offering:
@@ -56,7 +56,7 @@ const stories = {
     listen:
       '“I signed us up to lead the walk. Don’t worry. I’ve already told them you might be a little late if a boat comes in hungry.”',
     stories:
-      'You describe the first thing you planted in the courtyard. By the time you finish, everyone has drawn you a different plan for the garden.',
+      'You sketch the garden on the back of an old menu. By the time it comes back around, every neighbor has added something.',
     offering:
       'One handful of herbs perfumes the whole table. A neighbor asks where you found them.',
     home: 'Grandma’s walking group has marked every tree in flower along the canal. You agree to add the ones on your side of the lake.',
@@ -74,20 +74,39 @@ const friends = {
   wright:
     'The boatwright has brought her sketch for the next ferry. Three people offer to be the first passenger.',
 }
+function afterDusk(season: Season, tick?: number) {
+  // Earlier notebooks used one print per season and recorded only the date.
+  return tick === undefined ? season === 'summer' || season === 'winter' : tick >= lanterns
+}
+
 function AtTheTable({ w, meal, home = false }: { w: World; meal: TableMemory; home?: boolean }) {
-  const season = calendar({ ...w, day: meal.day }).season
+  const day = { ...w, day: meal.day }
+  const { season } = calendar(day)
   const story = stories[season]
+  const listening =
+    season === 'summer' && !afterDusk(season, meal.servedAt)
+      ? '“Hold that end for me. We’ll carry these down to the landing tonight. Last year it took an hour. I had to stop and say hello at every door.”'
+      : story.listen
   return (
     <>
       <p>
-        <b>Day {meal.day}</b> · A hotpot of {meal.pot} and seasonal vegetables.
+        {w.panel !== 'table' && (
+          <b>
+            {dateLabel(day)}
+            {meal.servedAt !== undefined && ' · ' + time(meal.servedAt)}
+            <br />
+          </b>
+        )}
+        A hotpot of {meal.pot} and seasonal vegetables.
       </p>
       <blockquote>
         {home
           ? meal.choice === 'listen'
             ? story.home
             : 'You tell Grandma about the courtyard. “I like hearing about the place from this side of the counter,” she says.'
-          : story[meal.choice]}
+          : meal.choice === 'listen'
+            ? listening
+            : story.stories}
       </blockquote>
       {meal.bring && <p>{story.offering}</p>}
       {meal.guest && <p>{friends[meal.guest]}</p>}
@@ -96,12 +115,17 @@ function AtTheTable({ w, meal, home = false }: { w: World; meal: TableMemory; ho
     </>
   )
 }
-export function SeasonPicture({ season }: { season: Season }) {
+export function SeasonPicture({ season, tick }: { season: Season; tick?: number }) {
+  const dusk = afterDusk(season, tick)
   return (
     <div
-      className={'season-scene season-' + season}
+      className={'season-scene season-' + season + (dusk ? ' dusk' : ' daylight')}
       role="img"
-      aria-label={gatherings[season] + ' with Grandma and the neighbors'}
+      aria-label={
+        gatherings[season] +
+        ' with Grandma and the neighbors ' +
+        (dusk ? 'after dusk' : 'in daylight')
+      }
     />
   )
 }
@@ -143,7 +167,7 @@ export function TableNotes({ w }: { w: World }) {
     <>
       {t.home && (
         <details>
-          <summary>Last meal at home · Day {t.home.day}</summary>
+          <summary>Last meal at home · {t.home.pot}</summary>
           <AtTheTable w={w} meal={t.home} home />
         </details>
       )}
@@ -157,7 +181,8 @@ export function TableNotes({ w }: { w: World }) {
         return (
           <details key={season} className="table-entry">
             <summary>
-              <SeasonPicture season={season} /> {gatherings[season]} · Year {year} · {m.pot}
+              <SeasonPicture season={season} tick={m.servedAt} /> {gatherings[season]} · Year {year}{' '}
+              · {m.pot}
             </summary>
             <AtTheTable w={w} meal={m} />
           </details>

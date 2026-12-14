@@ -5,6 +5,7 @@ import { stages } from './family'
 import type { World } from './model'
 import { residents, type Person } from './people'
 
+export const shareMinutes = 35
 const pot = z.enum(familyTable.pots)
 const guest = z.enum(residents).nullable()
 const childStage = z
@@ -15,6 +16,11 @@ const choice = z.enum(['listen', 'stories'])
 const invitation = z.strictObject({ pot, guest, bring: z.boolean() })
 const seating = invitation.extend({
   day: z.int().positive(),
+  servedAt: z
+    .int()
+    .min(shareMinutes * minute)
+    .max(night)
+    .optional(),
   partner: guest,
   child: childStage.nullable(),
   choice,
@@ -34,7 +40,6 @@ export type TableAction =
   | { type: 'invite'; who: Person | null }
   | { type: 'shareTable'; choice: z.infer<typeof choice> }
 
-export const shareMinutes = 35
 export const offerings = {
   summer: 'seeds',
   autumn: 'pears',
@@ -99,8 +104,10 @@ export function gather(
     return prepare({ ...plan, guest: a.who })
   if (a.type === 'contribute' && land.basket[crop]) return prepare({ ...plan, bring: !plan.bring })
   if (a.type !== 'shareTable' || (plan.bring && !land.basket[crop])) return w
+  const later = advance({ ...w, panel: '' }, w.tick + shareMinutes * minute)
   const meal: TableMemory = {
     day: w.day,
+    servedAt: later.tick,
     pot: plan.pot,
     guest: plan.guest,
     bring: plan.bring,
@@ -108,7 +115,6 @@ export function gather(
     child: w.town.family.child?.stage ?? null,
     partner: partnerAtTable(w),
   }
-  const later = advance({ ...w, panel: '' }, w.tick + shareMinutes * minute)
   const town = later.town!
   const basket = { ...town.land.basket }
   if (plan.bring) basket[crop]--
@@ -136,6 +142,7 @@ export function tableValid(w: World, site: string | undefined) {
     const meal = key === 'home' ? t.home : t.holidays[key]
     if (!meal) continue
     if (meal.day < w.town.since || meal.day > w.day) return false
+    if (meal.day === w.day && meal.servedAt !== undefined && meal.servedAt > w.tick) return false
     const date = calendar({ ...w, day: meal.day })
     if (key !== 'home' && (!date.festival || date.season !== key)) return false
     if (meal.guest && (w.town.people[meal.guest].visits < 3 || meal.guest === meal.partner))
@@ -160,6 +167,7 @@ export function tableValid(w: World, site: string | undefined) {
   return (
     w.tick >= minute * shareMinutes &&
     saved?.day === w.day &&
+    (saved.servedAt === undefined || saved.servedAt === w.tick) &&
     saved.bring === plan.bring &&
     saved.guest === plan.guest &&
     saved.pot === plan.pot &&

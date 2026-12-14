@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { familyTable, minute, night } from '../src/content'
+import { familyTable, minute, night, lanterns } from '../src/content'
 import { decode } from '../src/save'
 import { calendar, seasons } from '../src/sim/calendar'
 import { apply, type World } from '../src/sim/world'
@@ -118,4 +118,26 @@ test('a closed day and a covered morning both leave room to attend. Reading at t
   expect(after.cash).toBe(open.cash + 27)
   expect(receipts.every((r) => r.playerZone === 'bridge')).toBe(true)
   expect(reload(tick(after, 6000))).toEqual(after)
+})
+
+test('a gathering remembers when the food arrived, including a meal that crosses dusk', () => {
+  const w = skip(summer(), 6)
+  const table = holiday(w)
+  const start = { ...table, tick: lanterns - 15 * minute }
+  const done = share(reload(start))
+  expect(done.tick).toBe(lanterns + 20 * minute)
+  expect(done.town!.table.holidays.summer).toMatchObject({ servedAt: done.tick })
+  expect(reload(tomorrow(done)).town!.table.holidays.summer).toMatchObject({ servedAt: done.tick })
+
+  const file = JSON.parse(JSON.stringify({ version: 2, revision: 1, world: done }))
+  const summerMeal = file.world.town.table.holidays.summer
+  summerMeal.servedAt = done.tick + 1
+  expect(decode(JSON.stringify(file))).toBeNull()
+  summerMeal.servedAt = done.tick - 1
+  expect(decode(JSON.stringify(file))).toBeNull()
+  delete summerMeal.servedAt
+  expect(decode(JSON.stringify(file))?.world.town?.table.holidays.summer).toMatchObject({
+    pot: 'grass carp',
+    day: done.day,
+  })
 })
