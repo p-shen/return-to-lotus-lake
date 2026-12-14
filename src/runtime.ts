@@ -10,14 +10,14 @@ export function createClock() {
       last = undefined
       remainder = 0
     },
-    frame(now: number) {
+    frame(now: number, speed: 1 | 0.5 = 1) {
       const delta = now - (last ?? now)
       last = now
       if (pauses.size || delta > 250 || delta < 0) {
         remainder = 0
         return 0
       }
-      remainder += delta
+      remainder += delta * speed
       const ticks = Math.floor(remainder / 50)
       remainder %= 50
       return ticks

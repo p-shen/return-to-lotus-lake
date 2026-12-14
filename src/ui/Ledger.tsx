@@ -1,5 +1,5 @@
 import { FamilyNotes, Invitation } from './Family'
-import { coins, time } from '../content'
+import { coins, time, lanterns } from '../content'
 import { act, panel } from '../game/session'
 import { closeBooks, spendable } from '../sim/economy'
 import type { Summary, World } from '../sim/model'
@@ -164,6 +164,11 @@ export function Home({ w }: { w: World }) {
         <button className="soft" onClick={() => panel('')}>
           Stay up
         </button>
+        {!w.service && w.preorder?.day !== w.day && w.tick < lanterns && (
+          <button className="soft" onClick={() => act({ type: 'dusk' })}>
+            Wait for lanterns · {time(lanterns)}
+          </button>
+        )}
       </div>
     </>
   )

@@ -1,3 +1,4 @@
+import { Preferences } from './Preferences'
 import { newGame } from '../sim/world'
 import {
   backup,
@@ -39,6 +40,7 @@ export function SaveMenu() {
             <button onClick={() => mode('live')}>Resume</button>
             {!unsaved && <button onClick={() => void checkpoint(true)}>Save now</button>}
             {exportButton}
+            <Preferences />
             {!unsaved && (
               <>
                 {recoverButtons}

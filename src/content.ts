@@ -1,5 +1,6 @@
 // Prototype tuning. Costs in the ledger use hundredths of a coin. Cash is whole coins.
 export const minute = 30
+export const lanterns = 810 * minute
 export const night = 960 * minute
 export const morningStart = 60 * minute
 export const morningEnd = 300 * minute

@@ -1,7 +1,8 @@
-import { begun } from './play'
+import { minute } from '../src/content'
+import { begun, play, breakfast } from './play'
 import { test, expect } from 'vitest'
 import { createClock } from '../src/runtime'
-import { step, nearby } from '../src/sim/world'
+import { step, nearby, apply } from '../src/sim/world'
 
 test('overlapping pauses discard elapsed time and partial ticks', () => {
   const clock = createClock()
@@ -28,4 +29,19 @@ test('reach the garden and stop at the bed', () => {
   for (let i = 0; i < 100; i++) w = step(w, 1, 0)
   expect(nearby(w)?.name).toBe('Kitchen garden')
   expect(w.x).toBeLessThan(705)
+})
+
+test('staying out for lanterns is an explicit wait that finishes work without ending a day or a live shift', () => {
+  const start = begun()
+  expect(apply(start, { type: 'dusk' })).toBe(start)
+  const brewing = play(start, { type: 'batch', method: 'tuanzi' }, { type: 'panel', page: 'home' })
+  const after = play(brewing, { type: 'dusk' })
+  expect(after.tick).toBe(810 * minute)
+  expect(after.day).toBe(1)
+  expect(after.lots[0].qty).toBe(4)
+  expect(after.panel).toBe('')
+  const playing = play(breakfast(), { type: 'panel', page: 'home' })
+  expect(apply(playing, { type: 'dusk' })).toBe(playing)
+  const already = play(after, { type: 'panel', page: 'home' })
+  expect(apply(already, { type: 'dusk' })).toBe(already)
 })

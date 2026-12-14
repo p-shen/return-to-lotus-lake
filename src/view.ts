@@ -1,3 +1,6 @@
+import { createSound } from './game/sound'
+import { atmosphere } from './game/atmosphere'
+import { useSettings } from './game/settings'
 import { plants } from './game/garden'
 import { cast } from './game/characters'
 import { pointOfInterest } from './sim/map'
@@ -50,6 +53,8 @@ const down = (a: string, b: string) => Number(held.has(a) || held.has(b))
 class Lake extends Phaser.Scene {
   private lastDrawn?: ReturnType<typeof current>
   private drawBeds!: ReturnType<typeof plants>
+  private drawWeather!: ReturnType<typeof atmosphere>
+  private audio?: ReturnType<typeof createSound>
   private drawCast!: ReturnType<typeof cast>
   preload() {
     this.load.image('lake', '/art/courtyard.webp')
@@ -61,6 +66,11 @@ class Lake extends Phaser.Scene {
     this.add.image(480, 270, 'lake').setDisplaySize(960, 540)
     this.drawCast = cast(this)
     this.drawBeds = plants(this)
+    this.drawWeather = atmosphere(this)
+    if (this.sound instanceof Phaser.Sound.WebAudioSoundManager) {
+      this.audio = createSound(this.sound)
+      this.events.once('shutdown', () => this.audio?.dispose())
+    }
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       const pos = this.cameras.main.getWorldPoint(p.x, p.y)
       travel(pos.x, pos.y)
@@ -73,13 +83,17 @@ class Lake extends Phaser.Scene {
     if (this.textures.exists('lake')) ready()
   }
   update() {
-    const n = clock.frame(performance.now())
+    const settings = useSettings.getState()
+    const n = clock.frame(performance.now(), settings.pace)
 
     const dx = down('d', 'arrowright') - down('a', 'arrowleft')
     const dy = down('s', 'arrowdown') - down('w', 'arrowup')
     if (n) advance(n, dx, dy)
-    if (n || current() !== this.lastDrawn || useHud.getState().mode !== 'live' || current().panel) {
-      this.drawCast(current())
+    const live = useHud.getState().mode === 'live'
+    this.audio?.update(current(), settings, live && !['intro', 'ask'].includes(current().panel))
+    if (n || current() !== this.lastDrawn || !live) {
+      this.drawCast(current(), settings.reduced)
+      this.drawWeather(current(), settings.reduced)
       this.drawBeds(current())
       this.lastDrawn = current()
     }
@@ -93,7 +107,7 @@ export function start() {
     width: 1920,
     height: 1080,
     scene: Lake,
-    audio: { noAudio: true },
+
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   })
   window.addEventListener('keydown', key)

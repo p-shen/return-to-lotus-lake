@@ -1,7 +1,7 @@
 import { availableScenes, share, supperTime, type StoryAction } from './story'
 import { staff, type StaffAction } from './helper'
 import { starts, configure, reserveGuest, forthcoming, type PlanAction } from './demand'
-import { night, type Bun, type Supply } from '../content'
+import { night, lanterns, type Bun, type Supply } from '../content'
 import { move, nearby, moveAtMost, type Point } from './map'
 import { type World, type Food } from './model'
 import { grow, tendBed, type BedAction } from './garden'
@@ -33,7 +33,7 @@ export type Action =
   | { type: 'fold'; side: 'left' | 'right' }
   | { type: 'tick' }
   | { type: 'panel'; page: World['panel'] }
-  | { type: 'handover' | 'rest' | 'open' | 'close' | 'wait' }
+  | { type: 'handover' | 'rest' | 'open' | 'close' | 'wait' | 'dusk' }
   | { type: 'batch'; method: Food }
   | { type: 'accept' | 'pack' | 'brew' | 'serve' | 'cancel'; id: string }
 
@@ -99,6 +99,10 @@ export function apply(w: World, a: Action): World {
     return a.type === 'panel' ? { ...w, trial: null, panel: 'counter' } : w
   }
   switch (a.type) {
+    case 'dusk':
+      if (w.panel !== 'home' || w.service || w.tick >= lanterns || w.preorder?.day === w.day)
+        return w
+      return waitFor({ ...w, panel: '', message: 'Lanterns glow along the water.' }, lanterns)
     case 'supper': {
       if (w.panel !== 'home' || w.service || !availableScenes(w, 'grandma').includes('supper'))
         return w

@@ -1,0 +1,82 @@
+import { test, expect } from '@playwright/test'
+import { player } from './player'
+
+test('sound, motion and day length are remembered on this device without advancing a paused game', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const { click, start, button } = player(page)
+  await start()
+  await click(/^Pause$/)
+  const clock = page.locator('time')
+  const at = await clock.innerText()
+  const music = page.getByRole('slider', { name: /Music/ })
+  const ambience = page.getByRole('slider', { name: /Ambience/ })
+  const reduced = page.getByLabel('Reduced motion')
+  await expect(reduced).toBeChecked()
+  await reduced.uncheck()
+  await music.fill('0')
+  await ambience.fill('35')
+  await page.getByLabel('Day length').selectOption('0.5')
+  await page.screenshot({ path: 'test-results/settings.png' })
+  await click(/Save now/)
+  await expect(page.getByRole('status')).toContainText('Saved')
+  await expect(clock).toHaveText(at)
+  await page.reload()
+  await click(/Save book/)
+  await expect(music).toHaveValue('0')
+  await expect(ambience).toHaveValue('35')
+  await expect(reduced).not.toBeChecked()
+  await expect(page.getByLabel('Day length')).toHaveValue('0.5')
+  await expect(clock).toHaveText(at)
+  await button(/^Resume$/).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(clock).not.toHaveText(at)
+})
+
+test('a real Web Audio graph plays loops and a single lid and sale chime in Chrome', async ({
+  page,
+}) => {
+  const starts: string[] = []
+  page.on('console', (msg) => {
+    if (msg.text().startsWith('audio-check ')) starts.push(msg.text().slice(12))
+  })
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.buffer)
+        console.debug(
+          'audio-check ' + (this.loop ? 'loop ' : 'cue ') + this.buffer.duration.toFixed(2),
+        )
+      return start.apply(this, args)
+    }
+  })
+  const { click, start, wait, open, tea } = player(page)
+  await start()
+  await click(/Breakfast counter/)
+  await click(/Steam 4/)
+  await wait()
+  await click(/Breakfast counter/)
+  await open()
+  await tea()
+  await expect.poll(() => starts.filter((s) => s === 'cue 1.50').length).toBe(1)
+  expect(starts.filter((s) => s.startsWith('loop'))).toEqual([
+    'loop 13.00',
+    'loop 17.00',
+    'loop 48.00',
+  ])
+  expect(starts.filter((s) => s === 'cue 0.68')).toHaveLength(2)
+})
+
+test('stay out for the lanterns, walk at night and rest when ready', async ({ page }) => {
+  const { start, click, visit, leave, rest } = player(page)
+  await start()
+  await click(/^Home$/)
+  await click(/Wait for lanterns/)
+  await expect(page.locator('time')).toHaveText(/19:3/)
+  await page.screenshot({ path: 'test-results/lanterns.png' })
+  await visit('garden')
+  await leave()
+  await rest()
+  await expect(page.getByText('Late summer · Day 2')).toBeVisible()
+})

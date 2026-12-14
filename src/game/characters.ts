@@ -51,7 +51,7 @@ export function cast(scene: Phaser.Scene) {
     dir = 1,
     flip = false,
     walked = 0
-  return (w: World) => {
+  return (w: World, reduced: boolean) => {
     const dx = w.x - lastX,
       dy = w.y - lastY
     const walking = (dx || dy) && lastX >= 0 && Math.hypot(dx, dy) < 32
@@ -70,7 +70,7 @@ export function cast(scene: Phaser.Scene) {
         .setScale(82 / 512)
         .setFlipX(w.x > 285)
     } else {
-      const pos = walking ? Math.floor(walked / 12) % 4 : 1
+      const pos = walking && !reduced ? Math.floor(walked / 12) % 4 : 1
       hero.sprite.setTexture('walk', dir * 4 + pos)
       // The front/back walk atlas has the same leading foot on both passes.
       hero.sprite.setScale(82 / hero.sprite.height).setFlipX(dir === 0 ? flip : pos > 1)
@@ -100,7 +100,7 @@ export function cast(scene: Phaser.Scene) {
         a.actor.setVisible(false)
         return
       }
-      const travel = Math.min(1, since / 80)
+      const travel = reduced ? 1 : Math.min(1, since / 80)
       const x = 246 + (stools[i] - 246) * travel
       const y = 355 + Math.sin(travel * Math.PI) * 55 + 19 * travel
       a.sprite.setFrame(faces[seat.guest] ?? 5).setFlipX(travel === 1 && i % 2 === 1)
