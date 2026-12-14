@@ -592,3 +592,74 @@ details[open] summary {
     padding: 1rem 1.5rem;
   }
 }
+
+.estimate {
+  background: #e9efd9;
+  color: var(--pine);
+  border-radius: 0.85rem;
+  margin: 0.55rem 0;
+  padding: 0.65rem 0.95rem;
+}
+.estimate .loss {
+  color: #91391d;
+}
+.estimate summary {
+  padding: 0.15rem 0;
+  font-size: 0.95rem;
+}
+.estimate details[open] summary {
+  margin: 0;
+}
+.forecast-visit {
+  border-top: 1px solid #b2c69a;
+  margin: 0.55rem 0;
+  padding-top: 0.4rem;
+}
+.forecast-visit small {
+  display: block;
+}
+.forecast-visit span {
+  font-weight: 750;
+}
+
+summary:focus-visible {
+  outline: 3px solid #da713e;
+  outline-offset: 2px;
+}
+@media (min-width: 900px) {
+  .sheet.page-plan {
+    width: min(58rem, 84%);
+    padding: 1.6rem 2rem;
+  }
+  .page-plan .choices {
+    justify-content: flex-start;
+    gap: 2rem;
+    margin-bottom: 1rem;
+  }
+  .plan-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 1.65rem;
+    align-items: start;
+  }
+  .plan-grid .totals {
+    border-left: 1px solid var(--line);
+    padding-left: 1.5rem;
+  }
+  .totals label {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0.1rem 0;
+    font-weight: 750;
+  }
+  .totals button {
+    width: 100%;
+  }
+  .estimate details[open] {
+    max-height: 22vh;
+    overflow: auto;
+  }
+  .board-row {
+    padding: 0.62rem 0;
+  }
+}

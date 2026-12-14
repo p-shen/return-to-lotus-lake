@@ -71,7 +71,7 @@ export function available(w: World, m: Food | Drink) {
   return Math.max(0, Math.min(room, left))
 }
 
-type Visit = {
+export type Visit = {
   name: string
   offset: number
   food?: [Food, number][]
@@ -153,6 +153,32 @@ export function nextVisit(w: World): World {
   if (elapsed % minute) return w
   const v = visits[w.plan.period].find((v) => v.offset * minute === elapsed)
   if (!v) return w
+  return quoteVisit(w, v)
+}
+
+// The planning sheet and the live counter use exactly the same preferences and budgets.
+export function preference(v: Visit) {
+  function choices(list: [Food | Drink, number][] = []) {
+    return list
+      .map(([m, budget]) => {
+        const name =
+          m === 'light'
+            ? 'a mild bun'
+            : m === 'generous'
+              ? 'a generous bun'
+              : m === 'tuanzi'
+                ? 'one tuanzi'
+                : m
+        return name + ' up to ' + budget
+      })
+      .join(' or ')
+  }
+  if (v.name === 'Household')
+    return 'two tuanzi up to ' + v.food![0][1] + ' each, plus optional ' + choices(v.drink)
+  return [choices(v.food), choices(v.drink)].filter(Boolean).join(' and ')
+}
+
+export function quoteVisit(w: World, v: Visit): World {
   const regular = v.name === 'Household'
   const pickup = regular && dueToday(w) ? w.preorder : null
   const qty = regular ? 2 : 1
@@ -166,15 +192,14 @@ export function nextVisit(w: World): World {
   const missed = regular ? !food : !food && !drink
   const dine = !!v.dine && w.seats.length + w.tickets.filter((t) => t.dine).length < 4
   const reason = missed
-    ? 'No suitable choice at this price and stock'
+    ? 'Passed · wanted ' + preference(v)
     : dine
       ? 'Courtyard'
       : v.dine
         ? 'Full · takeaway'
         : 'Takeaway'
   const history = [...w.visits, { name: v.name, at: w.tick, reason }]
-  if (missed)
-    return { ...w, visits: history, message: v.name + ' will try another time. ' + reason + '.' }
+  if (missed) return { ...w, visits: history, message: v.name + ' · ' + reason + '.' }
   const t: Ticket = {
     id: 't' + w.next,
     guest: v.name,

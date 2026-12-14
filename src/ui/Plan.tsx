@@ -1,5 +1,5 @@
 import { Cover } from './Staff'
-import { covered } from '../sim/demand'
+import { forecast } from '../sim/forecast'
 import { act } from '../game/session'
 import { type World } from '../sim/model'
 import {
@@ -10,7 +10,7 @@ import {
   priceOf,
   product,
   starts,
-  forthcoming,
+  covered,
   dueToday,
 } from '../sim/demand'
 import { amount, allot, freePortions } from '../sim/production'
@@ -58,12 +58,48 @@ export function Household({ w }: { w: World }) {
   )
 }
 
+function Estimate({ w }: { w: World }) {
+  const { tickets, visits, sales, inputs, wages, operating } = forecast(w)
+  const sign = operating > 0 ? '+' : operating < 0 ? '−' : ''
+  return (
+    <section className="estimate" aria-label="Service estimate">
+      <div className="row">
+        <b>
+          Estimate · {tickets} {tickets === 1 ? 'ticket' : 'tickets'}
+        </b>
+        <b className={operating < 0 ? 'loss' : ''}>
+          {sign}
+          {coins(Math.abs(operating))} after costs
+        </b>
+      </div>
+      <small>
+        {sales} sales · {coins(inputs)} ingredients · {wages} wages
+      </small>
+      <details>
+        <summary>Visitor preferences</summary>
+        <small>
+          Based on ready stock and prompt service. Batches still cooking and later purchases are
+          excluded.
+        </small>
+        {visits.map((v) => (
+          <div key={v.at} className="forecast-visit">
+            <b>
+              {time(v.at)} · {v.guest}
+            </b>
+            <small>{v.reason}</small>
+            <span>{v.order || 'Would pass'}</span>
+          </div>
+        ))}
+      </details>
+    </section>
+  )
+}
+
 const names = { tuanzi: 'Tuanzi', bun: 'Scallion bun', tea: 'Tea', coffee: 'Coffee' }
 export function Plan({ w }: { w: World }) {
   const { board, period, duration } = w.plan
   const start = starts(w)
   const issue = openProblem(w)
-  const counts = forthcoming(w).filter((v) => v.at < start + duration * minute)
   return (
     <>
       <p className="kicker">Service plan · Time paused</p>
@@ -100,101 +136,112 @@ export function Plan({ w }: { w: World }) {
           </select>
         </label>
       </div>
-      {w.helper.hired && <Cover w={w} />}
-      {dueToday(w) && (
-        <p className="notice">
-          Household pickup · 3 tuanzi held for 18 coins, separate from the board.
-        </p>
-      )}
-      {w.recipes.length > 1 && (
-        <label>
-          Bun on the menu
-          <select
-            value={w.plan.bun}
-            onChange={(e) =>
-              act({ type: 'bun', method: e.target.value === 'light' ? 'light' : 'generous' })
-            }
-          >
-            <option value="light">Light</option>
-            <option value="generous">Generous</option>
-          </select>
-        </label>
-      )}
-      <div className="board-head">
-        <span>Item · stock</span>
-        <span>Offer</span>
-        <span>Price</span>
-      </div>
-      {items.map((item) => {
-        const m = product(w, item),
-          line = board[item],
-          stock = stockFor(w, m)
-        const unit = priceOf(w, m),
-          margin = coins(unit * 100 - methods[m].cost)
-        return (
-          <div key={item} className="board-row">
-            <strong>
-              {names[item]} · {stock}
-            </strong>
-            <select
-              aria-label={names[item] + ' quantity'}
-              value={line.limit}
-              onChange={(e) => act({ type: 'menu', item, limit: Number(e.target.value) })}
-            >
-              <option value="99">All</option>
-              <option value="0">Off</option>
-              {Array.from(
-                { length: Math.max(8, Math.min(98, stock), line.limit === 99 ? 0 : line.limit) },
-                (_, i) => (
-                  <option value={i + 1} key={i}>
-                    {i + 1}
-                  </option>
-                ),
-              )}
-            </select>
-            <select
-              aria-label={names[item] + ' price'}
-              value={line.price}
-              onChange={(e) => act({ type: 'menu', item, price: Number(e.target.value) })}
-            >
-              {[-1, 0, 1].map((d) => (
-                <option key={d} value={d}>
-                  {methods[m].price + d} · {['Low', 'Usual', 'High'][d + 1]}
-                </option>
-              ))}
-            </select>
-            <small>
-              {!covered(w, m)
-                ? 'Untrained · off board during shift'
-                : available(w, m)
-                  ? available(w, m) +
-                    ' listed · +' +
-                    margin +
-                    ' each before wages · ' +
-                    (line.price > 0
-                      ? 'Fewer buyers'
-                      : line.price < 0
-                        ? 'More affordable'
-                        : 'Regular price')
-                  : !stock
-                    ? 'Sold out · off board'
-                    : 'Off board'}
-            </small>
+      <div className="plan-grid">
+        <div>
+          {w.recipes.length > 1 && (
+            <label>
+              Bun on the menu
+              <select
+                value={w.plan.bun}
+                onChange={(e) =>
+                  act({ type: 'bun', method: e.target.value === 'light' ? 'light' : 'generous' })
+                }
+              >
+                <option value="light">Light</option>
+                <option value="generous">Generous</option>
+              </select>
+            </label>
+          )}
+          <div className="board-head">
+            <span>Item · stock</span>
+            <span>Offer</span>
+            <span>Price</span>
           </div>
-        )
-      })}
-      <p>
-        {counts.length} possible visits
-        {counts.length ? ' · ' + counts.map((v) => v.name).join(', ') : ''}
-      </p>
-      {issue ? (
-        <p className="notice">{issue}</p>
-      ) : (
-        <button onClick={() => act({ type: 'open' })}>
-          Open at {time(start)} · until {time(start + duration * minute)}
-          <Icon name="arrow" />
-        </button>
-      )}
+          {items.map((item) => {
+            const m = product(w, item),
+              line = board[item],
+              stock = stockFor(w, m)
+            const unit = priceOf(w, m),
+              margin = coins(unit * 100 - methods[m].cost)
+            return (
+              <div key={item} className="board-row">
+                <strong>
+                  {names[item]} · {stock}
+                </strong>
+                <select
+                  aria-label={names[item] + ' quantity'}
+                  value={line.limit}
+                  onChange={(e) => act({ type: 'menu', item, limit: Number(e.target.value) })}
+                >
+                  <option value="99">All</option>
+                  <option value="0">Off</option>
+                  {Array.from(
+                    {
+                      length: Math.max(8, Math.min(98, stock), line.limit === 99 ? 0 : line.limit),
+                    },
+                    (_, i) => (
+                      <option value={i + 1} key={i}>
+                        {i + 1}
+                      </option>
+                    ),
+                  )}
+                </select>
+                <select
+                  aria-label={names[item] + ' price'}
+                  value={line.price}
+                  onChange={(e) => act({ type: 'menu', item, price: Number(e.target.value) })}
+                >
+                  {[-1, 0, 1].map((d) => (
+                    <option key={d} value={d}>
+                      {methods[m].price + d} · {['Low', 'Usual', 'High'][d + 1]}
+                    </option>
+                  ))}
+                </select>
+                <small>
+                  {!covered(w, m)
+                    ? 'Untrained · off board during shift'
+                    : available(w, m)
+                      ? available(w, m) +
+                        ' listed · +' +
+                        margin +
+                        ' each before wages · ' +
+                        (line.price > 0
+                          ? 'Fewer buyers'
+                          : line.price < 0
+                            ? 'More affordable'
+                            : 'Regular price')
+                      : !stock
+                        ? 'Sold out · off board'
+                        : 'Off board'}
+                </small>
+              </div>
+            )
+          })}
+        </div>
+        <div className="totals">
+          {w.helper.hired && <Cover w={w} />}
+          {dueToday(w) && (
+            <p className="notice">
+              Household pickup · 3 tuanzi held for 18 coins, separate from the board.
+            </p>
+          )}
+          {w.preorder?.day === w.day && !dueToday(w) && (
+            <p className="notice">
+              Opening in the afternoon will miss the household pickup. Switch to morning to serve
+              their order.
+            </p>
+          )}
+          {!issue && <Estimate w={w} />}
+          {issue ? (
+            <p className="notice">{issue}</p>
+          ) : (
+            <button onClick={() => act({ type: 'open' })}>
+              Open at {time(start)} · until {time(start + duration * minute)}
+              <Icon name="arrow" />
+            </button>
+          )}
+        </div>
+      </div>
     </>
   )
 }

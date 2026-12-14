@@ -51,7 +51,7 @@ export function startBatch(w: World, method: Food): World {
     ...w,
     next: w.next + 1,
     panel: '',
-    plan: method === 'tuanzi' ? w.plan : { ...w.plan, bun: method },
+    plan: method === 'tuanzi' || w.service ? w.plan : { ...w.plan, bun: method },
     stock,
     jobs: [
       ...w.jobs,

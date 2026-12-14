@@ -36,7 +36,13 @@ function key(e: KeyboardEvent) {
     const state = useHud.getState().mode
     if (state === 'pause') mode('live')
     else if (state === 'live') back()
-  } else if (k === 'e') current().panel === 'inspect' ? back() : inspect()
+  } else if (
+    e.target instanceof HTMLElement &&
+    e.target.matches('select,input,textarea,[contenteditable]')
+  )
+    return
+  else if (k === 'e' && useHud.getState().mode === 'live')
+    current().panel === 'inspect' ? back() : inspect()
   else if (useHud.getState().mode === 'live' && !current().panel) held.add(k)
 }
 const down = (a: string, b: string) => Number(held.has(a) || held.has(b))

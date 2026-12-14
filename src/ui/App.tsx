@@ -1,3 +1,4 @@
+import { useGameFocus } from '../game/focus'
 import { invitation } from './Family'
 import { useEffect } from 'react'
 import { start } from '../view'
@@ -12,7 +13,9 @@ import { Jobs, TicketCard, Wait } from './Cafe'
 
 export function App() {
   useEffect(start, [])
-  const { world: w, ready, mode: state, unsaved } = useHud()
+  const hud = useHud()
+  useGameFocus(hud)
+  const { world: w, ready, mode: state, unsaved } = hud
   const place = nearby(w)
   const active = ready && state === 'live'
   const service = !!w.service
@@ -64,6 +67,11 @@ export function App() {
                     'Open until ' +
                     time(w.service!.until)}
               </div>
+            )}
+            {service && !ticket && w.message.includes('Passed ·') && (
+              <p className="hint" role="status">
+                {w.message}
+              </p>
             )}
             {!!w.jobs.length && (
               <div className="hud">
