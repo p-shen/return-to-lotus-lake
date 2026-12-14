@@ -9,7 +9,7 @@ import {
   afternoonStart,
   afternoonEnd,
 } from '../content'
-import { nearby, places } from './map'
+import { nearby, allSites, inTown } from './map'
 import type { Entry, World } from './model'
 
 export function reachable(w: World, panel: World['panel']) {
@@ -28,6 +28,11 @@ export function reachable(w: World, panel: World['panel']) {
         !!w.stock.flour &&
         w.stock.scallion >= (w.trial.method === 'light' ? 1 : 2)
       )
+    case 'bindery':
+    case 'allotment':
+    case 'landing':
+    case 'bank':
+    case 'bridge':
     case 'garden':
     case 'supplier':
       return site === panel
@@ -53,7 +58,7 @@ function knownId(w: World, id: string, prefix: string) {
     Number(id.slice(prefix.length)) < w.next
   )
 }
-const locations = new Set<string>(['lane', 'courtyard', ...places.map((p) => p.id)])
+const locations = new Set<string>(['lane', 'courtyard', 'canal', ...allSites.map((p) => p.id)])
 function receipt(w: World, e: Entry) {
   if (e.day > w.day || (e.day === w.day && e.tick > w.tick) || !locations.has(e.playerZone))
     return false
@@ -170,6 +175,9 @@ function plan(w: World) {
 }
 
 export function consistent(w: World) {
+  if (inTown(w) && !w.town) return false
+  if (w.town && (!w.story.meal || w.town.since < w.story.meal.day || w.town.since > w.day))
+    return false
   if (!reachable(w, w.panel) || !plan(w) || !transactions(w)) return false
   if (
     w.preorder &&

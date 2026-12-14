@@ -1,3 +1,4 @@
+import { townState } from './townState'
 import { consistent } from './integrity'
 import { z } from 'zod'
 import { methods, night, filling } from '../content'
@@ -106,7 +107,13 @@ const record = z.strictObject({
     'stool',
     'meal',
     'linger',
+    'bindery',
+    'allotment',
+    'landing',
+    'bridge',
+    'bank',
   ]),
+  town: townState.nullable(),
   beds: z.tuple([bed, bed]),
   recipes: z.array(recipe).max(2),
   trial: z.strictObject({ method: bun, stage: nat.max(3) }).nullable(),
@@ -168,6 +175,7 @@ export function newGame(): World {
     y: 330,
     next: 1,
     panel: 'intro',
+    town: null,
     beds: ['mature', 'empty'],
     recipes: [],
     trial: null,

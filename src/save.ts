@@ -3,20 +3,32 @@ import { z } from 'zod'
 import { worldSchema, type World } from './sim/model'
 
 const envelope = z.strictObject({
-  version: z.literal(1),
+  version: z.literal(2),
   revision: z.int().nonnegative(),
   world: worldSchema,
 })
-type Snapshot = { version: 1; revision: number; world: World }
+type Snapshot = { version: 2; revision: number; world: World }
 
 export function encode(world: World, revision: number): string {
-  return JSON.stringify(envelope.parse({ version: 1, revision, world }))
+  return JSON.stringify(envelope.parse({ version: 2, revision, world }))
 }
 
 export function decode(raw: string | undefined): Snapshot | null {
   if (!raw) return null
   try {
-    const parsed = envelope.safeParse(JSON.parse(raw))
+    const data = JSON.parse(raw)
+    // Version 1 has no second neighborhood. Migrate on a copy. The original
+    // stays in its slot until the next successful, revision-checked checkpoint.
+    if (
+      data?.version === 1 &&
+      data.world &&
+      typeof data.world === 'object' &&
+      !('town' in data.world)
+    ) {
+      data.version = 2
+      data.world.town = null
+    }
+    const parsed = envelope.safeParse(data)
     return parsed.success ? parsed.data : null
   } catch {
     return null

@@ -1,0 +1,166 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "orientation": "orthogonal",
+  "tilewidth": 12,
+  "tileheight": 12,
+  "width": 80,
+  "height": 45,
+  "renderorder": "right-down",
+  "infinite": false,
+  "tilesets": [],
+  "nextobjectid": 11,
+  "nextlayerid": 4,
+  "layers": [
+    {
+      "id": 1,
+      "name": "destinations",
+      "type": "objectgroup",
+      "x": 0,
+      "y": 0,
+      "visible": true,
+      "opacity": 1,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "bindery",
+          "x": 0,
+          "y": 0,
+          "width": 398,
+          "height": 214,
+          "rotation": 0,
+          "type": "",
+          "visible": true
+        },
+        {
+          "id": 2,
+          "name": "allotment",
+          "x": 583,
+          "y": 0,
+          "width": 377,
+          "height": 214,
+          "rotation": 0,
+          "type": "",
+          "visible": true
+        },
+        {
+          "id": 3,
+          "name": "landing",
+          "x": 0,
+          "y": 340,
+          "width": 344,
+          "height": 200,
+          "rotation": 0,
+          "type": "",
+          "visible": true
+        },
+        {
+          "id": 4,
+          "name": "bridge",
+          "x": 390,
+          "y": 332,
+          "width": 186,
+          "height": 208,
+          "rotation": 0,
+          "type": "",
+          "visible": true
+        },
+        {
+          "id": 5,
+          "name": "bank",
+          "x": 593,
+          "y": 345,
+          "width": 367,
+          "height": 195,
+          "rotation": 0,
+          "type": "",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "approaches",
+      "type": "objectgroup",
+      "x": 0,
+      "y": 0,
+      "visible": true,
+      "opacity": 1,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 6,
+          "name": "bindery",
+          "x": 207,
+          "y": 248,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "type": "",
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 7,
+          "name": "allotment",
+          "x": 739,
+          "y": 247,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "type": "",
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 8,
+          "name": "landing",
+          "x": 203,
+          "y": 311,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "type": "",
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 9,
+          "name": "bridge",
+          "x": 480,
+          "y": 298,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "type": "",
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 10,
+          "name": "bank",
+          "x": 710,
+          "y": 313,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "type": "",
+          "visible": true,
+          "point": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "collision",
+      "type": "objectgroup",
+      "x": 0,
+      "y": 0,
+      "visible": true,
+      "opacity": 1,
+      "draworder": "topdown",
+      "objects": []
+    }
+  ]
+}

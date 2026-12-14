@@ -1,0 +1,30 @@
+import type { World } from './model'
+
+export const seasons = ['summer', 'autumn', 'winter', 'spring'] as const
+export type Season = (typeof seasons)[number]
+export const seasonNames = {
+  summer: 'Summer',
+  autumn: 'Autumn',
+  winter: 'Winter',
+  spring: 'Spring',
+} as const
+export const gatherings = {
+  summer: 'Lanterns on the water',
+  autumn: 'The long table',
+  winter: 'Bowls by the fire',
+  spring: 'First cup outdoors',
+}
+export const seasonDays = 8
+export function calendar(w: World) {
+  const elapsed = w.town ? w.day - w.town.since : 0
+  const day = (elapsed % seasonDays) + 1
+  const year = Math.floor(elapsed / (seasonDays * 4)) + 1
+  const season = seasons[Math.floor(elapsed / seasonDays) % 4]
+  const rain = !!w.town && season !== 'winter' && (day === 3 || day === 6)
+  return { day, year, season, rain, festival: !!w.town && day >= 7 }
+}
+export function dateLabel(w: World) {
+  if (!w.town) return 'Late summer · Day ' + w.day
+  const { season, day, year, rain } = calendar(w)
+  return seasonNames[season] + ' ' + day + ' · Year ' + year + (rain ? ' · Rain' : '')
+}

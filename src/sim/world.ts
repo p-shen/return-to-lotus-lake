@@ -1,9 +1,10 @@
+import { startTown } from './townState'
 import { reachable } from './integrity'
 import { availableScenes, share, supperTime, type StoryAction } from './story'
 import { staff, type StaffAction } from './helper'
 import { starts, configure, reserveGuest, forthcoming, type PlanAction } from './demand'
-import { night, lanterns, type Bun, type Supply } from '../content'
-import { move, nearby, moveAtMost, type Point } from './map'
+import { minute, night, lanterns, type Bun, type Supply } from '../content'
+import { inTown, move, nearby, moveAtMost, type Point } from './map'
 import { type World, type Food } from './model'
 import { grow, tendBed, type BedAction } from './garden'
 import { buy, finishDay, improve, supplyOrder, type EconomyAction } from './economy'
@@ -22,6 +23,7 @@ import {
 export { newGame, type World } from './model'
 export { free, nearby, places } from './map'
 export type Action =
+  | { type: 'explore' | 'cross' }
   | StoryAction
   | EconomyAction
   | StaffAction
@@ -100,6 +102,18 @@ export function apply(w: World, a: Action): World {
     return a.type === 'panel' ? { ...w, trial: null, panel: 'counter' } : w
   }
   switch (a.type) {
+    case 'explore':
+    case 'cross': {
+      if (a.type === 'explore' ? w.panel !== 'home' || !w.story.meal || w.town : w.panel || !w.town)
+        return w
+      const going = !inTown(w)
+      const dest = going ? { x: 1440, y: 262 } : { x: 515, y: 310 }
+      const town = w.town ?? startTown(w.day)
+      const message = going
+        ? 'Across the canal · Workshops to the left, family land to the right.'
+        : 'Back in the courtyard.'
+      return waitFor({ ...w, ...dest, town, panel: '', message }, w.tick + 3 * minute)
+    }
     case 'dusk':
       if (w.panel !== 'home' || w.service || w.tick >= lanterns || w.preorder?.day === w.day)
         return w

@@ -695,3 +695,12 @@ summary:focus-visible {
 .preferences .choices {
   margin-top: 0.5rem;
 }
+
+.travel-tools {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+}
+.travel-tools kbd {
+  border-color: var(--line);
+}

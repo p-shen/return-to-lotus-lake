@@ -43,3 +43,14 @@ test('the supplier and Grandma are clickable even outside the station rectangles
   await go(672, 172)
   await expect(page.getByRole('dialog')).toContainText('lotus seeds', { timeout: 9000 })
 })
+
+test('optional scenery never downloads or blocks a new breakfast', async ({ page }) => {
+  const optional: string[] = []
+  await page.route('**/art/canal*.webp', (route) => {
+    optional.push(route.request().url())
+    return route.abort()
+  })
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: /Take the apron/ })).toBeVisible({ timeout: 3000 })
+  expect(optional).toEqual([])
+})

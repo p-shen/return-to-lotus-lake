@@ -1,8 +1,10 @@
+import { dateLabel } from '../sim/calendar'
+import { inTown } from '../sim/map'
 import { useGameFocus } from '../game/focus'
 import { invitation } from './Family'
 import { useEffect } from 'react'
 import { freePortions } from '../sim/production'
-import { inspect, mode, panel, useHud } from '../game/session'
+import { act, inspect, mode, panel, useHud } from '../game/session'
 import { nearby } from '../sim/world'
 import { time, night } from '../content'
 import { SaveMenu } from './SaveMenu'
@@ -53,7 +55,7 @@ export function App() {
         <div className="hud date">
           <Icon name={w.tick >= 720 * 30 ? 'moon' : 'sun'} />
           <div>
-            <span>Late summer · Day {w.day}</span>
+            <span>{dateLabel(w)}</span>
             <time>{time(w.tick)}</time>
           </div>
         </div>
@@ -110,10 +112,18 @@ export function App() {
             {w.tick === night && <div className="hud">Nightfall · Return home to rest</div>}
           </div>
           <footer>
-            <button className="hud" onClick={() => panel('journal')}>
-              <Icon name="book" />
-              Ledger
-            </button>
+            <div className="travel-tools">
+              {w.town && (
+                <button className="hud" onClick={() => act({ type: 'cross' })}>
+                  <kbd>M</kbd>
+                  {inTown(w) ? 'Back to courtyard' : 'Canal lane'} · 3 min
+                </button>
+              )}
+              <button className="hud" onClick={() => panel('journal')}>
+                <Icon name="book" />
+                Ledger
+              </button>
+            </div>
             <div className="center">
               {ticket && atCounter && ticket.actor !== 'helper' ? (
                 <TicketCard w={w} />

@@ -4,9 +4,11 @@ import { useSettings } from './game/settings'
 import { plants } from './game/garden'
 import { cast } from './game/characters'
 import { destination } from './sim/map'
+import { scenery } from './game/scenery'
 import Phaser from 'phaser'
 
 import {
+  act,
   advance,
   boot,
   checkpoint,
@@ -45,6 +47,7 @@ function key(e: KeyboardEvent) {
     e.target.matches('select,input,textarea,[contenteditable]')
   )
     return
+  else if (k === 'm' && !current().panel) act({ type: 'cross' })
   else if (k === 'e' && useHud.getState().mode === 'live')
     current().panel === 'inspect' ? back() : inspect()
   else if (useHud.getState().mode === 'live' && !current().panel) held.add(k)
@@ -54,6 +57,7 @@ const down = (a: string, b: string) => Number(held.has(a) || held.has(b))
 class Lake extends Phaser.Scene {
   private lastDrawn?: ReturnType<typeof current>
   private drawBeds!: ReturnType<typeof plants>
+  private drawMap!: ReturnType<typeof scenery>
   private drawWeather!: ReturnType<typeof atmosphere>
   private audio?: ReturnType<typeof createSound>
   private drawCast!: ReturnType<typeof cast>
@@ -68,7 +72,7 @@ class Lake extends Phaser.Scene {
       return
     }
     this.cameras.main.setZoom(2).centerOn(480, 270)
-    this.add.image(480, 270, 'lake').setDisplaySize(960, 540)
+    this.drawMap = scenery(this)
     this.drawCast = cast(this)
     this.drawBeds = plants(this)
     this.drawWeather = atmosphere(this)
@@ -98,6 +102,7 @@ class Lake extends Phaser.Scene {
     const live = useHud.getState().mode === 'live'
     this.audio?.update(current(), settings, live && !['intro', 'ask'].includes(current().panel))
     if (n || current() !== this.lastDrawn || !live) {
+      this.drawMap(current())
       this.drawCast(current(), settings.reduced)
       this.drawWeather(current(), settings.reduced)
       this.drawBeds(current())

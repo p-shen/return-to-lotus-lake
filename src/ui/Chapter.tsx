@@ -1,3 +1,4 @@
+import { Canal } from './Canal'
 import { ByTheLake, Supper } from './Family'
 import { Ledger, Home } from './Ledger'
 import { Staff } from './Staff'
@@ -68,6 +69,12 @@ function Page({ w }: { w: World }) {
     case 'meal':
     case 'linger':
       return <Supper w={w} />
+    case 'bindery':
+    case 'allotment':
+    case 'landing':
+    case 'bridge':
+    case 'bank':
+      return <Canal w={w} />
     case 'garden':
       return <Garden w={w} />
     case 'supplier':

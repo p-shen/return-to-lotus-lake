@@ -1,7 +1,7 @@
 import type Phaser from 'phaser'
 import { methods, minute } from '../content'
 import type { World } from '../sim/model'
-import { nearby } from '../sim/map'
+import { nearby, inTown } from '../sim/map'
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n))
 export function light(tick: number) {
@@ -29,6 +29,11 @@ const markers = {
   bench: [638, 172],
   garden: [722, 275],
   supplier: [138, 399],
+  bindery: [1150, 214],
+  allotment: [1696, 215],
+  landing: [1163, 345],
+  bridge: [1440, 337],
+  bank: [1664, 349],
 } as const
 // Only tick-driven decorative effects. The painted scene and its characters keep
 // their original proportions while changing light falls over the entire courtyard.
@@ -55,11 +60,20 @@ export function atmosphere(scene: Phaser.Scene) {
     priorJobs = w.jobs
     const { phase, steam } = effects(w, reduced)
     const sky = light(w.tick)
+    const canal = inTown(w)
+    const offset = canal ? 960 : 0
+    wash.setPosition(offset, 0)
+    ripples.setPosition(offset, 0)
     wash.clear()
     if (sky.gold > 0) wash.fillStyle(0xffab46, sky.gold).fillRect(0, 0, 960, 540)
     if (sky.night > 0) {
       wash.fillStyle(0x101b46, sky.night).fillRect(0, 0, 960, 540)
-      for (const [x, y] of lanterns) {
+      for (const [x, y] of canal
+        ? [
+            [111, 104],
+            [369, 102],
+          ]
+        : lanterns) {
         for (let r = 58; r > 6; r -= 8) {
           wash.fillStyle(0xffb334, 0.16 * sky.night).fillCircle(x, y, r)
         }
@@ -76,7 +90,8 @@ export function atmosphere(scene: Phaser.Scene) {
     ripples.clear()
     for (let i = 0; i < 36; i++) {
       const x = 423 + ((i * 109) % 455)
-      const y = 18 + ((i * 283) % 92)
+      const y = (canal ? 378 : 18) + ((i * 283) % 92)
+      if (canal && (x < 580 || x > 725)) continue
       if ((x > 730 && x < 837 && y > 56) || (x < 529 && y > 55)) continue
       const b = (1 + Math.cos(phase * 1.47 + i * 7)) * 0.5
       const s = x + Math.sin(i + phase * 0.6) * 4

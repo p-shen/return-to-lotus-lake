@@ -1,9 +1,10 @@
+import { NextChapter } from './Canal'
 import { FamilyNotes, Invitation } from './Family'
 import { coins, time, lanterns } from '../content'
 import { act, panel } from '../game/session'
 import { closeBooks, spendable } from '../sim/economy'
 import type { Summary, World } from '../sim/model'
-import { places } from '../sim/map'
+import { allSites } from '../sim/map'
 
 const expense = (n: number) => (n ? '−' + n : '0')
 
@@ -95,8 +96,12 @@ export function Ledger({ w }: { w: World }) {
               </div>
               <small>
                 Day {e.day} · {time(e.tick)} · {e.actor === 'helper' ? 'Assistant' : 'You'} ·{' '}
-                {places.find((p) => p.id === e.playerZone)?.name ??
-                  (e.playerZone === 'lane' ? 'Waterside lane' : 'Courtyard')}
+                {allSites.find((p) => p.id === e.playerZone)?.name ??
+                  (e.playerZone === 'canal'
+                    ? 'Canal lane'
+                    : e.playerZone === 'lane'
+                      ? 'Waterside lane'
+                      : 'Courtyard')}
                 {e.cost ? ' · Cost ' + coins(e.cost) : ''}
               </small>
             </section>
@@ -143,6 +148,7 @@ export function Home({ w }: { w: World }) {
       </p>
       <h2>Home for the evening</h2>
       <Invitation w={w} />
+      <NextChapter w={w} />
       <Result s={closeBooks(w)} />
       {w.service && (
         <p>
