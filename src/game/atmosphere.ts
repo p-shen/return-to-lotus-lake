@@ -14,8 +14,7 @@ export function light(tick: number) {
   }
 }
 export function effects(w: World, reduced: boolean) {
-  const { season, rain, day } = calendar(w)
-  const snow = season === 'winter' && (day === 3 || day === 6)
+  const { season, rain, snow } = calendar(w)
   return {
     weather: rain ? 'rain' : snow ? 'snow' : 'clear',
     fireflies: season === 'summer' && !rain,

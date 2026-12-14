@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+import { neighbors } from './town'
 import { player } from './player'
 
 test('sound, motion and day length are remembered on this device without advancing a paused game', async ({
@@ -34,9 +35,7 @@ test('sound, motion and day length are remembered on this device without advanci
   await expect(clock).not.toHaveText(at)
 })
 
-test('a real Web Audio graph plays loops and a single lid and sale chime in Chrome', async ({
-  page,
-}) => {
+async function watchSounds(page: Page) {
   const starts: string[] = []
   page.on('console', (msg) => {
     if (msg.text().startsWith('audio-check ')) starts.push(msg.text().slice(12))
@@ -51,6 +50,13 @@ test('a real Web Audio graph plays loops and a single lid and sale chime in Chro
       return start.apply(this, args)
     }
   })
+  return starts
+}
+
+test('a real Web Audio graph plays loops and a single lid and sale chime in Chrome', async ({
+  page,
+}) => {
+  const starts = await watchSounds(page)
   const { click, start, wait, open, tea } = player(page)
   await start()
   await click(/Breakfast counter/)
@@ -79,4 +85,27 @@ test('stay out for the lanterns, walk at night and rest when ready', async ({ pa
   await leave()
   await rest()
   await expect(page.getByText('Late summer · Day 2')).toBeVisible()
+})
+
+test('dusk and rain layers start only on demand and stay single across pause and another rain day', async ({
+  page,
+}) => {
+  const starts = await watchSounds(page)
+  const { explore, rest } = neighbors(page)
+  const { click } = player(page)
+  await explore()
+  // The imported supper is already at dusk. Rain is still two mornings away.
+  expect(starts.filter((s) => s === 'loop 19.00')).toHaveLength(0)
+  await click(/^Home$/)
+  await click(/Wait for lanterns/)
+  await expect.poll(() => starts.filter((s) => s === 'loop 23.00').length).toBe(1)
+  await rest()
+  await rest()
+  await expect.poll(() => starts.filter((s) => s === 'loop 19.00').length).toBe(1)
+  await click(/^Pause$/)
+  await click(/^Resume$/)
+  for (let i = 0; i < 3; i++) await rest()
+  await expect(page.getByText(/Summer 6 · Year 1 · Rain/)).toBeVisible()
+  expect(starts.filter((s) => s === 'loop 19.00')).toHaveLength(1)
+  expect(starts.filter((s) => s === 'loop 23.00')).toHaveLength(1)
 })

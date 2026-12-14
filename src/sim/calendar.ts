@@ -20,11 +20,15 @@ export function calendar(w: World) {
   const day = (elapsed % seasonDays) + 1
   const year = Math.floor(elapsed / (seasonDays * 4)) + 1
   const season = seasons[Math.floor(elapsed / seasonDays) % 4]
-  const rain = !!w.town && season !== 'winter' && (day === 3 || day === 6)
-  return { day, year, season, rain, festival: !!w.town && day >= 7 }
+  const wet = !!w.town && (day === 3 || day === 6)
+  const rain = wet && season !== 'winter'
+  const snow = wet && season === 'winter'
+  return { day, year, season, rain, snow, festival: !!w.town && day >= 7 }
 }
 export function dateLabel(w: World) {
   if (!w.town) return 'Late summer · Day ' + w.day
-  const { season, day, year, rain } = calendar(w)
-  return seasonNames[season] + ' ' + day + ' · Year ' + year + (rain ? ' · Rain' : '')
+  const { season, day, year, rain, snow } = calendar(w)
+  return (
+    seasonNames[season] + ' ' + day + ' · Year ' + year + (rain ? ' · Rain' : snow ? ' · Snow' : '')
+  )
 }

@@ -1,3 +1,5 @@
+import { calendar } from '../sim/calendar'
+import { minute } from '../content'
 import type Phaser from 'phaser'
 import type { World } from '../sim/model'
 import type { Settings } from './settings'
@@ -5,13 +7,18 @@ import { makeTrack, sampleRate, type Track } from './score'
 export { makeTrack, sampleRate } from './score'
 
 export function soundscape(w: World, settings: Settings, audible: boolean) {
-  if (!audible) return { music: 0, water: 0, kitchen: 0, signal: 0 }
-  const meal = ['supper', 'stool', 'meal', 'linger'].includes(w.panel)
+  if (!audible) return { music: 0, water: 0, kitchen: 0, signal: 0, eaves: 0, dusk: 0 }
+  const meal = ['supper', 'stool', 'meal', 'linger', 'table', 'family'].includes(w.panel)
   const lake = meal ? 0.35 : Math.min(1, Math.max(0, (w.x - 330) / 400 + (290 - w.y) / 420))
   const ambience = settings.ambience / 100
+  const { rain, snow, season } = calendar(w)
+  const evening = Math.min(1, Math.max(0, (w.tick / minute - 660) / 75))
+  const warm = season === 'spring' || season === 'summer'
   return {
     music: settings.music / 100,
-    water: (0.17 + 0.7 * lake) * ambience,
+    water: (0.17 + 0.7 * lake) * ambience * (rain || snow ? 0.47 : 1),
+    eaves: rain ? (0.68 + 0.23 * (1 - lake)) * ambience : 0,
+    dusk: warm && !rain ? evening * (0.32 + 0.56 * lake) * ambience : 0,
     kitchen: (1 - 0.94 * lake) * ambience,
     signal: ambience * 0.72,
   }
@@ -24,6 +31,7 @@ export function lastCue(prior: World | undefined, w: World) {
     w.ledger.slice(prior.ledger.length).some((e) => e.kind === 'sale')
   )
     return 'bell'
+  if (prior.town?.craft.jobs.some((j) => j.ready <= w.tick)) return 'workshop'
   if (prior.jobs.length && w.jobs.length < prior.jobs.length) return 'lid'
   return null
 }
@@ -31,7 +39,7 @@ export function lastCue(prior: World | undefined, w: World) {
 type Mix = ReturnType<typeof soundscape>
 export function createSound(manager: Phaser.Sound.WebAudioSoundManager) {
   const ctx = manager.context
-  const loops: AudioBufferSourceNode[] = []
+  const loops = new Map<Track, AudioBufferSourceNode>()
   const buffers = new Map<Track, AudioBuffer>()
   const bus = () => {
     const n = ctx.createGain()
@@ -39,7 +47,14 @@ export function createSound(manager: Phaser.Sound.WebAudioSoundManager) {
     n.connect(manager.destination)
     return n
   }
-  const buses = { kitchen: bus(), water: bus(), music: bus(), signal: bus() }
+  const buses = {
+    kitchen: bus(),
+    water: bus(),
+    music: bus(),
+    eaves: bus(),
+    dusk: bus(),
+    signal: bus(),
+  }
   function play(name: Track, dest: GainNode, loop = false) {
     const source = ctx.createBufferSource()
     if (!buffers.has(name)) {
@@ -51,7 +66,7 @@ export function createSound(manager: Phaser.Sound.WebAudioSoundManager) {
     source.buffer = buffers.get(name)!
     source.connect(dest)
     source.loop = loop
-    if (loop) loops.push(source)
+    if (loop) loops.set(name, source)
     else source.onended = () => source.disconnect()
     source.start()
   }
@@ -74,9 +89,10 @@ export function createSound(manager: Phaser.Sound.WebAudioSoundManager) {
       const cue = live ? lastCue(previous, w) : null
       previous = w
       if (!active && !mix) return
-      if (active && !loops.length)
-        for (const name of ['kitchen', 'water', 'music'] as const) play(name, buses[name], true)
       const levels = soundscape(w, settings, active)
+      for (const name of ['kitchen', 'water', 'music', 'eaves', 'dusk'] as const) {
+        if (levels[name] && !loops.has(name)) play(name, buses[name], true)
+      }
       for (const key of Object.keys(buses) as (keyof Mix)[]) {
         if (mix?.[key] !== levels[key])
           buses[key].gain.setTargetAtTime(levels[key], ctx.currentTime, active ? 0.21 : 0.02)
@@ -87,7 +103,7 @@ export function createSound(manager: Phaser.Sound.WebAudioSoundManager) {
     dispose() {
       window.removeEventListener('blur', mute)
       document.removeEventListener('visibilitychange', mute)
-      for (const source of loops) {
+      for (const source of loops.values()) {
         source.stop()
         source.disconnect()
       }

@@ -1,4 +1,5 @@
-import { summer } from './next'
+import { dateLabel } from '../src/sim/calendar'
+import { summer, counter, processBatch, visit } from './next'
 import { test, expect } from 'vitest'
 import { createClock } from '../src/runtime'
 import { readSettings } from '../src/game/settings'
@@ -51,7 +52,7 @@ test('a bell follows the change of receipt once, never the rendering of an exist
   expect(lastCue(paid, play(paid, { type: 'rest' }))).toBeNull()
 })
 
-test.each(['water', 'kitchen', 'music', 'bell', 'lid'] as const)(
+test.each(['water', 'kitchen', 'music', 'bell', 'lid', 'eaves', 'dusk', 'workshop'] as const)(
   'the original %s track is audible, finite and has headroom',
   (name) => {
     const samples = makeTrack(name)
@@ -85,10 +86,31 @@ test('canal weather follows the same frozen clock and a quiet winter has no summ
   const a = summer()
   const rainy = play(a, { type: 'rest' }, { type: 'rest' })
   expect(effects(rainy, false).weather).toBe('rain')
+  const settings = readSettings(null, true)
+  expect(soundscape(a, settings, true).eaves).toBe(0)
+  expect(soundscape(rainy, settings, true).eaves).toBeGreaterThan(0)
+  expect(soundscape(rainy, settings, false).eaves).toBe(0)
+  expect(soundscape(rainy, { ...settings, ambience: 0 }, true).eaves).toBe(0)
+  const evening = play(a, { type: 'panel', page: 'home' }, { type: 'dusk' })
+  expect(soundscape(a, settings, true).dusk).toBe(0)
+  expect(soundscape(evening, settings, true).dusk).toBeGreaterThan(0)
+  expect(soundscape(evening, settings, false).dusk).toBe(0)
   const paused = play(rainy, { type: 'panel', page: 'journal' })
   expect(effects(tick(paused, 1800), false)).toEqual(effects(paused, false))
   let later = rainy
   for (let i = 0; i < 16; i++) later = play(later, { type: 'rest' })
   expect(effects(later, false)).toMatchObject({ weather: 'snow', fireflies: false })
+  expect(dateLabel(later)).toContain('Snow')
+  expect(soundscape(later, settings, true).eaves).toBe(0)
+  const snowy = play(later, { type: 'panel', page: 'home' }, { type: 'dusk' })
+  expect(soundscape(snowy, settings, true).dusk).toBe(0)
   expect(effects(a, true)).toMatchObject({ weather: 'clear', fireflies: true, phase: 0 })
+})
+
+test('a workshop finishing across the canal signals once, then stays quiet on reload', () => {
+  const garden = play(visit(summer(), 'allotment'), { type: 'reap', plot: 'tea' })
+  const working = play(processBatch(counter(garden), 'yellowTea'), { type: 'cross' })
+  const finished = play(working, { type: 'wait' })
+  expect(lastCue(working, finished)).toBe('workshop')
+  expect(lastCue(finished, reload(finished))).toBeNull()
 })

@@ -1,9 +1,18 @@
 // Original courtyard sketch. Generate once at load in mono, using deterministic
 // filtered noise, damped strings, ceramic partials and spaced calls over the water.
 export const sampleRate = 22050
-export type Track = 'music' | 'kitchen' | 'water' | 'lid' | 'bell'
+export type Track = keyof typeof length
 const tau = Math.PI * 2
-const length = { music: 48, kitchen: 13, water: 17, lid: 0.68, bell: 1.5 }
+const length = {
+  music: 48,
+  kitchen: 13,
+  water: 17,
+  lid: 0.68,
+  bell: 1.5,
+  eaves: 19,
+  dusk: 23,
+  workshop: 1.24,
+}
 
 export function makeTrack(track: Track) {
   const seconds = length[track]
@@ -78,6 +87,47 @@ export function makeTrack(track: Track) {
         tone(at + 0.01, 307, 0.085, 0.04)
       }
     }
+  } else if (track === 'eaves') {
+    // The roof takes most of the rain. A few drops land in the jars underneath.
+    let seed = 918351
+    const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
+    let under = 0,
+      tiles = 0
+    for (let i = 0; i < out.length; i++) {
+      const x = random() * 2 - 1
+      under += 0.043 * (x - under)
+      tiles += 0.46 * (x - tiles)
+      const t = i / sampleRate
+      out[i] =
+        (0.21 * under + 0.064 * (tiles - under)) *
+        (0.72 + 0.18 * Math.sin(0.54 * t) + 0.07 * Math.cos(1.7 * t))
+    }
+    for (let i = 0; i < 124; i++) {
+      const t = random() * seconds,
+        f = 760 + random() * 930
+      const v = 0.02 + 0.047 * random()
+      tone(t, f, v, 0.014, f * 0.7, 0.002)
+      tone(t + 0.006, f * 0.57, v * 0.38, 0.032, f * 0.22, 0.0015)
+    }
+  } else if (track === 'dusk') {
+    // Pulses at the water's edge and a more distant reply, with long gaps.
+    for (const at of [0.36, 1.19, 4.5, 5.7, 9.44, 12.95, 15.94, 16.72, 20.73]) {
+      const f = 460 + 35 * Math.sin(at)
+      for (let pulse = 0; pulse < 8; pulse++) {
+        const amp = 0.079 * Math.sin((Math.PI * (pulse + 1)) / 9)
+        const t = at + pulse * 0.032
+        tone(t, f, amp, 0.016, -500, 0.004)
+        tone(t, f * 2.08, amp * 0.47, 0.012, -770, 0.004)
+      }
+    }
+    for (const at of [2.6, 3.05, 7.4, 10.6, 11.17, 14.52, 18.13, 19.04, 21.78])
+      for (let pulse = 0; pulse < 5; pulse++)
+        tone(at + 0.041 * pulse, 2830 + 23 * Math.sin(at * 0.7), 0.03, 0.014, 110, 0.006)
+  } else if (track === 'workshop') {
+    tone(0.015, 523.25, 0.14, 0.19)
+    tone(0.016, 1564, 0.065, 0.095)
+    tone(0.142, 659.25, 0.12, 0.27)
+    tone(0.144, 1976, 0.045, 0.11)
   } else if (track === 'bell') {
     tone(0, 880, 0.18, 0.32)
     tone(0, 1764, 0.047, 0.14)
