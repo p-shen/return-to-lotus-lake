@@ -149,7 +149,8 @@ export const harvests = {
   coffee: ['green', 1],
 } as const
 export function farm(w: World, a: LandAction): World {
-  if (!w.town || w.tick >= night) return w
+  // A permitted walk can end on the last tick. Let the player collect its find.
+  if (!w.town || (w.tick >= night && a.type !== 'gather')) return w
   const town = w.town
   const land = { ...town.land, basket: { ...town.land.basket } }
   function result(message: string) {

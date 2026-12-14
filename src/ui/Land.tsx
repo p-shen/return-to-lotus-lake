@@ -186,9 +186,7 @@ export function Shore({ w }: { w: World }) {
       {w.town?.land.gathered === w.day ? (
         <p>We’ve picked enough for today. Leave some for the next person.</p>
       ) : (
-        <button onClick={() => act({ type: 'gather' })} disabled={w.tick === night}>
-          Gather {route.crop}
-        </button>
+        <button onClick={() => act({ type: 'gather' })}>Gather {route.crop}</button>
       )}
       <Basket w={w} />
       <button className="soft" onClick={() => panel('')}>

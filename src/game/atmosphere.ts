@@ -57,25 +57,13 @@ export function atmosphere(scene: Phaser.Scene) {
   const smoke = scene.add.graphics().setDepth(297)
   const wash = scene.add.graphics().setDepth(505)
   const focus = scene.add.graphics().setDepth(510)
-  let priorDay = -1,
-    priorTick = -1,
-    priorPanel = '',
-    priorMotion = false,
-    priorJobs: World['jobs'] | undefined
+  let previous: World | undefined,
+    priorMotion = false
   return (w: World, reduced: boolean) => {
-    if (
-      w.tick === priorTick &&
-      w.day === priorDay &&
-      priorPanel === w.panel &&
-      priorMotion === reduced &&
-      priorJobs === w.jobs
-    )
-      return
-    priorDay = w.day
-    priorTick = w.tick
-    priorPanel = w.panel
+    // Walking still changes the nearest site after the clock stops for the night.
+    if (previous === w && priorMotion === reduced) return
+    previous = w
     priorMotion = reduced
-    priorJobs = w.jobs
     const { phase, steam, season, weather, fireflies } = effects(w, reduced)
     const sky = light(w.tick)
     const canal = inTown(w)

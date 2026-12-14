@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { calendar } from '../src/sim/calendar'
-import { apply, type World } from '../src/sim/world'
+import { minute, night } from '../src/content'
+import { apply, waitFor, type World } from '../src/sim/world'
 import { play, reload, walk } from './play'
 import { counter, summer, visit } from './next'
 
@@ -85,4 +86,20 @@ test('the wet morning is visible on an existing scallion bed and cannot be water
   const back = walk(next, 'garden')
   expect(apply(back, { type: 'bed', index: 0, action: 'water' })).toBe(back)
   expect(days(back, 1).beds[0]).toBe('mature')
+})
+
+test('a shore walk that finishes at nightfall still lets you take the find home once', () => {
+  const landing = play(visit(summer(), 'landing'), { type: 'panel', page: '' })
+  const late = waitFor(landing, night - 6 * minute)
+  const open = play(late, { type: 'panel', page: 'landing' })
+  const arrived = play(open, { type: 'shore' })
+  expect(arrived.tick).toBe(night)
+  const found = play(reload(arrived), { type: 'gather' })
+  expect(found.town?.land.basket.herbs).toBe(1)
+  const saved = reload(found)
+  expect(apply(saved, { type: 'gather' })).toBe(saved)
+  const tomorrow = play(saved, { type: 'panel', page: '' }, { type: 'rest' })
+  expect(tomorrow.town?.land.basket.herbs).toBe(1)
+  const closed = play(waitFor(late, late.tick + 1), { type: 'panel', page: 'landing' })
+  expect(apply(closed, { type: 'shore' })).toBe(closed)
 })

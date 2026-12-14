@@ -4,7 +4,7 @@ import { test, expect } from 'vitest'
 import { createClock } from '../src/runtime'
 import { readSettings } from '../src/game/settings'
 import { soundscape, makeTrack, sampleRate, lastCue } from '../src/game/sound'
-import { light, effects } from '../src/game/atmosphere'
+import { light, effects, atmosphere } from '../src/game/atmosphere'
 import { begun, walk, play, tick, breakfast, serve, reload } from './play'
 import { minute, night } from '../src/content'
 
@@ -113,4 +113,53 @@ test('a workshop finishing across the canal signals once, then stays quiet on re
   const finished = play(working, { type: 'wait' })
   expect(lastCue(working, finished)).toBe('workshop')
   expect(lastCue(finished, reload(finished))).toBeNull()
+})
+
+test('at 22:00 the marker still follows the player from the counter to the bench', () => {
+  const pointers: number[] = []
+  const ink = {
+    setDepth() {
+      return this
+    },
+    setPosition() {
+      return this
+    },
+    clear() {
+      return this
+    },
+    fillStyle() {
+      return this
+    },
+    fillRect() {
+      return this
+    },
+    fillCircle() {
+      return this
+    },
+    fillEllipse() {
+      return this
+    },
+    lineStyle() {
+      return this
+    },
+    lineBetween() {
+      return this
+    },
+    strokeCircle() {
+      return this
+    },
+    fillTriangle(x: number) {
+      pointers.push(x)
+      return this
+    },
+  }
+  const scene = { add: { graphics: () => ink } }
+  const draw = atmosphere(scene as unknown as Parameters<typeof atmosphere>[0])
+  const dark = tick(begun(), night)
+  const moved = walk(dark, 'bench')
+  expect(moved.tick).toBe(dark.tick)
+  draw(dark, false)
+  draw(moved, false)
+  expect(pointers).toHaveLength(2)
+  expect(pointers[1]).toBeGreaterThan(pointers[0])
 })
