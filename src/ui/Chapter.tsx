@@ -1,3 +1,10 @@
+import { characterArt } from '../square/characters/assets'
+import { CourtVisit, Ferry } from './Courts'
+import { isCourt, isPier } from '../sim/courts'
+import { StreetVisit } from './StreetVisit'
+import { isStop } from '../sim/streets'
+import { StoryOffers, Stories, Tale } from '../tales/Stories'
+import { Inventory, Character } from './Notebook'
 import { RecipeBook } from './RecipeBook'
 import { Guide } from './Guide'
 import { AfterVisit, Terrace, QuietBench } from './Routines'
@@ -8,7 +15,7 @@ import { calendar } from '../sim/calendar'
 import { GrowingUp, FamilyRoom } from './GrowingUp'
 import { Company } from './People'
 import { Workshop } from './Workshop'
-import { Improvements } from './Improvements'
+import { Shopfront, Merchant, Improvements } from './Improvements'
 import { Shore } from './Land'
 import { Breakfasts } from './Breakfasts'
 import { Canal } from './Canal'
@@ -25,6 +32,9 @@ import { Icon } from './Icons'
 
 function Page({ w }: { w: World }) {
   const target = nearby(w)
+  if (isCourt(w.panel)) return <CourtVisit w={w} id={w.panel} />
+  if (isPier(w.panel)) return <Ferry w={w} pier={w.panel} />
+  if (isStop(w.panel)) return <StreetVisit w={w} where={w.panel} />
   switch (w.panel) {
     case 'intro':
     case 'ask':
@@ -74,6 +84,10 @@ function Page({ w }: { w: World }) {
           </div>
         </>
       )
+    case 'tale':
+      return <Tale w={w} />
+    case 'stories':
+      return <Stories w={w} />
     case 'visit':
       return <AfterVisit w={w} />
     case 'terrace':
@@ -89,6 +103,19 @@ function Page({ w }: { w: World }) {
       return <Supper w={w} />
     case 'shore':
       return <Shore w={w} />
+    case 'quay':
+      return (
+        <>
+          <Merchant w={w} />
+          <button className="soft" onClick={() => panel('')}>
+            Walk on
+          </button>
+        </>
+      )
+    case 'joinery':
+    case 'roastery':
+    case 'noodleHouse':
+      return <Shopfront w={w} id={w.panel} />
     case 'bindery':
     case 'allotment':
     case 'landing':
@@ -121,6 +148,10 @@ function Page({ w }: { w: World }) {
       return <Counter w={w} />
     case 'plan':
       return <Plan w={w} />
+    case 'inventory':
+      return <Inventory w={w} />
+    case 'character':
+      return <Character w={w} />
     case 'guide':
       return <Guide w={w} />
     case 'recipes':
@@ -179,7 +210,7 @@ export function Chapter({ w }: { w: World }) {
           onError={(e) => {
             e.currentTarget.hidden = true
           }}
-          src={lakeside ? '/art/lotus.webp' : '/art/supper.webp'}
+          src={lakeside ? characterArt('lotus') : characterArt('supper')}
           alt={
             lakeside
               ? 'Grandma offers a brimming bowl of lotus seeds on a bench beneath the willows.'
@@ -188,16 +219,17 @@ export function Chapter({ w }: { w: World }) {
         />
       )}
       <article
-        key={w.panel}
+        key={w.panel + (w.town?.tales.active?.page ?? '')}
         role="dialog"
         aria-label="Courtyard"
         className={'sheet page-' + w.panel}
       >
-        {!introduction && (
+        {!introduction && w.panel !== 'tale' && (
           <button className="cross" onClick={back} aria-label="Back">
             <Icon name="close" />
           </button>
         )}
+        {w.town && <StoryOffers w={w} />}
         <Page w={w} />
       </article>
     </div>

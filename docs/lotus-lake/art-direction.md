@@ -1,5 +1,15 @@
 # Courtyard illustration notes
 
+## Current art direction
+
+Lotus Porcelain uses celadon tiles on the simplified Lantern Court roofline, warm sandstone, coral curtains and porcelain pots. The regular game uses Three.js at 49° and the fallback uses matching renders. The player chose First Shift at work and Linen & Tea around town after reviewing the [ten modern wardrobes](character-studies.md). The underlying models, their sprite sheets, character icons and scenes share these outfits.
+
+Run `pnpm art` with local Chrome installed to render the maps, cast sheets, food, scenery, story pictures and wardrobe comparisons from the geometry. Use `pnpm art wardrobes` to rebuild all wardrobe-specific sheets and scenes. For a partial rebuild use `pnpm art menu home characters/counter characters/counter-town`. The studio entry point is [scripts/studio/index.ts](../../scripts/studio/index.ts). The court visit illustrations now use the actual town locations.
+
+## Earlier painted studies
+
+The prompts below are a record of the previous 2D direction. Their image paths now point to replacement renders.
+
 These are original prototype illustrations made with the built-in imagegen tool. Character designs are working proposals for a fictional family. No illustrations establish real names, family likenesses or family recipes. Saved as WebP for local delivery. The artwork stays still while the game draws movement and changing objects separately.
 
 ## Courtyard
@@ -154,3 +164,17 @@ Asset [menu atlas](../../public/art/menu.webp). Original sixteen-cell illustrati
 ## Interactive work surfaces
 
 The pastry, breakfast and packing lessons use inline SVG drawn in [Craft](../../src/ui/Craft.tsx), [Breakfasts](../../src/ui/Breakfasts.tsx) and [Dish](../../src/ui/Dish.tsx). The labels and cloth covers on the pear jars follow the saved step. The notebook and tickets reuse the wrapped jar. The packaging and pear motif are proposals for the fictional courtyard. The [lotus tab icon](../../public/lotus.svg) is also local SVG.
+
+## Market lane
+
+The [new street](../../public/art/market.webp) takes the summer canal painting as its style and camera reference. Three shopfronts above a clear strip of paving face the water. The [map](../../src/maps/market.json) starts at world x = 1920. A [four-person sheet](../../public/art/shopkeepers.webp) in the style of the existing neighbors gives the joiner, restaurateur, coffee roaster and boat merchant their own silhouettes. The [produce boat](../../public/art/market-boat.webp) is a separate transparent sprite so it can depart. All three were generated with the built-in imagegen tool and encoded locally as WebP.
+
+One painting serves all four seasons on this street. In [market.ts](../../src/game/market.ts), garlands follow the calendar and the player's choice. They grow denser on gathering days and light up after dusk. The same preferences apply on the other two maps. The kitchen and market illustrations show fictional shop scenes.
+
+## The connected town
+
+The [summer painting](../../public/art/lotus-town.webp) was created for this game using the built-in imagegen tool. Its three repaints use it as their reference so the four seasons share the same path and door coordinates. Compare [autumn](../../public/art/lotus-town-autumn.webp), [winter](../../public/art/lotus-town-winter.webp) and [spring](../../public/art/lotus-town-spring.webp). The [ten hosts](../../public/art/villagers.webp) were generated using the existing shopkeepers as a style reference. All five assets were encoded locally as WebP. The host sheet uses five columns and two rows, with the frame order recorded in [map.ts](../../src/sim/map.ts).
+
+The second outdoor painting combines the three [finalists](map-studies.md) in one overhead layout. The tailor, brewer and cinema share the courtyard study. The ferry and dining scenes use the other two studies. The built-in imagegen tool also produced a transparent [moon gate](../../public/art/moon-gate.webp) and [passenger skiff](../../public/art/passenger-skiff.webp).
+
+Breakfast now faces the ferry steps. The camphor anchors the center, with the cinema to the north. The stone bridge and the Long Table span the canal. [Village rendering](../../src/game/village.ts) draws people, the trading boat, weather and festival lights. [Waterfront rendering](../../src/game/waterfront.ts) draws the crossing, courtyard passages, saved seat and the evening projection. The [map](../../src/ui/TownMap.tsx) marks the six new stops in gold and shows a dotted ferry line. See the [town walk](town-walk.md) for the routes.

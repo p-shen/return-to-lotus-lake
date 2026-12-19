@@ -1,3 +1,4 @@
+import { characterArt } from '../square/characters/assets'
 import { LocalSchedule } from './Routines'
 import { minute, night } from '../content'
 import { act, panel } from '../game/session'
@@ -20,13 +21,13 @@ export function Portrait({ frame }: { frame: number }) {
     <span aria-hidden="true" className="portrait">
       <img
         alt=""
-        src="/art/neighbors.webp"
+        src={characterArt('neighbors')}
         onError={(e) => {
           e.currentTarget.hidden = true
         }}
         style={{
           left: (-(frame % 4) * 400) / 3 + '%',
-          top: frame === 5 ? '-211%' : row ? '-180.56%' : 0,
+          top: row ? '-178%' : 0,
         }}
       />
     </span>

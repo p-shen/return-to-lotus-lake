@@ -85,7 +85,7 @@ test('a short staffed service covers its supplies and wage, including replacemen
 test('buying an optional shelf adds one batch slot and never changes eligibility to hire', () => {
   const w = { ...begun(), cash: 30 } satisfies World
   expect(spaces(w)).toBe(2)
-  const a = play(w, { type: 'shelf' })
+  const a = play(walk(w, 'supplier'), { type: 'panel', page: 'supplier' }, { type: 'shelf' })
   expect(a.cash).toBe(12)
   expect(spaces(a)).toBe(3)
   expect(a.helper).toEqual(w.helper)

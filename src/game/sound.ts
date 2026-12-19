@@ -1,6 +1,7 @@
+import { isStop, outdoors } from '../sim/streets'
+import { boatSite, boatEnd } from '../sim/map'
 import { calendar } from '../sim/calendar'
 import { minute } from '../content'
-import type Phaser from 'phaser'
 import type { World } from '../sim/model'
 import type { Settings } from './settings'
 import { makeTrack, sampleRate, type Track } from './score'
@@ -9,7 +10,11 @@ export { makeTrack, sampleRate } from './score'
 export function soundscape(w: World, settings: Settings, audible: boolean) {
   if (!audible) return { music: 0, water: 0, kitchen: 0, signal: 0, eaves: 0, dusk: 0 }
   const meal = ['supper', 'stool', 'meal', 'linger', 'table', 'family'].includes(w.panel)
-  const lake = meal ? 0.35 : Math.min(1, Math.max(0, (w.x - 330) / 400 + (290 - w.y) / 420))
+  const lake = meal
+    ? 0.35
+    : outdoors(w)
+      ? Math.max(0, 1 - Math.abs(w.y - 697) / 238)
+      : Math.min(1, Math.max(0, (w.x - 330) / 400 + (290 - w.y) / 420))
   const ambience = settings.ambience / 100
   const { rain, snow, season } = calendar(w)
   const evening = Math.min(1, Math.max(0, (w.tick / minute - 660) / 75))
@@ -31,13 +36,52 @@ export function lastCue(prior: World | undefined, w: World) {
     w.ledger.slice(prior.ledger.length).some((e) => e.kind === 'sale')
   )
     return 'bell'
+  if (
+    isStop(w.panel) &&
+    w.town?.memories[w.panel]?.day === w.day &&
+    prior.town?.memories[w.panel]?.day !== w.day
+  ) {
+    if (w.panel === 'pavilion') return 'brass'
+    if (w.panel === 'hill') return 'echo'
+    if (w.panel === 'teaIsle' || w.panel === 'cottage') return 'lid'
+    return 'knock'
+  }
+  if (w.town?.courts.ride && !prior.town?.courts.ride) return 'brass'
+  if (prior.town?.courts.ride && !w.town?.courts.ride) return 'echo'
+  if (w.town?.courts !== prior.town?.courts && w.town && prior.town) {
+    if (w.panel === 'gallery') return 'lid'
+    if (w.panel === 'screen') return 'echo'
+    if (w.panel === 'tailor' || w.panel === 'brewer') return 'knock'
+  }
+  const signal = w.town?.lane.call
+  if (
+    signal &&
+    w.tick < boatEnd &&
+    w.panel === boatSite(w) &&
+    (prior.panel !== w.panel || prior.town?.lane.call?.day !== signal.day)
+  )
+    return signal.choice === 0 ? 'knock' : 'call'
+  const scene = w.town?.tales.active
+  if (scene && scene.page !== prior.town?.tales.active?.page) {
+    const { arc, beat, page, detail } = scene
+    if (arc === 'gate' && !beat && !page) return 'knock'
+    if (arc === 'bowl' && beat === 1 && page) return 'lid'
+    if (arc === 'ferry' && beat === 5 && page >= 3 && page <= 14) return 'brass'
+    if (arc === 'film') {
+      if (beat === 1 && page === 2 && detail === 1) return 'call'
+      if (beat === 3 && page === 1) return 'call'
+      if (beat === 3 && page === 2 && detail === 2) return 'echo'
+      if (beat === 4 && page === 2)
+        return w.town?.tales.film.ending === 1 ? 'call' : detail > 3 ? 'knock' : 'echo'
+    }
+  }
   if (prior.town?.craft.jobs.some((j) => j.ready <= w.tick)) return 'workshop'
   if (prior.jobs.length && w.jobs.length < prior.jobs.length) return 'lid'
   return null
 }
 
 type Mix = ReturnType<typeof soundscape>
-export function createSound(manager: Phaser.Sound.WebAudioSoundManager) {
+export function createSound(manager: { context: AudioContext; destination: AudioNode }) {
   const ctx = manager.context
   const loops = new Map<Track, AudioBufferSourceNode>()
   const buffers = new Map<Track, AudioBuffer>()

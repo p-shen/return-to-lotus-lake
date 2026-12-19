@@ -3,7 +3,7 @@ import { closeBooks } from '../src/sim/economy'
 import { forecast } from '../src/sim/forecast'
 import { busy } from '../src/sim/production'
 import { step, type World } from '../src/sim/world'
-import { counter, learn, summer } from './next'
+import { fit, counter, learn, summer } from './next'
 import { play, reload, walk } from './play'
 
 // Each route starts with the same migrated supper save. This isolates the effect
@@ -30,7 +30,7 @@ function prepare({ day, food, limit, price }: (typeof menus)[number]) {
     { type: 'buy', item: 'coffee', count: 2 },
     { type: 'buy', item: 'noodleKit', count: 1 },
   )
-  w = play(walk(cart, 'counter'), { type: 'shelf' })
+  w = fit(cart, 'shelf')
   w =
     day % 2
       ? play(w, { type: 'train', drink: 'coffee' }, { type: 'batch', method: 'tuanzi' })

@@ -1,3 +1,5 @@
+import { recoverFooting } from './sim/streets'
+import { oldDoor } from './sim/oldStreet'
 import Dexie, { type Table } from 'dexie'
 import { z } from 'zod'
 import { worldSchema, type World } from './sim/model'
@@ -27,6 +29,18 @@ export function decode(raw: string | undefined): Snapshot | null {
     ) {
       data.version = 2
       data.world.town = null
+    }
+    if (data?.version === 2 && data.world?.town && !Object.hasOwn(data.world.town, 'courts')) {
+      const at = oldDoor(data.world.x, data.world.y)
+      if (at) Object.assign(data.world, at)
+    } else if (
+      data?.version === 2 &&
+      data.world?.town &&
+      Number.isFinite(data.world.x) &&
+      Number.isFinite(data.world.y)
+    ) {
+      const at = recoverFooting(data.world)
+      if (at) Object.assign(data.world, at)
     }
     const parsed = envelope.safeParse(data)
     return parsed.success ? parsed.data : null

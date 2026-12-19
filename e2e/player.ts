@@ -13,7 +13,8 @@ export function player(page: Page) {
       garden: [813, 230],
       supplier: [95, 361],
       counter: [219, 242],
-      bench: [640, 135],
+      // Seat at map y=146, projected at the default 49° camera angle.
+      bench: [640, 190],
     }[place]
     await canvas.click({ position: { x: (box.width * x) / 960, y: (box.height * y) / 540 } })
     await expect(page.getByRole('dialog')).toBeVisible({ timeout: 11000 })

@@ -1,3 +1,4 @@
+import { AtSupper } from '../tales/Gate'
 import { act, panel } from '../game/session'
 import { familyTable, lanterns, time } from '../content'
 import { memories } from '../keepsakes'
@@ -208,7 +209,10 @@ export function Table({ w }: { w: World }) {
       </p>
       <h2>{home ? 'An extra bowl' : gatherings[season]}</h2>
       {plan.joined ? (
-        <AtTheTable w={w} meal={tableMemory(w, plan.place)!} home={home} />
+        <>
+          <AtTheTable w={w} meal={tableMemory(w, plan.place)!} home={home} />
+          {!home && <AtSupper w={w} />}
+        </>
       ) : (
         <>
           <p>

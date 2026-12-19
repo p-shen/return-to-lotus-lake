@@ -190,7 +190,7 @@ const stands = {
 export function meetingSpot(w: World, who: Person) {
   const location = whereabouts(w, who)
   const [x, y] = stands[location]
-  return { x, y, location }
+  return { x, y, location } as const
 }
 
 export function cookSpot(w: World) {

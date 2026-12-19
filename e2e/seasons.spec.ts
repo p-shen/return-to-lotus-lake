@@ -12,7 +12,7 @@ test('seasonal views arrive on demand, keep their landmarks and return to the or
   })
   const { explore, go, across, leave, rest } = neighbors(page)
   const { visit } = player(page)
-  await explore()
+  await explore('/?view=flat')
   expect(requested.filter((s) => /-(winter|spring|autumn)/.test(s))).toEqual([])
   for (const season of ['autumn', 'winter', 'spring', 'summer']) {
     for (let i = 0; i < 8; i++) await rest()

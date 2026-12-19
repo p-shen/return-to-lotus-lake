@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Stories from the canal · Return to Lotus Lake</title>
+    <style>
+      :root {
+        --ink: #223d36;
+        --muted: #626961;
+        --paper: #faf7ef;
+        --red: #9c4026;
+        --rule: #dad7c9;
+        --green: #195449;
+        --gold: #f5dfac;
+        --serif: Georgia, 'Songti SC', serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-padding-top: 86px;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.53 system-ui,
+          sans-serif;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      .download,
+      select {
+        cursor: pointer;
+        border: 1px solid var(--rule);
+        background: #fffdf7;
+        padding: 9px 15px;
+        border-radius: 22px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      button:hover,
+      .download:hover,
+      select:hover {
+        border-color: var(--green);
+        background: #e2ece1;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 3px solid #be7121;
+        outline-offset: 3px;
+      }
+      .primary {
+        background: var(--green);
+        color: white;
+        border-color: transparent;
+      }
+      .primary:hover {
+        background: #0a3a32;
+      }
+      svg {
+        vertical-align: middle;
+        flex: none;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        background: #fffdf8f7;
+        z-index: 9;
+        border-bottom: 1px solid var(--rule);
+      }
+      .bar,
+      .wrap {
+        width: min(1120px, 93%);
+        margin: auto;
+      }
+      .bar,
+      .actions,
+      .brand,
+      .reviewer,
+      .faces,
+      .vote {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .bar {
+        min-height: 65px;
+        justify-content: space-between;
+        padding: 10px 0;
+      }
+      .brand {
+        font: bold 20px var(--serif);
+        letter-spacing: -0.5px;
+      }
+      .brand svg {
+        color: var(--red);
+        width: 34px;
+        height: 34px;
+      }
+      .hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        margin: 25px auto 34px;
+        border-radius: 16px;
+        color: #fff7de;
+        background: #134e46;
+        padding: clamp(25px, 4vw, 54px);
+      }
+      .hero:before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+          linear-gradient(90deg, #103b35 1%, #113d37f5 22%, #113d37bb 43%, transparent 70%),
+          url('../../public/art/canal.webp') center 64% / cover;
+      }
+      .eyebrow,
+      h3,
+      .tag,
+      summary {
+        font-size: 12px;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: 1.65px;
+        color: var(--red);
+      }
+      .hero .eyebrow {
+        color: var(--gold);
+      }
+      h1,
+      h2,
+      .hook,
+      .title {
+        font: normal clamp(34px, 4vw, 53px)/1.07 var(--serif);
+        letter-spacing: -1.6px;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(44px, 5.5vw, 72px);
+        margin: 17px 0 19px;
+        line-height: 0.98;
+      }
+      .hero p {
+        max-width: 390px;
+        margin: 0;
+        font-size: 16px;
+        color: #fffbec;
+        text-shadow: 0 1px 4px #132d25;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 250px minmax(0, 1fr);
+        gap: clamp(30px, 6vw, 85px);
+        align-items: start;
+      }
+      aside {
+        position: sticky;
+        top: 94px;
+        font-size: 14px;
+      }
+      nav {
+        margin: 12px 0 25px;
+      }
+      nav a {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 12px 9px;
+        border-bottom: 1px solid var(--rule);
+        font-weight: 650;
+      }
+      nav a:hover,
+      nav a.current {
+        background: #e7eddf;
+        border-radius: 7px;
+        color: #134c3b;
+      }
+      nav b {
+        color: var(--red);
+        font: italic 20px var(--serif);
+      }
+      nav small {
+        display: block;
+        font-weight: 450;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+      aside p,
+      details {
+        color: var(--muted);
+        margin: 9px 0 17px;
+      }
+      aside .actions {
+        margin-top: 16px;
+      }
+      aside details {
+        font-size: 13px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      article {
+        min-width: 0;
+        padding-right: 14px;
+      }
+      section {
+        margin: 0 0 50px;
+        padding-bottom: 45px;
+        border-bottom: 1px solid #c5bfae;
+      }
+      h2 {
+        margin: 10px 0 14px;
+      }
+      h3 {
+        margin: 30px 0 3px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      h3:after {
+        content: '';
+        height: 1px;
+        background: var(--rule);
+        flex: 1;
+      }
+      .line {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 45px;
+        gap: 6px 14px;
+        align-items: start;
+        margin: 0 -4px;
+        padding: 8px 4px;
+        border-radius: 7px;
+      }
+      .line:hover {
+        background: #f2ecdc;
+      }
+      .line p {
+        margin: 0;
+        font: 19px/1.61 var(--serif);
+        color: #2b3b32;
+      }
+      .line .hook {
+        font: italic 24px/1.38 var(--serif);
+        letter-spacing: -0.3px;
+        color: var(--green);
+      }
+      .line .info,
+      .line .cast,
+      .line .question,
+      .line .reward {
+        font:
+          16px/1.58 system-ui,
+          sans-serif;
+      }
+      .line .info {
+        color: #535c52;
+        font-size: 15px;
+      }
+      .line .quote {
+        padding: 4px 0 4px 18px;
+        border-left: 3px solid #cf9053;
+        color: #834124;
+        font-style: italic;
+      }
+      .line .reward,
+      .line .question {
+        border-radius: 9px;
+        padding: 15px 18px;
+        background: #e5ecdf;
+        color: #1b4b40;
+      }
+      .line .question {
+        background: #f5e8cc;
+        color: #663e25;
+      }
+      .line strong {
+        color: var(--green);
+      }
+      .line .question strong {
+        color: inherit;
+      }
+      .faces {
+        gap: 0;
+        float: left;
+        margin: 5px 17px 0 0;
+        flex-wrap: nowrap;
+      }
+      .face {
+        border-radius: 100%;
+        display: inline-block;
+        width: 61px;
+        height: 61px;
+        background: #f5e2b6 url('../../public/art/townspeople.webp') var(--x) 0/550% auto no-repeat;
+        border: 2px solid #fffaf0;
+        box-shadow: 0 0 0 1px #cbb792;
+      }
+      .face + .face {
+        margin-left: -8px;
+      }
+      .neighbor {
+        background-image: url('../../public/art/neighbors.webp');
+        background-color: #cce0da;
+      }
+      .one {
+        --x: 4.3%;
+      }
+      .two {
+        --x: 34.8%;
+      }
+      .three {
+        --x: 65.3%;
+      }
+      .four {
+        --x: 95.8%;
+      }
+      .art {
+        height: 185px;
+        border-radius: 12px;
+        background-position: center 65%;
+        background-size: cover;
+        margin-bottom: 27px;
+      }
+      .vote {
+        justify-content: space-between;
+        margin-top: 18px;
+        padding-right: 50px;
+        font-weight: 650;
+        font-size: 14px;
+      }
+      .comment {
+        border-color: transparent;
+        background: transparent;
+        color: #72786c;
+        padding: 8px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-height: 39px;
+      }
+      .comment.has {
+        background: var(--gold);
+        color: #84411c;
+      }
+      .editor,
+      .note {
+        grid-column: 1/-1;
+        border: 1px solid var(--rule);
+        background: #fffdf7;
+        border-radius: 12px;
+        margin-right: 55px;
+        padding: 15px;
+        overflow-wrap: anywhere;
+        font-size: 15px;
+      }
+      .note {
+        background: #fff3cf;
+        white-space: pre-wrap;
+      }
+      .note button {
+        float: right;
+        margin-left: 8px;
+        padding: 4px 11px;
+      }
+      .editor textarea {
+        width: 100%;
+        resize: vertical;
+        min-height: 85px;
+        margin: 8px 0;
+        border: 1px solid #989989;
+        border-radius: 7px;
+        padding: 9px;
+        background: white;
+        font-size: 16px;
+      }
+      .excerpt {
+        font: italic 16px/1.4 var(--serif);
+        color: #734625;
+        margin-bottom: 8px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #toast {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 12;
+        background: #183e36;
+        color: white;
+        border-radius: 14px;
+        box-shadow: 0 3px 21px #102f2444;
+        padding: 12px 22px;
+        width: max-content;
+        max-width: 94vw;
+      }
+      #toast:empty {
+        display: none;
+      }
+      dialog {
+        width: min(90%, 675px);
+        max-height: 80vh;
+        border: 1px solid var(--rule);
+        border-radius: 15px;
+        background: var(--paper);
+        color: var(--ink);
+        padding: 25px;
+      }
+      dialog::backdrop {
+        background: #15333199;
+      }
+      dialog pre {
+        white-space: pre-wrap;
+        font:
+          15px/1.6 system-ui,
+          sans-serif;
+        overflow-wrap: anywhere;
+        user-select: all;
+      }
+      dialog .actions {
+        position: sticky;
+        top: -25px;
+        padding: 12px 0;
+        background: var(--paper);
+      }
+      @media (max-width: 900px) {
+        .layout {
+          display: block;
+        }
+        aside {
+          position: static;
+          margin-bottom: 25px;
+        }
+        nav {
+          display: flex;
+          overflow: auto;
+          gap: 5px;
+          margin-bottom: 8px;
+        }
+        nav a {
+          flex: none;
+          border: 1px solid var(--rule);
+          border-radius: 8px;
+        }
+        nav small {
+          display: none;
+        }
+        article {
+          padding: 0;
+        }
+        aside .actions,
+        aside details {
+          display: none;
+        }
+        .hero:before {
+          background:
+            linear-gradient(90deg, #103b35f5, #103b35b0 53%, #103b3511),
+            url('../../public/art/canal.webp') center / cover;
+        }
+        .brand {
+          font-size: 18px;
+        }
+        .bar {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 675px) {
+        .brand {
+          font-size: 16px;
+        }
+        .brand svg {
+          width: 26px;
+          height: 26px;
+        }
+        .bar {
+          justify-content: center;
+          flex-direction: column;
+        }
+        html {
+          scroll-padding-top: 112px;
+        }
+        .bar .actions {
+          gap: 5px;
+        }
+        .bar button {
+          font-size: 12px;
+          padding: 6px 11px;
+        }
+        .hero {
+          margin: 12px auto 22px;
+        }
+        .hero p {
+          font-size: 14px;
+        }
+        .hero:before {
+          background:
+            linear-gradient(0deg, #0a302def, #0d3d3759),
+            url('../../public/art/canal.webp') center / cover;
+        }
+        .line p {
+          font-size: 18px;
+        }
+        .line {
+          grid-template-columns: minmax(0, 1fr) 35px;
+          gap: 6px;
+        }
+        .editor,
+        .note {
+          margin: 0;
+        }
+        .vote {
+          padding: 0;
+        }
+        .art {
+          height: 140px;
+        }
+        .faces {
+          float: none;
+          margin: 0 0 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a href="#top" class="brand"
+          ><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2">
+            <path
+              d="M20 30Q6 19 20 4Q34 19 20 30ZM20 30Q5 32 3 12Q12 13 14 17M20 30Q35 32 37 12Q28 13 26 17M7 34H33"
+            /></svg
+          >Return to Lotus Lake</a
+        >
+        <div class="actions">
+          <button id="review">Notes · 0</button><button class="copy">Copy notes</button
+          ><button class="primary share" hidden>Save for chat</button>
+        </div>
+      </div>
+    </header>
+    <main id="top" class="wrap">
+      <div class="hero">
+        <div class="eyebrow">Town stories &nbsp; / &nbsp; Draft 01</div>
+        <h1>Stories from<br />the canal</h1>
+        <p>Breakfast is in good hands. Who do you go looking for when you take off the apron?</p>
+      </div>
+      <div class="layout">
+        <aside>
+          <div class="eyebrow">Choose a thread</div>
+          <nav aria-label="Story index">
+            <a href="#film"
+              ><b>01</b><span>One Laugh Too Soon<small>Comedy · The assistant</small></span></a
+            >
+            <a href="#ferry"
+              ><b>02</b><span>Ferry to a Field<small>Mystery · The bookbinder</small></span></a
+            >
+            <a href="#bowl"
+              ><b>03</b><span>The First Bowl<small>Family · The regular</small></span></a
+            >
+            <a href="#weave"
+              ><b>✳</b><span>How they meet<small>Finale & plot decisions</small></span></a
+            >
+          </nav>
+          <div class="eyebrow">In the margins</div>
+          <p>
+            Click a speech bubble to comment on a passage. Select a phrase first to quote it. Pick a
+            role for each story at the end of its chapter.
+          </p>
+          <p id="storage">
+            Notes stay in this browser. Copy them into our chat or download them from Notes.
+          </p>
+          <details>
+            <summary>Story boundaries</summary>
+            All new dialogue, incidents, local customs and rewards are fictional proposals. The
+            family dishes come from your descriptions. The existing cast keeps its role names. All
+            three stories work as friends, with no partner or child required.
+          </details>
+          <div class="actions"><button class="downloadNotes">Download notes</button></div>
+        </aside>
+        <article>
+          <section id="film" data-title="One Laugh Too Soon">
+            <div class="eyebrow">
+              01 &nbsp; / &nbsp; A lakeside comedy &nbsp; · &nbsp; Summer light
+            </div>
+            <h2>One Laugh Too Soon</h2>
+            <p class="hook">
+              Every time the assistant shows her comedy, Grandma laughs a full five seconds before
+              the joke. On the third showing, so does half the town.
+            </p>
+            <p class="cast">
+              <span class="faces" aria-hidden="true"
+                ><i class="face three"></i><i class="face two"></i></span
+              ><strong>The assistant</strong> wants to direct a film of her own.
+              <strong>Grandma</strong> has an excellent ear for trouble. You’re the only person in
+              town who hasn’t seen the ending.
+            </p>
+            <p class="info">
+              <strong>Already in play</strong> · The assistant has screened an old village reel and
+              promised a comedy. Finish her three evening visits at the bookbindery. Everything from
+              the next scene onward is proposed.
+            </p>
+            <h3>1 &nbsp; The wrong laugh</h3>
+            <p>
+              After 17:00, a strip of film sticks out of the bindery door. Inside, the assistant is
+              running the same five seconds against a sheet. A pompous clerk lifts a lid. A duck
+              steps out. She stops the reel.
+            </p>
+            <p class="quote">
+              “Here. Here is where a person should laugh. Your grandma’s already had to put her cup
+              down by the time we get to here.”
+            </p>
+            <p>
+              She’s planned her first short around a surprise ending. Now she’s afraid she can’t
+              even tell when an audience is looking at the screen. She hands you a pencil. At the
+              next show, face the crowd.
+            </p>
+            <h3>2 &nbsp; Watch the watchers</h3>
+            <p>
+              Choose a seat at the landing. From a boat you spot Grandma turning her head toward the
+              bank. From shore you see three children crouch below the sheet. Either clue leads
+              behind the screen, where a small audience has assembled around a basin, a ladle and a
+              very serious girl in wet shoes.
+            </p>
+            <p>
+              It’s a silent print. The children have been making the sound effects. Five seconds
+              before the duck appears, the girl takes a huge breath to quack. Grandma can see her
+              silhouette through the sheet. Tonight the whole front row took a breath with her.
+            </p>
+            <p class="quote">
+              Grandma wipes her eyes. “She’s been holding that breath since Tuesday.”
+            </p>
+            <h3>3 &nbsp; A rehearsal with the stove off</h3>
+            <p>
+              Next morning, meet Grandma at the bridge before 09:00 or catch her at the bench later.
+              She offers to introduce the children. At the closed courtyard, play three sounds in
+              any order by tapping a basket latch, a steamer lid and a spoon. The assistant sketches
+              a scene to fit your rhythm. Let the children demonstrate if you’d rather listen.
+            </p>
+            <p>
+              The girl refuses to stand behind the sheet again. She wants a credit. The assistant
+              writes her name first, then asks you where the audience should sit.
+            </p>
+            <h3>4 &nbsp; Choose the premiere</h3>
+            <p>
+              <strong>Face the water.</strong> Hide the cast until the last frame. The film shows a
+              breakfast basket making its own way across the bridge. Your three sounds play in the
+              order you chose. A sneeze gives the game away. The basket rises on six bare feet and
+              takes a bow. Future screenings begin with a guessing game.
+            </p>
+            <p>
+              <strong>Turn the chairs around.</strong> Seat the audience between screen and
+              performers. Halfway through, the girl hands Grandma the duck call. The assistant
+              leaves the camera running as the entire front row changes seats. At later screenings
+              you can take a turn making a sound beside a neighbor.
+            </p>
+            <p class="reward">
+              <strong>Unlock · Night shows at the landing.</strong> A reel icon appears on free
+              evenings after 17:00. Replay the short or invite a friend for a 20-minute outing. The
+              assistant hosts on her own time. If she’s working, the reel waits. The child’s name
+              stays above the title in either cut.
+            </p>
+            <p class="question">
+              <strong>Director’s call</strong> · Should the assistant keep a perfect shot of the
+              basket, or leave in the moment everyone turns to look at the girl? Which ending would
+              you want to revisit?
+            </p>
+          </section>
+          <section id="ferry" data-title="Ferry to a Field">
+            <div
+              class="art"
+              style="background-image: url('../../public/art/canal-autumn.webp')"
+              role="img"
+              aria-label="The canal in autumn"
+            ></div>
+            <div class="eyebrow">
+              02 &nbsp; / &nbsp; A walking mystery &nbsp; · &nbsp; Autumn waterline
+            </div>
+            <h2>Ferry to a Field</h2>
+            <p class="hook">
+              The school has returned the bookbinder’s ferry book with a correction in red pencil.
+              Someone has drawn a landing in the middle of a vegetable patch.
+            </p>
+            <p class="cast">
+              <span class="faces" aria-hidden="true"
+                ><i class="face neighbor two"></i><i class="face neighbor one"></i></span
+              ><strong>The boatwright</strong> learned to read a shoreline before she learned to
+              read a clock. <strong>The bookbinder</strong> thinks his father invented a stop to
+              excuse a late arrival. <strong>The supplier</strong> says he can still hear the bell.
+            </p>
+            <p class="info">
+              <strong>Already in play</strong> · Finish the bookbinder’s three friendship visits.
+              Either opening page works. His ferry slips, the boatwright’s launch and the supplier’s
+              school map are existing threads. The red correction starts a new one.
+            </p>
+            <h3>1 &nbsp; A fare of one shoe</h3>
+            <p>
+              Open the book at the bindery before noon. If you chose the dusk foldout, the running
+              figure of the bookbinder’s father now has one red shoe. If you chose the breakfast
+              basket, a child has slipped a paper shoe inside it. On the sole is a ticket number.
+            </p>
+            <p>
+              The matching slip reads “Upper Landing. One passenger. Paid in full.” The fare box
+              contains the drawing of a shoe. The bookbinder has a whole drawer of these. He’s kept
+              them out of the book because he thought they were jokes.
+            </p>
+            <p class="quote">
+              “My father said he missed the ferry because he had to run the ferry. I was six. I
+              thought all fathers talked like that.”
+            </p>
+            <h3>2 &nbsp; Walk a boat’s length</h3>
+            <p>
+              Meet the boatwright at the landing another morning. “Two landings, one boat,” she
+              says, passing you a knotted cord. “Find out how wide it was.” Two marks appear on your
+              map. Trace the paired grooves in the step at the lotus bank and measure the two
+              grooves under the allotment gate, in either order.
+            </p>
+            <p>
+              In autumn you can reach the bottom step on foot. At high water the boatwright holds a
+              rubbing from last autumn against the marks still visible at the top. Slide the
+              drawings together. The grooves match perfectly. “Well,” she says, coiling her cord,
+              “that’s the first boat I’ve ever measured with wheels.”
+            </p>
+            <h3>3 &nbsp; Two planks and a bell</h3>
+            <p>
+              Show the supplier the width of the tracks. He rolls his cart between your marks. A
+              perfect fit. One wet summer the footpath flooded between the ferry steps and the
+              school. The children could wade it, if they took off their shoes. The smallest ones
+              couldn’t. So the older pupils laid two planks across a handcart, tied on a bell and
+              hauled the little ones through the shallows.
+            </p>
+            <p>
+              The supplier brings out a tin of little brass shoes cut from a broken gong. The driver
+              hung one on a nail for each child aboard, then took one down for each ride home. “A
+              pair still hanging there meant two little stragglers.” The bookbinder’s father was the
+              school caretaker. He pulled the last cart every afternoon. Some days he missed his own
+              boat.
+            </p>
+            <p class="quote">
+              The bookbinder turns a ticket over. “I used to sit up waiting to hear him come in.” He
+              puts it down. “I wish he’d just told me.”
+            </p>
+            <h3>4 &nbsp; Who gets to tell it?</h3>
+            <p>
+              <strong>Take the school along.</strong> Ask the kids to lead a dry-land crossing from
+              the garden. They ring the bell at every turn. The bookbinder follows at the back. When
+              they reach the bank he draws a little boy waiting behind a lit window on the map. The
+              children insist the route go all the way to his door.
+            </p>
+            <p>
+              <strong>Walk it together first.</strong> Let him keep the tickets for an evening. The
+              next morning he brings one new slip, marked “Two passengers.” Walk with him in
+              silence. At the last step he asks if you’ll help draw the way home. He sends the
+              school a clean map and keeps the original in his pocket.
+            </p>
+            <p class="reward">
+              <strong>Unlock · Upper Landing walk.</strong> Two optional map stops connect garden
+              and bank. Take the bell walk with a noisy school party or the quiet walk with a chosen
+              friend, according to your ending. The waterline reveals a different detail each
+              season. If the boatwright’s boat is finished, the picnic scene remembers its low seat
+              or dry basket nook.
+            </p>
+            <p class="question">
+              <strong>Whose story is this?</strong> · Would you keep the bookbinder’s mixed feelings
+              about his father, or let the boatwright and the children carry a lighter exploration
+              story?
+            </p>
+          </section>
+          <section id="bowl" data-title="The First Bowl">
+            <div
+              class="art"
+              style="background-image: url('../../public/art/courtyard-winter.webp')"
+              role="img"
+              aria-label="The breakfast courtyard in winter"
+            ></div>
+            <div class="eyebrow">
+              03 &nbsp; / &nbsp; A family breakfast &nbsp; · &nbsp; Winter steam
+            </div>
+            <h2>The First Bowl</h2>
+            <p class="hook">
+              A child walks into the courtyard carrying an empty basket and asks how much it costs
+              to be the first customer.
+            </p>
+            <p class="cast">
+              <span class="faces" aria-hidden="true"
+                ><i class="face four"></i><i class="face neighbor three"></i></span
+              ><strong>The household regular</strong> knows the preferences of everyone under her
+              roof. <strong>Her youngest</strong> has been keeping count of who eats when.
+              <strong>The morning cook</strong> is looking for a good question to open her class.
+            </p>
+            <p class="info">
+              <strong>Already in play</strong> · Finish the regular’s basket visits at the landing
+              after 17:00. Keep the handle or blue lining you helped mend. Her usual breakfast and
+              occasional three-portion promise still stand. The visit from her youngest is new.
+            </p>
+            <h3>1 &nbsp; The price of being first</h3>
+            <p>
+              The child arrives before your next morning opening. The little basket has a row of
+              chalk marks on the bottom. Five days, five drawings of a bowl, five crosses through
+              the steam. You explain that the first place in line is free.
+            </p>
+            <p class="quote">
+              “Good. Could you save it for my mum? She’s always first here. I meant first at home.”
+            </p>
+            <p>
+              Watch the family collect breakfast. She leaves with the bag, doubles back for
+              someone’s forgotten tea, then gives a corner of her own tuanzi to the youngest. The
+              child carefully adds a sixth cross.
+            </p>
+            <h3>2 &nbsp; A class of one</h3>
+            <p>
+              At the bindery before 14:00 the cook is planning a lesson on carrying hot food. She
+              demonstrates a snug lid. The child shakes their head. A thicker wrap. Another shake.
+              Finally the cook sits down beside the basket and asks how long the walk takes.
+            </p>
+            <p class="quote">
+              “Four minutes. Then she cuts everything up for us. Then somebody needs a spoon. Then
+              she washes the pot.”
+            </p>
+            <p>
+              Visit the regular that evening. She catches you trying to find out her favorite
+              breakfast without asking her. “Flat noodles. Beef piled on one side. And I want to sit
+              where I can watch the boats.” The child erases every chalk mark with a wet thumb.
+            </p>
+            <h3>3 &nbsp; A seat by the water</h3>
+            <p>
+              Learn the existing noodle method if you haven’t yet. The notebook points to the
+              supplier for a noodle kit, then to the counter. Assemble one batch of three with
+              stewed beef and light, non-spicy beef-bone broth. If a batch is ready, use it. The
+              cook can make it on a paid assignment if trained.
+            </p>
+            <p>
+              Choose a morning. A preview shows
+              <strong>3 ready → 1 for the table → 2 left to sell</strong> for a fresh batch. Only a
+              free portion can be shared. No kit today? The child keeps the invitation. The scene
+              can happen before opening, on a day off, or while someone covers.
+            </p>
+            <h3>4 &nbsp; The spoon</h3>
+            <p>
+              <strong>Set a table for everyone.</strong> The family arrives carrying their own
+              breakfasts. The child gives out spoons. Somebody drops one. Every face turns toward
+              Mum. She takes an enormous mouthful of noodles. After a long second, the oldest gets
+              up to find a clean spoon. The courtyard erupts.
+            </p>
+            <p>
+              <strong>Give her the window seat alone.</strong> The family eats a few tables away. A
+              spoon hits the paving. Her hand goes up out of habit. The child waves her back down.
+              She eats slowly enough to watch the same boat come all the way back.
+            </p>
+            <p class="quote">
+              She tips the bowl to get the last of the broth. “Tomorrow, could you put the beef on
+              the other side? I want to turn my chair around.”
+            </p>
+            <p class="reward">
+              <strong>Unlock · First bowl mornings.</strong> Before service, share one available
+              dish with a neighbor in a ten-minute scene. Your choice leaves a long family bench or
+              a waterside chair as the regular’s favorite spot. The cook adds a page of seating
+              sketches to her class book. Shared food earns no coins and occupies no seat once the
+              visit ends.
+            </p>
+            <p class="question">
+              <strong>How much work feels right?</strong> · Keep the single portion as a meaningful
+              gift, or let the family bring the food and have the player arrange the seats? Would
+              you sit with her or give her a moment alone?
+            </p>
+          </section>
+          <section id="weave" data-title="How they meet">
+            <div class="eyebrow">04 &nbsp; / &nbsp; An optional ending</div>
+            <h2>The long way to supper</h2>
+            <p class="hook">
+              All three stories have ended. At the bridge, the youngest puts a tiny brass shoe on
+              the table. The assistant starts laughing before anyone has said a word.
+            </p>
+            <p>
+              <strong>My pick for the main story is Ferry to a Field.</strong> The clue can sit in a
+              familiar book for days before you notice it. Following it gives you a reason to cross
+              town, and the town remembers the route afterward. I’d put The First Bowl first in the
+              player’s path to teach sharing stock, then let the comedy run whenever the assistant
+              is free.
+            </p>
+            <p>
+              <strong>After any two endings</strong>, a handwritten invitation appears for the next
+              bridge gathering on day 7 or 8 of any season. Choose an extra scene after the ordinary
+              meal. Miss both days and the invitation carries over. Each finished story contributes
+              one detail, even if you finish the third in another year.
+            </p>
+            <p>
+              With the walk complete, a brass shoe holds down the corner of a paper map. With the
+              film complete, the assistant records everyone making the sound of the ferry in fog.
+              With breakfast complete, the regular gets first pick of the seats and the youngest
+              hands out spoons. If all three are present, the child taps a spoon against the shoe.
+              It sounds exactly like the old cart bell.
+            </p>
+            <p>
+              Grandma brings greens for the grass carp hotpot, or sets down extra chopsticks if you
+              chose another meal. There’s room for one more person if everyone slides along. She
+              looks at the space beside you, then walks straight past it. At the far end of the
+              table, her friends have been keeping her a place.
+            </p>
+            <p class="quote">
+              “You’ll have to come along tomorrow,” she calls down the table. “We’ve found a shorter
+              way.”
+            </p>
+            <p class="reward">
+              <strong>Unlock · A walk with Grandma.</strong> A new invitation on her morning map
+              lets you join the walking club. Your café can stay closed or work under paid cover. A
+              different neighbor leads each season. The final choice is whether to take the shortcut
+              or go the long way with her.
+            </p>
+            <h3>What carries across the stories</h3>
+            <p class="info">
+              <strong>From the game</strong> · The living handover, paid coverage, seasonal town,
+              existing neighbor projects and described family food preparations anchor these drafts.
+              The new family situations are invented for this fictional town. Role names stay open.
+            </p>
+            <p class="info">
+              <strong>Proposed rhythm</strong> · Borrow the pleasure of stumbling across a
+              friendship scene on a familiar route from Stardew Valley. A small map sketch and one
+              optional Character hint show the next place and time. Each numbered beat can happen on
+              a different day. Seasons set the mood. Any season works, missed scenes return, and the
+              clock pauses for dialogue. Only a visit with a displayed duration spends time.
+            </p>
+            <p class="info">
+              <strong>Keep it light</strong> · Each story can stand alone. No new currency, daily
+              checklist or required romance. The assistant hosts screenings off duty. A staff member
+              on duty can’t also join the outing. The film uses cold props, the walk uses no stock,
+              and the shared bowl comes from the café once.
+            </p>
+            <p class="question">
+              <strong>Plot decision</strong> · Which story deserves the most space? Keep the shared
+              supper, let the three endings stand separately, or suggest a different connection
+              here.
+            </p>
+          </section>
+        </article>
+      </div>
+    </main>
+    <dialog id="summary" aria-label="Review notes">
+      <div class="actions">
+        <button id="close">Close</button><button class="copy">Copy notes</button
+        ><button class="downloadNotes">Download notes</button
+        ><button class="share primary" hidden>Save for chat</button>
+      </div>
+      <pre></pre>
+    </dialog>
+    <div role="status" id="toast"></div>
+    <script>
+      const $ = (s) => document.querySelector(s)
+      const all = (s) => [...document.querySelectorAll(s)]
+      const key = 'lotus.story-review.v1'
+      const local = location.origin === 'http://127.0.0.1:4182'
+      let state = { votes: {}, notes: {} }
+      let stored = true,
+        timer
+      const sections = all('article section')
+      const blocks = new Map()
+      try {
+        const saved = JSON.parse(localStorage.getItem(key))
+        if (saved?.notes && saved?.votes) state = saved
+      } catch {
+        stored = false
+      }
+      function message(text) {
+        const output = $('#summary').open ? $('#dialogStatus') : $('#toast')
+        clearTimeout(timer)
+        $('#toast').textContent = ''
+        $('#dialogStatus').textContent = ''
+        output.textContent = text
+        timer = setTimeout(() => (output.textContent = ''), 6500)
+      }
+      function guidance() {
+        $('#storage').textContent =
+          (stored
+            ? 'Saved in this browser as you type. '
+            : 'Browser storage unavailable. Copy notes before leaving. ') +
+          (local
+            ? '“Save for chat” writes a local copy. Return to our conversation and say “read my notes” after saving.'
+            : 'Copy your notes into our chat or download them from Notes.')
+      }
+      function update() {
+        let count = 0
+        for (const [id, { toggle }] of blocks) {
+          const has = !!state.notes[id]?.text?.trim()
+          toggle.classList.toggle('has', has)
+          if (has) count++
+        }
+        $('#review').textContent = 'Notes · ' + count
+      }
+      function persist() {
+        try {
+          localStorage.setItem(key, JSON.stringify(state))
+        } catch {
+          stored = false
+          guidance()
+          message('Storage is unavailable. Copy or download your notes before leaving.')
+        }
+        update()
+      }
+      function el(tag, name, text) {
+        const n = document.createElement(tag)
+        n.className = name
+        n.textContent = text || ''
+        return n
+      }
+      const summary = $('#summary')
+      summary.querySelector('.actions').after(el('div', '', ''))
+      summary.querySelector('.actions').nextSibling.id = 'dialogStatus'
+      if (local) all('.share').forEach((b) => (b.hidden = false))
+      guidance()
+      const bubble =
+        '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-7l-6 4v-4a3 3 0 0 1-2-3V6a3 3 0 0 1 3-3Z"/><path d="M8 9h8M8 13h5"/></svg>'
+      function excerpt(p) {
+        const s = window.getSelection()
+        return s && p.contains(s.anchorNode) && p.contains(s.focusNode) ? s.toString().trim() : ''
+      }
+      function annotate(p, id, title) {
+        const line = el('div', 'line')
+        line.id = id
+        p.before(line)
+        const toggle = el('button', 'comment')
+        toggle.innerHTML = bubble
+        toggle.title = 'Comment on this passage'
+        toggle.setAttribute('aria-label', 'Comment on ' + title + ' · ' + id)
+        line.append(p, toggle)
+        blocks.set(id, { p, toggle, title })
+        let selected = ''
+        toggle.onpointerdown = () => {
+          selected = excerpt(p)
+        }
+        toggle.onclick = () => {
+          edit(selected || excerpt(p))
+          selected = ''
+        }
+        function render() {
+          line.querySelector('.editor,.note')?.remove()
+          toggle.setAttribute('aria-expanded', 'false')
+          const note = state.notes[id]
+          if (!note?.text?.trim()) return
+          const card = el('div', 'note')
+          const change = el('button', '', 'Edit')
+          change.onclick = () => edit('')
+          card.append(change)
+          if (note.quote) card.append(el('div', 'excerpt', '“' + note.quote + '”'))
+          card.append(document.createTextNode(note.text))
+          line.append(card)
+        }
+        function edit(quote) {
+          if (line.querySelector('textarea')) {
+            line.querySelector('textarea').focus()
+            return
+          }
+          const before = state.notes[id]
+          let anchor = quote || before?.quote || ''
+          line.querySelector('.note')?.remove()
+          const editor = el('div', 'editor')
+          const label = el('label', 'tag', 'Your note · ' + id)
+          const input = el('textarea')
+          input.id = 'note-' + id
+          label.htmlFor = input.id
+          input.placeholder = 'What would you keep, change or explore?'
+          input.value = before?.text || ''
+          const actions = el('div', 'actions')
+          const done = el('button', 'primary', 'Done'),
+            cancel = el('button', '', 'Cancel'),
+            remove = el('button', '', 'Delete')
+          const save = () => {
+            if (input.value.trim()) state.notes[id] = { text: input.value, quote: anchor }
+            else delete state.notes[id]
+            persist()
+          }
+          input.oninput = save
+          const end = () => {
+            persist()
+            render()
+            toggle.focus({ preventScroll: true })
+          }
+          done.onclick = () => {
+            save()
+            end()
+          }
+          cancel.onclick = () => {
+            if (before) state.notes[id] = before
+            else delete state.notes[id]
+            end()
+          }
+          remove.onclick = () => {
+            if (confirm('Delete this note?')) {
+              delete state.notes[id]
+              end()
+            }
+          }
+          input.onkeydown = (e) => {
+            if (e.key === 'Escape') cancel.click()
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) done.click()
+          }
+          actions.append(done, cancel)
+          if (before) actions.append(remove)
+          editor.append(label)
+          if (anchor) editor.append(el('div', 'excerpt', '“' + anchor + '”'))
+          editor.append(input, actions)
+          line.append(editor)
+          toggle.setAttribute('aria-expanded', 'true')
+          input.focus({ preventScroll: true })
+          editor.scrollIntoView({ block: 'nearest' })
+        }
+        render()
+      }
+      for (const s of sections) {
+        const title = s.dataset.title
+        s.querySelectorAll('p').forEach((p, i) => annotate(p, s.id + '-' + (i + 1), title))
+        const vote = el('label', 'vote', s.id === 'weave' ? 'Shared finale' : 'Role in the game')
+        const selector = el('select')
+        const choices =
+          s.id === 'weave'
+            ? ['Keep the supper', 'Separate endings', 'Try another link']
+            : ['Main plot', 'Side story', 'Rework', 'Set aside']
+        selector.add(new Option('Undecided', ''))
+        choices.forEach((t) => selector.add(new Option(t, t)))
+        selector.value = state.votes[s.id] || ''
+        selector.onchange = () => {
+          state.votes[s.id] = selector.value
+          persist()
+        }
+        vote.append(selector)
+        s.append(vote)
+      }
+      update()
+      function report() {
+        const lines = ['# Return to Lotus Lake · Town story review · Draft 01']
+        for (const s of sections) {
+          lines.push('', '## ' + s.dataset.title + ' — ' + (state.votes[s.id] || 'Undecided'))
+          for (const [id, b] of blocks) {
+            const note = state.notes[id]
+            if (!s.contains(b.p) || !note?.text?.trim()) continue
+            lines.push(
+              '',
+              '[' + id + '] “' + (note.quote || b.p.textContent.trim()) + '”',
+              note.text.trim(),
+            )
+          }
+        }
+        return lines.join('\n') + '\n'
+      }
+      function show() {
+        $('dialog pre').textContent = report()
+        if (!summary.open) summary.showModal()
+      }
+      $('#review').onclick = show
+      $('#close').onclick = () => summary.close()
+      all('.copy').forEach(
+        (btn) =>
+          (btn.onclick = async () => {
+            try {
+              await navigator.clipboard.writeText(report())
+              message('Copied. Paste your review into our chat.')
+            } catch {
+              show()
+              const r = document.createRange()
+              r.selectNodeContents($('dialog pre'))
+              getSelection().removeAllRanges()
+              getSelection().addRange(r)
+              message('Press Ctrl+C or ⌘C to copy the selected notes.')
+            }
+          }),
+      )
+      all('.downloadNotes').forEach(
+        (btn) =>
+          (btn.onclick = () => {
+            const link = el('a')
+            link.href = URL.createObjectURL(
+              new Blob([report()], { type: 'text/markdown;charset=utf-8' }),
+            )
+            link.download = 'lotus-story-notes.md'
+            link.click()
+            setTimeout(() => URL.revokeObjectURL(link.href), 5000)
+          }),
+      )
+      all('.share').forEach(
+        (btn) =>
+          (btn.onclick = async () => {
+            if (!Object.values(state.votes).some(Boolean) && !Object.keys(state.notes).length) {
+              message('Add a note or choose a story role first.')
+              return
+            }
+            try {
+              const r = await fetch('/notes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=UTF-8', 'X-Lotus-Review': '1' },
+                body: report(),
+              })
+              if (!r.ok) throw Error()
+              message('Saved in this workspace. Tell me “read my notes” in chat.')
+            } catch {
+              message('Could not save to the workspace. Copy or download your notes instead.')
+            }
+          }),
+      )
+      function highlight() {
+        const s =
+          sections.filter((n) => n.getBoundingClientRect().top < innerHeight * 0.36).pop() ||
+          sections[0]
+        all('nav a').forEach((a) => a.classList.toggle('current', a.hash === '#' + s.id))
+      }
+      addEventListener('scroll', highlight, { passive: true })
+      highlight()
+    </script>
+  </body>
+</html>

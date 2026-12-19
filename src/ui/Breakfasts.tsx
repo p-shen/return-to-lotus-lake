@@ -86,8 +86,8 @@ function Worktop({ method, stage }: { method: Special; stage: number }) {
   } as const
   return (
     <svg viewBox="0 0 340 168" aria-hidden="true" className="worktop">
-      <rect width="340" height="168" rx="18" fill="#c5894e" />
-      <rect x="4" y="4" width="332" height="155" rx="16" fill="#f3cc8b" />
+      <rect width="340" height="168" rx="18" fill="#187d79" />
+      <rect x="4" y="4" width="332" height="155" rx="16" fill="#ffebbb" />
       {[18, 54, 90, 126].map((y) => (
         <path
           key={y}

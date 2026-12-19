@@ -8,7 +8,7 @@ export const memories = [
       'The baby is wide awake. Outside the window a boat is edging up to the landing. A small hand catches your sleeve.',
     choices: ['Hum the ferry tune', 'Tap a rhythm on the sill'],
     answers: [
-      'You hum the three notes that drift in from the ferry. Halfway through the second round, one fist opens against your apron.',
+      'You hum the three notes that drift in from the ferry. Halfway through the second round, one fist opens against your chest.',
       'Two quick taps and a slow one. A heel answers from inside the blanket. You do it again, just to be sure.',
     ],
     walks: [

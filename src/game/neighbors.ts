@@ -1,8 +1,8 @@
+import { characterArt } from '../square/characters/assets'
 import type Phaser from 'phaser'
 import type { World } from '../sim/model'
 import { cookSpot, meetingSpot, residents } from '../sim/people'
 
-// The source has a small gap at y=520 between two runs of four figures.
 export function neighbors(scene: Phaser.Scene) {
   let asked = false
   let latest: World
@@ -10,7 +10,7 @@ export function neighbors(scene: Phaser.Scene) {
   function create() {
     const atlas = scene.textures.get('neighbors')
     for (let i = 0; i < 8; i++) {
-      atlas.add(i, 0, (i % 4) * 384, i < 4 ? 0 : 520, 384, i < 4 ? 520 : 504)
+      atlas.add(i, 0, (i % 4) * 384, i < 4 ? 0 : 512, 384, 512)
     }
     const people = residents.map((who, i) => {
       const shadow = scene.add.ellipse(0, 0, 38, 8, 0x41251d, 0.28)
@@ -43,7 +43,7 @@ export function neighbors(scene: Phaser.Scene) {
       asked = true
       if (scene.textures.exists('neighbors')) return create()
       scene.load.once('filecomplete-image-neighbors', create)
-      scene.load.image('neighbors', '/art/neighbors.webp')
+      scene.load.image('neighbors', characterArt('neighbors'))
       scene.load.start()
     }
   }

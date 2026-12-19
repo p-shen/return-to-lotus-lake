@@ -1,0 +1,358 @@
+main:has(> .cast-room) {
+  display: block;
+  height: auto;
+}
+.cast-room {
+  --pine: #126563;
+  --leaf: #187d79;
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 50% 18%, #fffcf2, transparent 68%), #f2ecda;
+  color: #214440;
+  padding: 0 4vw 3rem;
+  font-size: clamp(15px, 1.09vw, 18px);
+}
+.cast-inner {
+  max-width: 1440px;
+  margin: auto;
+}
+.cast-bar,
+.cast-heading,
+.cast-title,
+.cast-foot,
+.cast-row,
+.cast-tools,
+.cast-bar a,
+.cast-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+.cast-bar,
+.cast-heading,
+.cast-title,
+.cast-row {
+  justify-content: space-between;
+}
+.cast-bar {
+  padding: 1em 0;
+  border-bottom: 1px solid #c6cabb;
+}
+.cast-bar a {
+  font-weight: 850;
+  color: #125e5b;
+}
+.cast-bar a:first-child {
+  font: 700 1.32em Lora;
+}
+.cast-bar a:hover {
+  text-decoration: underline;
+}
+.cast-bar img {
+  width: 1.9em;
+}
+.cast-heading {
+  padding: clamp(1.35em, 3.2vw, 3.2em) 0 1.6em;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.cast-heading small {
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9c493b;
+  font-size: 0.77em;
+}
+.cast-room h1 {
+  font-size: clamp(2.1em, 3.48vw, 3.6em);
+  margin: 0.12em 0;
+  color: #153e39;
+  letter-spacing: -0.04em;
+}
+.cast-room h2 {
+  font-size: clamp(1.18em, 1.76vw, 1.65em);
+  margin: 0;
+  padding: 0;
+  color: #143e39;
+  letter-spacing: -0.02em;
+}
+.cast-room :is(button, p) {
+  font-size: 1em;
+}
+.cast-room p {
+  color: #4c605a;
+}
+.cast-switch {
+  border-radius: 2em;
+  padding: 0.21em;
+  background: #dce6d9;
+  gap: 0;
+}
+.cast-room .cast-switch button {
+  background: transparent;
+  color: var(--pine);
+  box-shadow: none;
+  min-height: 2.4em;
+  border: none;
+  padding: 0.5em 0.96em;
+  white-space: nowrap;
+}
+.cast-room .cast-switch button[aria-pressed='true'] {
+  background: var(--pine);
+  color: white;
+}
+.cast-room .cast-switch button[aria-pressed='false']:hover {
+  background: #c7d7c4;
+}
+.cast-cards {
+  display: grid;
+  gap: 1.25em;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cast-cards article {
+  overflow: hidden;
+  border-radius: 1.4em;
+  background: #fffdf5;
+  border: 1px solid #d9c7a3;
+  box-shadow:
+    0 4px 1px #dacfad77,
+    0 10px 26px #49361c09;
+  display: flex;
+  flex-direction: column;
+}
+.cast-room .cast-image {
+  display: block;
+  position: relative;
+  border: none;
+  width: 100%;
+  background: #fffbda;
+  aspect-ratio: 1200/684;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.cast-image:focus-visible {
+  outline-offset: -5px;
+}
+.cast-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cast-image span {
+  position: absolute;
+  left: 0.8em;
+  top: 0.8em;
+  font-weight: 900;
+  color: #763a2e;
+  background: #fffcf1;
+  border: 1px solid #dacaac;
+  border-radius: 50%;
+  padding: 0.52em;
+  font-size: 0.85em;
+}
+.cast-room .cast-image:hover img {
+  transform: scale(1.035);
+}
+.cast-cards section {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  border-top: 1px solid #eadaba;
+  padding: 1.15em 1.3em 1.4em;
+}
+.cast-cards p {
+  margin: 0.6em 0 1.32em;
+  line-height: 1.49;
+  flex: 1;
+}
+.cast-row b {
+  font-variant-numeric: tabular-nums;
+  color: #895035;
+}
+.cast-room .cast-heart {
+  flex: none;
+  width: 2.46em;
+  height: 2.46em;
+  min-height: 0;
+  border-radius: 50%;
+  padding: 0.51em;
+  background: #ffefe6;
+  color: #ac424b;
+  border: 1px solid #edbeb1;
+  box-shadow: none;
+}
+.cast-room .cast-heart:hover {
+  background: #ffd6c7;
+  color: #8e1f37;
+}
+.cast-heart svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  width: 100%;
+}
+.cast-heart[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.cast-foot {
+  margin: 1.85em 0;
+  gap: 1.5em;
+  flex-wrap: wrap;
+}
+.cast-room details {
+  padding: 1em 0;
+  border-top: 1px solid #c6cabb;
+}
+.cast-room summary {
+  font-weight: 800;
+  color: var(--pine);
+  cursor: pointer;
+}
+.cast-room details p {
+  margin: 0.7em 0;
+}
+.cast-room table {
+  width: 100%;
+  max-width: 50em;
+  text-align: center;
+}
+.cast-room :is(td, th) {
+  padding: 0.42em 0.25em;
+  border-bottom: 1px solid #d7d8c8;
+}
+.cast-room :is(td, th):first-child {
+  text-align: left;
+}
+.cast-room dialog {
+  margin: auto;
+  width: min(96vw, max(63vw, 87dvh), 1090px);
+  max-height: 96dvh;
+  border-radius: 1.35em;
+  background: #fffdf5;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+.cast-room dialog::backdrop {
+  background: #082e2bd6;
+}
+.cast-room dialog .cast-bar {
+  padding: 0.78em 1.18em;
+}
+.cast-room dialog canvas {
+  width: 100%;
+  aspect-ratio: 1.84;
+  max-height: max(37dvh, calc(96dvh - 19em));
+  cursor: grab;
+  touch-action: none;
+}
+.cast-room dialog canvas:active {
+  cursor: grabbing;
+}
+.cast-tools {
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 0.72em;
+  border-bottom: 1px solid #e7d7b9;
+}
+@media (max-width: 940px) {
+  .cast-room {
+    padding: 0 2vw 2em;
+  }
+  .cast-cards {
+    gap: 0.56em;
+  }
+  .cast-cards section {
+    padding: 0.85em;
+  }
+  .cast-room button {
+    font-size: 0.92em;
+  }
+  .cast-room h2 {
+    font-size: 1.19em;
+  }
+}
+@media (max-width: 730px) {
+  .cast-room {
+    padding: 0 4vw 2em;
+  }
+  .cast-cards {
+    grid-template-columns: 1fr;
+    gap: 1.45em;
+  }
+  .cast-bar {
+    font-size: 0.85em;
+  }
+  .cast-room h2 {
+    font-size: 1.36em;
+  }
+  .cast-bar a:first-child {
+    font-size: 1.1em;
+  }
+  .cast-room dialog .cast-bar {
+    padding: 0.62em;
+  }
+  .cast-room dialog button {
+    padding: 0.65em;
+  }
+  .cast-room dialog canvas {
+    aspect-ratio: 1.36;
+  }
+  .cast-room dialog p {
+    text-align: center;
+    max-width: 9em;
+  }
+  .cast-foot {
+    gap: 1em;
+  }
+}
+
+.cast-tools .cast-play {
+  color: var(--pine);
+  font-weight: 850;
+  padding: 0.44em 0.18em;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.cast-tools .cast-play:hover {
+  color: #9c493b;
+}
+@media (max-width: 820px) {
+  .cast-tools .cast-play {
+    font-size: 0.92em;
+  }
+}
+
+.cast-apply {
+  background: #eff3e6;
+}
+.cast-apply button[aria-pressed='true'] {
+  background: #fdf8e7;
+  color: #135a58;
+}
+@media (max-width: 730px) {
+  .cast-room dialog {
+    width: 96vw;
+  }
+  .cast-apply {
+    padding: 0.65em 0.38em;
+    gap: 0.45em;
+    font-size: 0.94em;
+  }
+}
+
+.cast-room button.cast-pick {
+  display: inline;
+  padding: 0 0.15em;
+  min-height: 0;
+  color: var(--pine);
+  background: none;
+  box-shadow: none;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+}
+.cast-room button.cast-pick:hover {
+  background: transparent;
+  color: #9c493b;
+}

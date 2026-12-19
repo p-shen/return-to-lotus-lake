@@ -3,7 +3,7 @@ import { minute } from '../src/content'
 import { decode } from '../src/save'
 import { destination } from '../src/sim/map'
 import { apply, waitFor } from '../src/sim/world'
-import { counter, summer, visit } from './next'
+import { fit, counter, summer, visit } from './next'
 import { play, reload, restock, staffed, steam, tick, walk } from './play'
 import { tomorrow } from './friends'
 
@@ -100,7 +100,7 @@ test('on a wet day Grandma takes tea under the eaves, or at the table if the awn
     choice: 'second',
   })
   expect(reload(indoors).town?.visiting).toBe('grandma')
-  const covered = lunch(play(wet, { type: 'install', key: 'canopy' }))
+  const covered = lunch(fit(wet, 'canopy'))
   expect(covered.message).toContain('tables')
   const seated = play(
     walk(covered, 'terrace'),

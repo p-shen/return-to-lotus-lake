@@ -1,6 +1,6 @@
 import { drinks, commissionFee, methods, shelfCost, night, countLabel } from '../content'
-import { act } from '../game/session'
-import { canRecover, spendable } from '../sim/economy'
+import { act, followGuide } from '../game/session'
+import { canRecover } from '../sim/economy'
 import { capacity } from '../sim/equipment'
 import { spaces, holds, canWrap } from '../sim/production'
 import type { World } from '../sim/model'
@@ -84,14 +84,18 @@ export function Shelf({ w }: { w: World }) {
       </p>
       {!w.shelf && (
         <>
-          <p>An extra slot holds one more batch. You can hire without it.</p>
-          <button
-            className="soft"
-            disabled={spendable(w) < shelfCost || w.tick === night}
-            onClick={() => act({ type: 'shelf' })}
-          >
-            Add shelf space · {shelfCost} coins
-          </button>
+          <p>One more batch slot · {shelfCost} coins. Optional for hiring.</p>
+          {w.town?.lane.order === 'shelf' ? (
+            <b>Paid · ready tomorrow</b>
+          ) : (
+            <button
+              className="soft"
+              disabled={!!w.service || w.tick === night}
+              onClick={() => followGuide(w.town ? 'joinery' : 'supplier')}
+            >
+              {w.town ? 'Visit Uncle He at the joinery' : 'Ask the supplier about shelving'}
+            </button>
+          )}
         </>
       )}
     </details>

@@ -3,7 +3,7 @@ import { player } from './player'
 
 test('a missing map explains the problem and retry can load the game', async ({ page }) => {
   await page.route('**/art/courtyard.webp', (route) => route.abort())
-  await page.goto('/')
+  await page.goto('/?view=flat')
   await expect(page.getByRole('alert')).toContainText('courtyard')
   await page.unroute('**/art/courtyard.webp')
   await page.getByRole('button', { name: /Retry/ }).click()

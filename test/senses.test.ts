@@ -52,23 +52,33 @@ test('a bell follows the change of receipt once, never the rendering of an exist
   expect(lastCue(paid, play(paid, { type: 'rest' }))).toBeNull()
 })
 
-test.each(['water', 'kitchen', 'music', 'bell', 'lid', 'eaves', 'dusk', 'workshop'] as const)(
-  'the original %s track is audible, finite and has headroom',
-  (name) => {
-    const samples = makeTrack(name)
-    expect(samples.length).toBeGreaterThan(sampleRate * 0.2)
-    let peak = 0,
-      sum = 0
-    for (const x of samples) {
-      peak = Math.max(peak, Math.abs(x))
-      sum += x * x
-    }
-    expect(peak).toBeLessThan(0.92)
-    expect(Math.sqrt(sum / samples.length)).toBeGreaterThan(0.003)
-    expect(Math.abs(samples[0])).toBeLessThan(0.001)
-    expect(Math.abs(samples.at(-1)!)).toBeLessThan(0.001)
-  },
-)
+test.each([
+  'water',
+  'kitchen',
+  'music',
+  'bell',
+  'lid',
+  'eaves',
+  'dusk',
+  'workshop',
+  'knock',
+  'brass',
+  'call',
+  'echo',
+] as const)('the original %s track is audible, finite and has headroom', (name) => {
+  const samples = makeTrack(name)
+  expect(samples.length).toBeGreaterThan(sampleRate * 0.2)
+  let peak = 0,
+    sum = 0
+  for (const x of samples) {
+    peak = Math.max(peak, Math.abs(x))
+    sum += x * x
+  }
+  expect(peak).toBeLessThan(0.92)
+  expect(Math.sqrt(sum / samples.length)).toBeGreaterThan(0.003)
+  expect(Math.abs(samples[0])).toBeLessThan(0.001)
+  expect(Math.abs(samples.at(-1)!)).toBeLessThan(0.001)
+})
 
 test('a relaxed day uses the same ticks at half speed and keeps the pause rule', () => {
   const clock = createClock()

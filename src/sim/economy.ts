@@ -32,15 +32,19 @@ export function buy(w: World, item: Supply, count: number): World {
   }
 }
 
-export type EconomyAction =
-  { type: 'install'; key: Fixture } | { type: 'commission' | 'prepare' | 'collect' | 'shelf' }
+export type EconomyAction = { type: 'commission' | 'prepare' | 'collect' | 'shelf' }
 
-export function improve(w: World, key?: Fixture): World {
+export function improve(w: World, key?: Fixture, tomorrow = false): World {
   const { price, name } = key
     ? fixtures[key]
     : { name: 'Extra preparation shelf', price: shelfCost }
   if (w.tick >= night || spendable(w) < price || (key ? missing(w, key) : w.shelf)) return w
-  const town = key && w.town ? { ...w.town, improvements: [...w.town.improvements, key] } : w.town
+  const town =
+    tomorrow && w.town
+      ? { ...w.town, lane: { ...w.town.lane, order: key ?? ('shelf' as const) } }
+      : key && w.town
+        ? { ...w.town, improvements: [...w.town.improvements, key] }
+        : w.town
   const entry: Entry = {
     key: (key ?? 'shelf') + '/' + w.next,
     day: w.day,
@@ -55,11 +59,15 @@ export function improve(w: World, key?: Fixture): World {
   return {
     ...w,
     town,
-    shelf: !key || w.shelf,
+    shelf: (!tomorrow && !key) || w.shelf,
     cash: w.cash - price,
     next: w.next + 1,
     ledger: [...w.ledger, entry],
-    message: key ? name + ' installed.' : 'One more batch will fit on the shelf.',
+    message: tomorrow
+      ? name + ' will be ready tomorrow.'
+      : key
+        ? name + ' installed.'
+        : 'One more batch will fit on the shelf.',
   }
 }
 

@@ -2,7 +2,7 @@
 
 A single-player browser game about taking over Grandma’s breakfast courtyard in a fictional Chinese lakeside town. Grow scallions, sell the morning’s food and teach a neighbor to take the next shift. A bowl of fresh lotus seeds is waiting by the lake. After supper, follow the canal into four seasons of town life.
 
-![An assistant earns 15 coins for a household breakfast while the proprietor is by the lake with Grandma](docs/lotus-lake/screens/payment.webp)
+![The grandson and Grandma in First Shift aprons behind the green-roofed café](docs/lotus-lake/screens/porcelain-courtyard.webp)
 
 ## Play locally
 
@@ -16,16 +16,45 @@ pnpm dev
 Open the local URL Vite prints in a desktop browser. The game runs locally and stores progress in the current browser profile and origin. No account, external service or API key is needed.
 
 - **Walk** with WASD or arrows. Press E at a prompt, or click the counter, cart, bench or garden to walk there. Click paving to walk freely. Press **G** for a map of the places and people nearby. Choose a destination to walk there on the game clock.
-- **Start** by taking the apron, opening the breakfast counter and steaming four tuanzi. Wait for the batch, return to the counter and choose **Plan service**. Leave the usual prices and open for one hour. Accept, pack, brew and hand over the order. Waiting follows the same clock as walking.
+- **Character (C)** shows your next goal, a button to take you there and a checklist from taking the apron to exploring town. You can turn off the walking hint here. **Inventory (I)** shows what’s ready, reserved or cooking and how many portions your ingredients can make. Open either while walking to pause the clock.
+- **Start** by taking the apron, opening the breakfast counter and steaming four tuanzi. Wait for the batch, return to the counter and choose **Serve breakfast** for an hour at regular prices. Wait for a ticket, then accept, pack, brew and hand over the order. Choose **Plan service** to change prices, hours, portions or staffing.
 - **Experiment** by planting and watering the empty garden bed. Rest at Home, harvest and try a scallion bun. Click the guides, drag or press Enter. Next time, use Repeat or fold by hand. Check **Ledger → Recipe book** anywhere. The cart stocks flour, seeds and breakfast supplies.
 - **Delegate** after two services with a sale in each. Meet the assistant at the counter, teach drinks, prepare stock, reserve a shift on the chalkboard and visit the lakeside bench. Conversations pause the entire world. Leave the conversation to let the assistant work. Inspect the Ledger for the receipt.
 - **Come home** for supper after a paid order away and a visit with Grandma. You can take days off and continue playing after the meal. The extra shelf is optional.
 
 Use Escape to back out or pause. The pause button is always available during play, including dialogue. Change sound, reduced motion and the length of the day there. A full day lasts 24 or 48 active minutes. Pauses and inactive tabs cost no time. At 22:00 the day waits for you to go home.
 
+### Wardrobe and art direction
+
+The player wears **First Shift** at the breakfast courtyard and **Linen & Tea** in town. Grandma and the assistant wear their aprons at the counter. Leaving a paid shift in the assistant’s hands changes the player’s outfit independently.
+
+[Compare modern wardrobes](http://127.0.0.1:4173/?view=characters) for Grandma, the returning grandson and the assistant. The three finalists open first. Switch between the portrait and town cameras, choose **Inspect in 3D** and drag to rotate. The heart bookmarks a favorite. **Wear everywhere** overrides the two outfits on this browser. Choose **Use automatic outfits** to restore the work and town defaults. **Try in town** and **Play story** preview one look for that URL. Clothing is independent of saved progress. [View all ten](http://127.0.0.1:4173/?view=characters&all) or [read the ballots](docs/lotus-lake/character-studies.md).
+
+[Open the art viewer](http://127.0.0.1:4173/?view=3d&flavors) to compare ten designs. [Lotus Porcelain](docs/lotus-lake/asset-studies.md) opens first, with green tiles and Lantern Court’s simple roofline. Pick a thumbnail and **Walk the square**. Press **F** to reopen the gallery or **[** and **]** to change designs as you walk.
+
+**[Explore town](http://127.0.0.1:4173/?view=game&town)** uses the separate town preview save. **[Play story](http://127.0.0.1:4173/?view=game)** opens the main game and its existing save in 3D. Both links in the viewer carry over your selected art direction. Scroll to zoom. The story at `/` and the town at `/?town` default to 3D. Without WebGL 2 they use matching rendered backgrounds and sprites. Add `view=flat` to try that view directly.
+
+### Compare the elevated 3D camera
+
+[Try the 3D square](http://127.0.0.1:4173/?view=3d) or append `?view=3d` to your Vite address. Walk with WASD, arrows or a tap, press **C** to tilt, **R** to turn and **E** to talk. Scroll to zoom. This [WebGL 2 camera trial](docs/lotus-lake/town-walk.md#3d-camera-trial) runs separately from your save. Use **2D town** to try the fallback with the same cast.
+
+[Compare four levels of 3D art detail](http://127.0.0.1:4173/?view=3d&models) with the **Art detail** button. Choose a column for both trees and buildings or select each separately, then choose **Walk the square**. Press **L** to cycle through the four styles as you walk. The square starts with **Layered trees** and **Ornate buildings** at 49°. Choose **Default** to return to that combination.
+
+[Compare six pixel resolutions](http://127.0.0.1:4173/?view=3d&res=1080&compare) at the same camera angle. The monitor button opens the comparison wherever you stand. While walking, **1–6** switch between 360p, 540p, 720p, 1080p, 1440p and 2160p. **0** restores Auto. The actual render dimensions and current FPS appear beside the camera controls.
+
+### Walk through Lotus Lake
+
+[Start in Camphor Square](http://127.0.0.1:4173/?town) or add `?town` to the address printed by Vite. This preview has a separate save. In your main game choose **Home → Walk into town** after family supper. If you already opened the canal, press **V** or choose **Explore town**.
+
+![Camphor Square between the two moon gates](docs/lotus-lake/screens/town-square.webp)
+
+Walk west for breakfast or east along the shopfronts for the Long Table. Click a host or a doorway, or walk up and press **E**. **G** opens the [whole town map](docs/lotus-lake/town-walk.md). Hover or focus a pin to see the route, estimated minutes and who's there. Pick a pin to set off. WASD or the arrow keys take over at any time. At familiar destinations **V** switches to the close view and back.
+
+Look for the six gold pins. Fold a sheet in the **Drying yard** and see what happens to it at the **Open-air cinema** after 18:00. Taste a rice drink at the **Brew house**. Both neighbors open shortcuts. Ride the **North ferry** across to the wharf and walk east to **The Long Table**. Join a family for breakfast and come back for supper to see who saved you a seat. You can wait for lanterns at Home.
+
 ### Across the canal
 
-Choose **Home → Follow the canal** after supper to start the calendar on the same save. You can also keep playing in late summer. Once you’ve made the trip, **M** crosses between neighborhoods in three game minutes. The last crossing leaves at 21:57.
+Choose **Home → Follow the canal** after supper to start the calendar on the same save. You can also keep playing in late summer. Once you’ve made the trip, **M** connects the courtyard and Canal lane. Press **B** from either to visit Market lane. From the market, **B** leads to the canal and **M** takes you home. Each crossing takes three game minutes. The last crossing leaves at 21:57.
 
 - The allotment, lotus bank and seasonal shore paths feed the courtyard kitchen. Learn youtiao and flat beef noodles, process tea or roast coffee. Make pear preserves in the workshop, then bake tarts or offer sealed jars to afternoon ferry passengers. Pick one specialty alongside tuanzi, one bun, one tea and one coffee.
 - At the bookbindery, meet a cook who can learn a batch. Assign work from the ledger while you’re out. Buy up to ten units of a staple at the cart. Help the supplier draw his route to arrange optional morning deliveries. Check the bill or cancel at Home.
@@ -33,6 +62,18 @@ Choose **Home → Follow the canal** after supper to start the calendar on the s
 - Season days 7 and 8 bring afternoon customers and a shared meal at the bridge. Join either day. The neighbors gather again next year.
 
 ![Grandma on the bridge across the canal](docs/lotus-lake/screens/canal.webp)
+
+### Meet the market neighbors
+
+[Start on Market lane](http://127.0.0.1:4173/?market) or append `?market` to the Vite URL. The preview has its own save. Click a person or press **G** to pick a shop. Share lunch at Two Stools before 14:00 to meet a cook, hang lanterns at the joinery, or taste coffee at Copper Drum and find out what Bo brings downriver. **C** shows today’s mooring.
+
+The counter’s **Improvements** page gives directions and prices. Meet the maker and choose whether to fit something together or leave a key overnight. [Market lane](docs/lotus-lake/market-lane.md) covers the visits, early shelf, hours and save behavior.
+
+### Play the three town stories
+
+[Start the story preview](http://127.0.0.1:4173/?stories) on the compiled server, or append `?stories` to the Vite URL. This uses a separate save. You start on Summer 4 with the three introductions complete and rice noodles on the shelf. Choose **Walk to Breakfast counter → First where?** to meet the youngest. Press **T** between scenes for directions. **Pause → Restart story preview** lets you try another ending after confirmation.
+
+On your regular save, press **T** after following the canal. You can also open Town stories from Character or the map. Spend time with the household regular, assistant and bookbinder on three separate days each. A star on the map marks a scene you can start now. [The story guide](docs/lotus-lake/playing-the-stories.md) covers times, unlocks and the shared finale.
 
 ### Preview the later chapter
 
@@ -69,6 +110,14 @@ pnpm exec playwright install webkit firefox
 pnpm build
 pnpm exec playwright test --config playwright.engines.config.ts
 ```
+
+## Review town stories
+
+[Stories from the canal · Draft 02](docs/lotus-lake/town-stories-02.html) is the writing draft behind the three playable stories. It remains open for comments on the plots, endings, rewards and shared finale. No game progress is required. Open the HTML directly to annotate it and copy or download notes, or run `node scripts/story-review.mjs` and go to [the local review](http://127.0.0.1:4182/). The [standalone download](http://127.0.0.1:4182/town-stories.html) bundles the artwork.
+
+Comments and choices are local to the current browser and address. On the local review, **Save for chat** also writes a new Markdown snapshot in `.lotus-review/` in this workspace. Tell Codex to read the latest one. Nothing is sent to a remote service. Keep the same address when resuming. The [original draft](docs/lotus-lake/town-stories.html) is preserved at [Draft 01](http://127.0.0.1:4182/draft-01) with its own browser notes.
+
+Draft 02 gives players a part in each discovery. They cue a silent comedy, reconstruct a school journey and try to eat an interrupted breakfast. A kept appointment ties the stories back to Grandma’s retirement. Try each ending or compare both, then vote separately. Previewing a scene leaves the vote unchanged. Chrome checks covered all six branches, inline notes, separate draft storage, Markdown export, local snapshots and the standalone HTML.
 
 ## Design and code
 

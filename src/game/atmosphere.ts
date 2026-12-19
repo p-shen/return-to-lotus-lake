@@ -3,7 +3,7 @@ import { technique } from '../sim/equipment'
 import { minute } from '../content'
 import type { World } from '../sim/model'
 import { calendar } from '../sim/calendar'
-import { nearby, inTown } from '../sim/map'
+import { nearby, atMarket, inTown } from '../sim/map'
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n))
 export function light(tick: number) {
@@ -49,6 +49,10 @@ const markers = {
   landing: [1163, 345],
   bridge: [1440, 302],
   bank: [1664, 349],
+  joinery: [2105, 246],
+  noodleHouse: [2430, 246],
+  roastery: [2757, 246],
+  quay: [2142, 392],
 } as const
 // Only tick-driven decorative effects. The painted scene and its characters keep
 // their original proportions while changing light falls over the entire courtyard.
@@ -67,19 +71,25 @@ export function atmosphere(scene: Phaser.Scene) {
     const { phase, steam, season, weather, fireflies } = effects(w, reduced)
     const sky = light(w.tick)
     const canal = inTown(w)
-    const offset = canal ? 960 : 0
+    const market = atMarket(w)
+    const offset = market ? 1920 : canal ? 960 : 0
     wash.setPosition(offset, 0)
     ripples.setPosition(offset, 0)
     wash.clear()
     if (sky.gold > 0) wash.fillStyle(0xffab46, sky.gold).fillRect(0, 0, 960, 540)
     if (sky.night > 0) {
       wash.fillStyle(0x101b46, sky.night).fillRect(0, 0, 960, 540)
-      for (const [x, y] of canal
+      for (const [x, y] of market
         ? [
-            [111, 104],
-            [369, 102],
+            [385, 115],
+            [605, 115],
           ]
-        : lanterns) {
+        : canal
+          ? [
+              [111, 104],
+              [369, 102],
+            ]
+          : lanterns) {
         for (let r = 58; r > 6; r -= 8) {
           wash.fillStyle(0xffb334, 0.16 * sky.night).fillCircle(x, y, r)
         }
@@ -119,7 +129,7 @@ export function atmosphere(scene: Phaser.Scene) {
     ripples.clear()
     for (let i = 0; i < 36; i++) {
       const x = 423 + ((i * 109) % 455)
-      const y = (canal ? 378 : 18) + ((i * 283) % 92)
+      const y = (market ? 444 : canal ? 378 : 18) + ((i * 283) % 92)
       if (canal && (x < 580 || x > 725)) continue
       if ((x > 730 && x < 837 && y > 56) || (x < 529 && y > 55)) continue
       const b = (1 + Math.cos(phase * 1.47 + i * 7)) * 0.5
@@ -138,8 +148,8 @@ export function atmosphere(scene: Phaser.Scene) {
     }
     focus.clear()
     const site = nearby(w)
-    if (!w.panel && site) {
-      const [x, y] = markers[site.id]
+    if (!w.panel && site && site.id in markers) {
+      const [x, y] = markers[site.id as keyof typeof markers]
       const h = y + 2 * Math.sin(phase * 2.1)
       focus
         .fillStyle(0x2c422e, 0.85)

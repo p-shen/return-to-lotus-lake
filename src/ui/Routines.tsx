@@ -1,3 +1,4 @@
+import { characterArt } from '../square/characters/assets'
 import { minute, night } from '../content'
 import { act, panel } from '../game/session'
 import { allSites } from '../sim/map'
@@ -101,7 +102,7 @@ function face(who: Local) {
   return (
     <span className="portrait cast-face" aria-hidden="true">
       <img
-        src="/art/townspeople.webp"
+        src={characterArt('townspeople')}
         alt=""
         style={{
           left: (-(stories[who].frame % 4) * 400) / 3 + '%',

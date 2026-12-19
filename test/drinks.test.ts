@@ -6,7 +6,7 @@ import { closeBooks } from '../src/sim/economy'
 import { forecast } from '../src/sim/forecast'
 import { available, product } from '../src/sim/demand'
 import { play, reload, staffed, until, serve, steam, restock, begun } from './play'
-import { counter, summer, processBatch, visit } from './next'
+import { fit, counter, summer, processBatch, visit } from './next'
 
 function leaves() {
   const garden = play(visit(summer(), 'allotment'), { type: 'reap', plot: 'tea' })
@@ -87,7 +87,7 @@ test('the bought green lot supports two distinct roasts, exact stock, cancellati
   expect(apply(first, { type: 'drink', method: 'dawnRoast' })).toBe(first)
   const kitchen = counter(summer())
   expect(apply(kitchen, { type: 'train', drink: 'deepRoast' })).toBe(kitchen)
-  const w = play(kitchen, { type: 'install', key: 'roaster' })
+  const w = fit(kitchen, 'roaster')
   const one = play(processBatch(w, 'dawnRoast'), { type: 'wait' })
   const two = play(
     processBatch(one, 'deepRoast'),
@@ -117,12 +117,7 @@ test('reach estate espresso through service earnings and a grown green harvest, 
     const sales = until(staffed(day), (s) => !s.service)
     w = play(sales, { type: 'rest' })
   }
-  const equipped = play(
-    w,
-    { type: 'install', key: 'glasshouse' },
-    { type: 'install', key: 'roaster' },
-    { type: 'install', key: 'press' },
-  )
+  const equipped = fit(w, 'glasshouse', 'roaster', 'press')
   const water = play(
     visit(equipped, 'allotment'),
     { type: 'tend', plot: 'coffee' },

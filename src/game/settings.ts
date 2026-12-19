@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 const level = z.int().min(0).max(100)
 const prefs = z.strictObject({
+  hints: z.boolean().optional(),
   music: level,
   ambience: level,
   reduced: z.boolean(),
@@ -16,7 +17,7 @@ export function readSettings(raw: string | null, reduced: boolean): Settings {
   } catch {
     /* The system setting still applies if local preferences cannot be read. */
   }
-  return { music: 24, ambience: 55, reduced, pace: 1 }
+  return { hints: true, music: 24, ambience: 55, reduced, pace: 1 }
 }
 function loadPreferences() {
   let raw: string | null = null

@@ -1,7 +1,10 @@
+import { characterArt, outfit } from '../square/characters/assets'
+import { NotebookDock } from './Notebook'
 import { shopNotice } from '../game/notices'
 import { anyWork } from '../sim/processing'
 import { dateLabel } from '../sim/calendar'
-import { inTown } from '../sim/map'
+import { outdoors, neighborhood } from '../sim/streets'
+import { atMarket, inTown, closeSites, district } from '../sim/map'
 import { useGameFocus } from '../game/focus'
 import { invitation } from './Family'
 import { useEffect } from 'react'
@@ -15,11 +18,25 @@ import { Chapter } from './Chapter'
 import { Icon } from './Icons'
 import { Jobs, TicketCard, Wait } from './Cafe'
 
+const photos = Object.fromEntries(
+  ['supper', 'seasons', 'seasons-alternate', 'townspeople', 'shopkeepers', 'villagers'].map(
+    (name) => ['--cast-' + name, 'url(' + characterArt(name) + ')'],
+  ),
+) as React.CSSProperties
+
+const shiftPhotos = {
+  ...photos,
+  '--cast-player': 'url(' + characterArt('townspeople', outfit(true)) + ')',
+} as React.CSSProperties
+
 export function App() {
   useEffect(() => {
     let disposed = false
     let stop: (() => void) | undefined
-    void import('../view')
+    const miniature =
+      new URLSearchParams(location.search).get('view') !== 'flat' &&
+      !!document.createElement('canvas').getContext('webgl2')
+    void (miniature ? import('../square/play') : import('../view'))
       .then(({ start }) => {
         if (!disposed) stop = start()
       })
@@ -35,12 +52,14 @@ export function App() {
   useGameFocus(hud)
   const { world: w, ready, mode: state, unsaved } = hud
   const place = nearby(w)
-  if (!w.town && place?.id === 'bench') preload('/art/lotus.webp', { as: 'image' })
+  const streets = outdoors(w)
+  const ride = w.town?.courts.ride
+  if (!w.town && place?.id === 'bench') preload(characterArt('lotus'), { as: 'image' })
   if (
     (w.panel === 'home' && invitation(w)) ||
     ['supper', 'stool', 'meal', 'linger'].includes(w.panel)
   ) {
-    preload('/art/supper.webp', { as: 'image' })
+    preload(characterArt('supper'), { as: 'image' })
   }
   const active = ready && state === 'live'
   const service = !!w.service
@@ -49,7 +68,10 @@ export function App() {
   const owned = w.tickets.find((t) => t.actor === 'player')
   const atCounter = place?.id === 'counter'
   return (
-    <div className="game">
+    <div
+      style={district(w) === 'courtyard' ? shiftPhotos : photos}
+      className={streets ? 'game in-village' + (w.y > 902 ? ' at-south' : '') : 'game'}
+    >
       <div id="world" className="absolute inset-0" />
       {hud.failed ? (
         <div className="loading" role="alert">
@@ -68,6 +90,7 @@ export function App() {
           <div>
             <span>{dateLabel(w)}</span>
             <time>{time(w.tick)}</time>
+            {streets && <strong>{ride ? 'On the ferry' : neighborhood(w)}</strong>}
           </div>
         </div>
         <div className="tools">
@@ -76,14 +99,14 @@ export function App() {
             {w.cash}
           </div>
           {unsaved && <strong>Unsaved</strong>}
-          {active && !w.panel && (
+          {active && !w.panel && !ride && (
             <button
               className="hud guide-link"
               aria-label="Guide & map"
               title="Guide & map · G"
               onClick={() => panel('guide')}
             >
-              <kbd>G</kbd> Map
+              <Icon name="map" /> {streets ? 'Town map' : 'Map'}
             </button>
           )}
           {active && (
@@ -98,8 +121,9 @@ export function App() {
           )}
         </div>
       </header>
-      {active && !w.panel && (
+      {active && !w.panel && !ride && (
         <>
+          <NotebookDock w={w} />
           <div className="activity">
             {service && (
               <div className="hud">
@@ -145,7 +169,23 @@ export function App() {
           </div>
           <footer>
             <div className="travel-tools">
-              {w.town && (
+              {w.town && (!streets || closeSites.some((site) => site.id === place?.id)) && (
+                <button className="hud village-link" onClick={() => act({ type: 'townWalk' })}>
+                  <kbd>V</kbd>
+                  {streets ? 'Close view' : 'Explore town'}
+                </button>
+              )}
+              {w.town && !streets && (
+                <button
+                  className="hud"
+                  disabled={w.tick > lastCrossing}
+                  onClick={() => act({ type: 'marketLane' })}
+                >
+                  <kbd>B</kbd>
+                  {atMarket(w) ? 'Canal lane' : 'Market lane'} · {crossingMinutes} min
+                </button>
+              )}
+              {w.town && !streets && (
                 <button
                   className="hud"
                   disabled={w.tick > lastCrossing}
@@ -198,6 +238,15 @@ export function App() {
             </button>
           </footer>
         </>
+      )}
+      {active && ride && (
+        <div className="crossing hud" role="status">
+          <Icon name="boat" />
+          {ride.from === 'northFerry' ? 'Southbound' : 'Northbound'} ·{' '}
+          {ride.choice
+            ? '“A little quieter. Listen to the oars.”'
+            : '“Pinch the bow like this. Now it’ll float.”'}
+        </div>
       )}
       {active && w.panel && <Chapter w={w} />}
       <SaveMenu />

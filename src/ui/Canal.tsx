@@ -1,4 +1,5 @@
 import { lastCrossing, crossingMinutes, time } from '../content'
+import { Merchant } from './Improvements'
 import { StopBy } from './Routines'
 import { MeetCook } from './Cook'
 import { JoinTable } from './Table'
@@ -26,9 +27,14 @@ export function NextChapter({ w }: { w: World }) {
         {w.tick > lastCrossing ? (
           <p>It’s dark on the path. Come back tomorrow by {time(lastCrossing)}.</p>
         ) : (
-          <button onClick={() => act({ type: 'explore' })}>
-            Follow the canal · {crossingMinutes} min <Icon name="arrow" />
-          </button>
+          <>
+            <button onClick={() => act({ type: 'townWalk' })}>
+              Walk into town · {crossingMinutes} min <Icon name="map" />
+            </button>
+            <button className="soft" onClick={() => act({ type: 'explore' })}>
+              Follow the canal · {crossingMinutes} min <Icon name="arrow" />
+            </button>
+          </>
         )}
       </div>
     )
@@ -64,6 +70,7 @@ export function Canal({ w }: { w: World }) {
       <Neighbors w={w} />
       <MeetCook w={w} />
       <StopBy w={w} />
+      {w.panel === 'landing' && <Merchant w={w} />}
       {w.panel === 'allotment' && <Allotment w={w} />}
       {w.panel === 'bank' && <Pond w={w} />}
       {(w.panel === 'bank' || w.panel === 'landing') && <Path w={w} />}

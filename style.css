@@ -14,11 +14,11 @@
   font-display: swap;
 }
 :root {
-  --ink: #302921;
-  --pine: #215446;
-  --leaf: #356c58;
-  --paper: #fffae9;
-  --clay: #9e4528;
+  --ink: #263a36;
+  --pine: #125b59;
+  --leaf: #187d79;
+  --paper: #fffaf0;
+  --clay: #a73648;
   --line: #d8c9a7;
   font-family: Nunito, system-ui, sans-serif;
   font-weight: 580;
@@ -870,17 +870,17 @@ summary:focus-visible {
   background-image: radial-gradient(ellipse at top right, #5f7854, #17352f 65%);
 }
 .home-meal {
-  background: #673c27 url('/art/supper.webp') left center / cover no-repeat;
+  background: #673c27 var(--cast-supper) left center / cover no-repeat;
 }
 .season-scene {
   aspect-ratio: 1;
-  background: #795335 url('/art/seasons.webp') 0 0 / 201% 201%;
+  background: #795335 var(--cast-seasons) 0 0 / 201% 201%;
 }
 .season-summer.daylight,
 .season-winter.daylight,
 .season-autumn.dusk,
 .season-spring.dusk {
-  background-image: url('/art/seasons-alternate.webp');
+  background-image: var(--cast-seasons-alternate);
 }
 .season-autumn {
   background-position: 100% 0;
@@ -1151,4 +1151,723 @@ summary:focus-visible {
   padding: 0.65rem 1rem;
   background: #f2e8ca;
   border-radius: 0.75rem;
+}
+
+/* Keep the primary shortcuts out of the walking lane. */
+.character-link,
+.stock-link {
+  position: absolute;
+  top: 14%;
+  display: flex;
+  gap: 0.58rem;
+  font-size: 0.92rem;
+  padding: 0.48rem 0.76rem;
+  border-radius: 1.15rem;
+  text-align: left;
+}
+.character-link {
+  left: 2%;
+  max-width: 25%;
+}
+.stock-link {
+  right: 2%;
+  top: 12%;
+  padding: 0.35rem 0.62rem;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+.stock-link > span,
+.stock-preview > span,
+.who,
+.garden-flow,
+.pantry-item,
+.milestone {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.stock-preview > span {
+  gap: 0.14rem;
+  font-variant-numeric: tabular-nums;
+}
+.stock-preview .dish {
+  width: 1.95rem;
+}
+.character-link small,
+.pantry-item small {
+  display: block;
+  color: #77442a;
+  font-size: 0.9em;
+  font-weight: 700;
+  margin-top: 0.19rem;
+}
+.character-link .portrait,
+.who .portrait {
+  width: 3rem;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border: 2px solid #ce9a51;
+  border-radius: 50%;
+  background: #f3d993 var(--cast-player,var(--cast-townspeople)) 4.3% 0 / 550% auto no-repeat;
+}
+.who .portrait {
+  width: 5.4rem;
+}
+.who {
+  gap: 1rem;
+}
+.who h2 {
+  font-size: 1.52rem;
+  margin-bottom: 0.28rem;
+}
+.sheet.page-inventory,
+.sheet.page-character {
+  width: min(54rem, 68%);
+  padding: 1.8rem;
+}
+.notebook-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.9rem;
+}
+.notebook-grid > section + section {
+  border-left: 1px solid var(--line);
+  padding-left: 1.45rem;
+}
+.notebook-grid h3 {
+  color: var(--pine);
+  margin: 0.7rem 0 0.28rem;
+}
+.notebook-grid small {
+  line-height: 1.25;
+}
+.game:has(.page-character, .page-inventory) .date {
+  visibility: hidden;
+}
+.sheet.page-character input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--pine);
+}
+.notebook-grid progress::-webkit-progress-bar {
+  background: #e2d8b9;
+}
+.notebook-grid progress::-webkit-progress-value {
+  background: var(--pine);
+}
+.notebook-grid progress::-moz-progress-bar {
+  background: var(--pine);
+}
+.notebook-grid progress {
+  appearance: none;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #e2d8b9;
+  display: block;
+  height: 0.8rem;
+  width: 100%;
+  accent-color: var(--leaf);
+  margin: 0.8rem 0;
+}
+.milestone {
+  padding: 0.35rem 0;
+  gap: 0.65rem;
+  font-weight: 750;
+}
+.milestone > span:first-child {
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 1.5px solid #9c8157;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.complete > span:first-child {
+  background: var(--leaf);
+  color: white;
+  border-color: var(--leaf);
+}
+.milestone svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 3;
+}
+.next-step,
+.garden-note,
+.garden-flow {
+  background: #f5e9c9;
+  border-radius: 1rem;
+  margin: 0.96rem 0 0.55rem;
+  padding: 1.08rem;
+}
+.next-step small,
+.garden-note strong {
+  font-weight: 900;
+  color: var(--clay);
+}
+.next-step h3 {
+  font-size: 1.4rem;
+  margin: 0.25rem 0;
+}
+.garden-note {
+  font-size: 0.92rem;
+  background: #e5ecd8;
+}
+.garden-note svg {
+  display: inline;
+  margin-right: 0.4rem;
+  color: var(--leaf);
+}
+.garden-note p {
+  margin-bottom: 0.4rem;
+}
+.garden-flow {
+  padding: 0.52rem;
+  justify-content: center;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--pine);
+}
+.garden-flow .dish {
+  width: 2rem;
+}
+.pantry-item {
+  line-height: 1.25;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  padding: 0.55rem 0;
+  font-weight: 800;
+}
+.pantry-item .dish {
+  width: 3.1rem;
+}
+.pantry-item strong {
+  margin-left: auto;
+  font-size: 1.25rem;
+  color: var(--pine);
+}
+.pantry-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.38rem;
+}
+.pantry-list span {
+  background: #eee7cf;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.44rem;
+  font-size: 0.92rem;
+}
+.pantry-list b,
+.supply-line b {
+  color: var(--pine);
+  font-weight: 900;
+}
+.page-inventory .actions {
+  margin-top: 1rem;
+}
+@media (max-width: 1100px) {
+  .sheet.page-inventory,
+  .sheet.page-character {
+    padding: 1.45rem;
+  }
+  .notebook-grid {
+    gap: 1rem;
+  }
+  .notebook-grid > section + section {
+    padding-left: 0.9rem;
+  }
+  .stock-preview .dish {
+    width: 1.62rem;
+  }
+  .character-link {
+    top: 15%;
+  }
+}
+@media (max-width: 830px) {
+  .notebook-grid {
+    grid-template-columns: 1fr;
+  }
+  .notebook-grid > section + section {
+    border: none;
+    padding: 0;
+  }
+  .character-link,
+  .stock-link {
+    top: 20%;
+  }
+  .character-link small {
+    display: none;
+  }
+}
+
+/* The story guide and illustrated scenes reuse the clock, type and paper of the courtyard. */
+.sheet.page-tale,
+.sheet.page-stories {
+  width: min(39rem, 67%);
+  padding: 1.55rem 1.85rem;
+}
+.page-tale h2,
+.page-stories h2 {
+  font-size: 1.7rem;
+}
+.scene-page p:not(.note, .kicker) {
+  font:
+    500 1.06rem/1.48 Lora,
+    Georgia,
+    serif;
+}
+.scene-page svg[role='img'] {
+  max-height: 25vh;
+}
+.story-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+.story-row .portrait,
+.tale-face {
+  width: 4.25rem;
+  height: 4.25rem;
+}
+.tale-face {
+  border-radius: 50%;
+  background: #f7dca4 var(--cast-townspeople) 35% 0 / 550% auto no-repeat;
+  box-shadow: inset 0 0 0 2px #d7b674;
+}
+.tale-face.bowl {
+  background-position: 96% 0;
+}
+.tale-face.film {
+  background-position: 65% 0;
+}
+.story-row p {
+  margin: 0.32rem 0;
+}
+.story-row h3 {
+  font-size: 1.26rem;
+  color: var(--pine);
+}
+.story-row small,
+.story-offer small {
+  display: block;
+  color: #81452b;
+  margin-bottom: 0.32rem;
+}
+.story-offer {
+  margin: 0 0 1rem;
+  background: #e2ead1;
+  border: 1px solid #bcc9a6;
+  padding: 0.85rem 1rem;
+  border-radius: 0.86rem;
+}
+.story-offer .dish {
+  width: 2.1rem;
+}
+.story-offer > div {
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+.story-star {
+  color: #ab4022;
+}
+.gate-view {
+  height: clamp(100px, 20vh, 186px);
+  background: center 52% / cover;
+  border-radius: 1rem;
+}
+
+@media (max-width: 1100px) {
+  .sheet.page-tale,
+  .sheet.page-stories {
+    padding: 1.2rem 1.5rem;
+  }
+  .game:has(.page-tale, .page-stories) .date {
+    visibility: hidden;
+  }
+  .scene-page p:not(.kicker) {
+    margin: 0.5rem 0;
+  }
+}
+
+@media (min-width: 800px) {
+  .page-guide .map-stories {
+    position: absolute;
+    right: 4rem;
+    top: 1.35rem;
+  }
+  .map-stories button {
+    font-size: 0.93rem;
+    padding: 0.52rem 0.9rem;
+  }
+}
+
+.walk-map .map-joinery {
+  left: 17%;
+  top: 26%;
+}
+.walk-map .map-noodleHouse {
+  left: 50%;
+  top: 26%;
+}
+.walk-map .map-roastery {
+  left: 83%;
+  top: 26%;
+}
+.walk-map .map-quay {
+  left: 21%;
+  top: 81%;
+}
+
+.maker-face {
+  width: 4.7rem;
+  height: 4.7rem;
+  display: block;
+  flex: none;
+  border-radius: 50%;
+  background: #f7e2b3 var(--cast-shopkeepers) 0 1.6%/400% auto no-repeat;
+  border: 2px solid #fff1cd;
+  box-shadow: 0 1px 3px #683c2377;
+}
+.maker-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+.maker-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  justify-content: space-between;
+  margin: 0.25rem 0;
+}
+.maker-price b {
+  color: var(--pine);
+  white-space: nowrap;
+}
+.shop-scene {
+  position: relative;
+  height: clamp(102px, 20vh, 185px);
+  margin: 0.7rem 0 1rem;
+  border-radius: 1rem;
+  background: url('/art/market.webp') 0 33% / 288% auto no-repeat;
+  box-shadow: inset 0 0 12px #46180d55;
+  overflow: hidden;
+}
+.shop-scene.noodleHouse {
+  background-position: 50% 32%;
+}
+.shop-scene.roastery {
+  background-position: 100% 30%;
+}
+.shop-scene .maker-face {
+  position: absolute;
+  right: 6%;
+  bottom: 0;
+  height: 98%;
+  width: auto;
+  aspect-ratio: 0.75;
+  background-color: transparent;
+  background-position-y: 9%;
+  border-radius: 0;
+  box-shadow: none;
+  border: 0;
+  filter: drop-shadow(2px 0 4px #34180588);
+}
+.work-orders,
+.page-landing .boat-merchant {
+  border-top: 1px solid var(--line);
+  padding: 1rem 0 0;
+  margin: 1rem 0;
+}
+.work-orders .line p {
+  margin: 0.35rem 0;
+}
+.boat-merchant {
+  margin-bottom: 0.9rem;
+}
+.lamp-swatch {
+  border-radius: 45%;
+  background: #ce562f;
+  border: 2px solid #ffc367;
+  width: 1.1em;
+  height: 1.3em;
+}
+.lamp-1 {
+  background: #256976;
+}
+:is(.page-noodleHouse, .page-roastery) button .dish {
+  width: 2rem;
+  height: 2rem;
+}
+
+/* Outdoor exploration keeps the middle of the screen clear. */
+.hud.village-link {
+  background: #184d41;
+  color: var(--paper);
+  box-shadow:
+    0 2px 3px #27120880,
+    inset 0 0 0 2px #fff1b2;
+}
+.in-village .date strong {
+  display: block;
+  font-size: 0.81rem;
+  color: var(--pine);
+}
+.in-village .character-link {
+  top: 20%;
+  padding: 0.32rem;
+  border-radius: 50%;
+}
+.in-village .character-link .portrait {
+  width: 2.7rem;
+}
+.in-village .character-link > span + span {
+  display: none;
+}
+.in-village .stock-link {
+  top: 15%;
+  padding: 0.44rem 0.65rem;
+}
+.in-village .stock-preview {
+  display: none;
+}
+.in-village .stock-link:is(:hover, :focus-visible) .stock-preview {
+  display: flex;
+}
+.in-village .activity {
+  max-width: 36%;
+}
+.in-village .travel-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.45rem;
+}
+.in-village .travel-tools .hud {
+  padding: 0.45rem 0.68rem;
+}
+.game.in-village:has(.page-guide) header .date,
+.game.in-village:has(.page-guide) header .cash {
+  visibility: hidden;
+}
+.game.in-village:has(.page-guide) header {
+  z-index: 1;
+}
+.game.in-village .sheet.page-guide {
+  width: min(94%, 80rem);
+  max-height: 96%;
+  padding: 1rem;
+}
+.game.in-village .shade:has(.page-guide) {
+  padding: 0;
+}
+.town-book {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  gap: 1.3rem;
+  align-items: center;
+}
+.atlas {
+  position: relative;
+  aspect-ratio: 3/2;
+  isolation: isolate;
+  border-radius: 1rem;
+  box-shadow: 0 0 0 2px #c99e55;
+  cursor: crosshair;
+  background: #778957;
+}
+.atlas > img,
+.atlas > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.atlas .atlas-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  background: #163f37;
+  color: #fff5c3;
+  border-radius: 50%;
+  border: 2px solid #fff4c5;
+  box-shadow: 0 1px 5px #231406ef;
+  min-height: 0;
+  padding: 0;
+  width: clamp(25px, 3cqw, 42px);
+  aspect-ratio: 1;
+}
+.atlas-pin svg {
+  width: 63%;
+  height: 63%;
+}
+.atlas-pin.hamlet {
+  background: #884426;
+}
+.atlas .atlas-pin.chosen {
+  background: #ffdf81;
+  color: #3e2414;
+  transform: translate(-50%, -50%) scale(1.12);
+  z-index: 1;
+}
+.atlas-pin .story-star {
+  position: absolute;
+  right: -30%;
+  top: -37%;
+  color: #ffe685;
+  font-size: 1.4rem;
+  text-shadow:
+    0 1px 3px #42220d,
+    0 0 3px #42220d;
+}
+.atlas-you {
+  display: inline-block;
+  width: 0.92rem;
+  height: 0.92rem;
+  border: 2px solid #fff5d7;
+  border-radius: 50%;
+  background: #dc4c2c;
+  box-shadow:
+    0 0 0 1px #762f13,
+    0 0 0 4px #fff1bf66;
+}
+.atlas .atlas-you {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+.atlas-copy {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 0.7rem;
+  justify-content: center;
+  padding-right: 0.7rem;
+}
+.atlas-copy .kicker {
+  max-width: 84%;
+}
+.atlas-copy h2 {
+  margin: 0;
+}
+.atlas-copy h3 {
+  color: var(--pine);
+}
+.atlas-copy section p {
+  margin: 0.4rem 0;
+}
+.atlas-copy b {
+  color: var(--clay);
+  font-size: 0.92em;
+}
+.atlas-copy button {
+  margin: 0;
+}
+.town-vignette {
+  height: clamp(68px, 9cqw, 140px);
+  background: url('/art/lotus-town.webp') no-repeat;
+  background-size: 490%;
+  border-radius: 0.9rem;
+  box-shadow: inset 0 0 14px #30190042;
+}
+.atlas-tip {
+  font-size: 0.88em;
+}
+@container (max-width:1150px) {
+  .in-village .town-book {
+    grid-template-columns: minmax(0, 1fr) 14.6rem;
+    gap: 1rem;
+  }
+  .atlas-copy {
+    gap: 0.45rem;
+    font-size: 0.94rem;
+  }
+  .atlas-copy button {
+    padding: 0.52rem;
+  }
+  .atlas-copy .town-vignette {
+    display: none;
+  }
+  .atlas-copy section {
+    min-height: 8rem;
+  }
+}
+
+.at-south footer .center {
+  bottom: 6rem;
+}
+.street-visit .town-vignette {
+  height: clamp(104px, 13cqw, 176px);
+  margin-bottom: 1rem;
+}
+.street-visit blockquote {
+  margin: 0.75rem 0;
+}
+.street-visit .actions {
+  margin: 0.85rem 0;
+}
+.town-vignette {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.village-portrait {
+  position: absolute;
+  bottom: 0;
+  right: 8%;
+  height: 100%;
+  aspect-ratio: 3/5;
+  background-image: var(--cast-villagers);
+  background-size: 500% 200%;
+  filter: drop-shadow(0 1px 3px #2a170b99);
+}
+.street-visit .village-portrait {
+  height: 115%;
+  bottom: -16%;
+  right: 12%;
+}
+
+.atlas .atlas-pin.gathering:not(.chosen) {
+  background: #eeaf45;
+  color: #42210a;
+  border-color: #fff5bf;
+}
+.lane-visit .actions {
+  margin: 0.75rem 0;
+  flex-wrap: wrap;
+}
+.lane-visit .memory-view {
+  height: clamp(104px, 13cqw, 195px);
+  border-radius: 0.85rem;
+  background-size: cover;
+  background-position: center 46%;
+  box-shadow: inset 0 0 14px #46150b4f;
+}
+.memory-view.evening:not(.gallery) {
+  filter: brightness(0.78) sepia(0.18);
+}
+.lane-visit blockquote {
+  margin: 1rem 0;
+}
+.crossing.hud {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 85%;
+  color: #fff6cf;
+  background: #163b35f5;
 }

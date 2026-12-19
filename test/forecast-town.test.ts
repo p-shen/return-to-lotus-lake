@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { forecast } from '../src/sim/forecast'
 import { waitFor } from '../src/sim/world'
 import { minute } from '../src/content'
-import { counter, learn, processBatch, summer, visit } from './next'
+import { fit, counter, learn, processBatch, summer, visit } from './next'
 import { tomorrow } from './friends'
 import { reload, play, restock, serve, steam, until } from './play'
 
@@ -16,11 +16,7 @@ function fullBoard() {
   )
   let home = tea
   for (let i = 0; i < 6; i++) home = tomorrow(home)
-  const built = play(
-    counter(home),
-    { type: 'install', key: 'roaster' },
-    { type: 'install', key: 'pantry' },
-  )
+  const built = fit(counter(home), 'roaster', 'pantry')
   const shop = restock(restock(built, 'kit', 2), 'flour', 2)
   const jars = play(processBatch(shop, 'preserve'), { type: 'wait' })
   const yellow = play(processBatch(jars, 'yellowTea'), { type: 'wait' })

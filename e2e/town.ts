@@ -3,8 +3,8 @@ import { player } from './player'
 
 export function neighbors(page: Page) {
   const { click, leave, rest } = player(page)
-  const explore = async () => {
-    await page.goto('/')
+  const explore = async (url = '/') => {
+    await page.goto(url)
     await click(/^Pause$/)
     await page.getByLabel('Import save').setInputFiles('test/fixtures/v1-meal.json')
     await click(/Restore this save/)

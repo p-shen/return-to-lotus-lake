@@ -4,6 +4,18 @@ December 14, 2026 · Local development and production builds · [Opening](first-
 
 The first playable uses provisional late summer, four menu items, a single general assistant and no calendar deadline. The original runs used ingredient kits. Later runs include the [family preparations](family-table.md) in the kitchen and at the table. These results describe reproducible routes through the prototype. They do not establish that people enjoy the pacing, choose the intended route or feel comfortable leaving the counter.
 
+## Opening playtest feedback
+
+The player found shop management hard to read. They wanted recognizable icons, visible stock and cooking quantities, a character menu with goals and progress, and a tutorial showing how the garden supports the café. They liked having more freedom later.
+
+The current prototype tries an eight-step checklist, optional walking hints and a one-hour breakfast shortcut. These are design choices for testing. The shortcut uses the existing service rules and leaves custom plans alone. The garden lesson is optional. The initial mature bed lets a player harvest and bake on day one. The planting and watering instructions explain how to repeat that harvest after resting.
+
+The [character screen](screens/character.webp) shows the first goal. The [inventory screen](screens/inventory.webp) shows the kitchen after one sale and a harvest. Two tuanzi are ready. Four scallions and one flour can produce four light buns or four generous buns. The recipes share that one flour.
+
+Automated checks on December 14 passed all 166 unit and simulation tests. The three routes in `e2e/notebook.spec.ts` passed on the production build in Chrome, Firefox and WebKit. They cover the first sale and harvest, the 960 × 600 layout and a returning player crossing the canal. The Chrome service and canal checks also passed on rerun after updating the stock label assertion and retrying a browser startup timeout.
+
+For the next playtest, let a new player take the apron without coaching. Ask how many portions are free after accepting the first household order, what they could make after cutting the north bed, and how they would reach the canal. Watch which controls they find on their own. Automated checks cover the route and stock arithmetic. They cannot establish whether the new controls feel intuitive.
+
 ## What the simulation did
 
 Run `pnpm exec vitest run test/chapter.test.ts`. Both routes start with 12 coins, take the apron, play through ordinary orders and use at most one service per day. Neither buys the shelf. A second pass reloads at a fold, a promise, a live brew, a conversation, supper and the following morning. The resulting worlds compare equal to uninterrupted play.

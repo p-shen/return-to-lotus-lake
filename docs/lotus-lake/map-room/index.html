@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#123b36" />
+    <title>Ten ways home · Return to Lotus Lake</title>
+    <link rel="stylesheet" href="room.css" />
+    <script defer src="studies.js"></script>
+    <script defer src="room.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          viewBox="0 0 60 50"
+          width="45"
+          height="42"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            d="M30 39Q7 42 3 18Q26 18 30 39ZM30 39Q53 42 57 18Q34 18 30 39ZM30 39Q14 19 30 3Q46 19 30 39ZM13 19L12 9Q20 12 22 16M47 19L48 9Q40 12 38 16M11 45Q30 42 49 45"
+          /></svg
+        >Return to Lotus Lake
+      </div>
+      <nav aria-label="Design review">
+        <a href="#D">Finalists</a><a href="#ballots">All ten &amp; votes</a>
+      </nav>
+    </header>
+    <main>
+      <div id="finalists">
+        <div class="tabs" aria-label="Finalists in ranked order"></div>
+        <section class="stage">
+          <div class="frame">
+            <div class="painting">
+              <img id="art" width="1536" height="1024" alt="" />
+              <div id="pins"></div>
+              <button id="expand" title="View full painting" aria-label="View full painting">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path d="M2 7V2H7 M13 2H18V7 M18 13V18H13 M7 18H2V13" />
+                </svg>
+              </button>
+            </div>
+            <div class="caption">
+              <button id="toggle" aria-pressed="true">Hide stops</button
+              ><span>Concept painting &nbsp;·&nbsp; Choose a numbered stop</span>
+            </div>
+          </div>
+          <aside>
+            <div id="intro"></div>
+            <div class="walk">
+              <div class="walknav">
+                <span class="eyebrow" id="count"></span>
+                <div>
+                  <button aria-label="Previous stop" id="prev">←</button
+                  ><button aria-label="Next stop" id="next">→</button>
+                </div>
+              </div>
+              <div id="scene" aria-live="polite"></div>
+            </div>
+            <div id="test"></div>
+            <a id="why">Read the three reviews &nbsp;↗</a>
+          </aside>
+        </section>
+      </div>
+      <section id="ballots" hidden>
+        <div class="kicker">Lotus Lake &nbsp; / &nbsp; Town design studies</div>
+        <h1>Ten ways home</h1>
+        <div class="method">
+          <p>
+            Three AI agents independently ranked all ten written proposals before the paintings were
+            made. Each awarded <strong>3, 2 and 1 points</strong> to its first three. The columns
+            show ranks, with 1 best.
+          </p>
+          <p>
+            Most first places breaks a tie, then the lower sum of all three ranks.
+            <strong>The Two Landings</strong> and <strong>Raft Day</strong> each scored 2 with no
+            firsts. The Two Landings won the last spot by 13 to 15.
+          </p>
+        </div>
+        <p class="instruction">
+          Open any row for the route sketch, design pitch and all three reviews.
+        </p>
+        <div class="line headings">
+          <span>Design</span><span>Level<br />design</span><span>Narrative<br />design</span
+          ><span>Life<br />simulation</span><span>Points</span><span></span>
+        </div>
+        <div id="rows"></div>
+      </section>
+      <footer>
+        Return to Lotus Lake &nbsp; / &nbsp; Map studies &nbsp; · &nbsp; December 2026
+        <span>Original concepts &nbsp; / &nbsp; Awaiting playtest</span>
+      </footer>
+    </main>
+    <dialog aria-label="Full painting">
+      <form method="dialog"><button aria-label="Close painting">×</button></form>
+      <img alt="" />
+    </dialog>
+  </body>
+</html>

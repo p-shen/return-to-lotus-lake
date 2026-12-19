@@ -13,6 +13,8 @@ import {
   readImport,
   restore,
   useHud,
+  previewName,
+  previewStart,
 } from '../game/session'
 
 export function SaveMenu() {
@@ -33,7 +35,13 @@ export function SaveMenu() {
   const recoverButtons = (
     <>
       <button onClick={backup}>Previous save</button>
-      <button onClick={() => preview(newGame())}>New game</button>
+      {previewName ? (
+        <button onClick={async () => preview(await previewStart())}>
+          Restart {previewName.toLowerCase()} preview
+        </button>
+      ) : (
+        <button onClick={() => preview(newGame())}>New game</button>
+      )}
       <label>
         Import save
         <input
@@ -62,6 +70,7 @@ export function SaveMenu() {
         {state === 'pause' && (
           <>
             <h2>Paused</h2>
+            {previewName && <p>{previewName} preview · Uses a separate save.</p>}
             <button onClick={() => mode('live')}>Resume</button>
             {!unsaved && <button onClick={() => void checkpoint(true)}>Save now</button>}
             {exportButton}

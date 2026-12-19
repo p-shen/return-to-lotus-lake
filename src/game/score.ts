@@ -8,6 +8,10 @@ const length = {
   kitchen: 13,
   water: 17,
   lid: 0.68,
+  call: 0.42,
+  echo: 1.16,
+  brass: 0.28,
+  knock: 0.5,
   bell: 1.5,
   eaves: 19,
   dusk: 23,
@@ -128,6 +132,36 @@ export function makeTrack(track: Track) {
     tone(0.016, 1564, 0.065, 0.095)
     tone(0.142, 659.25, 0.12, 0.27)
     tone(0.144, 1976, 0.045, 0.11)
+  } else if (track === 'call' || track === 'echo') {
+    // A short reed buzz, with the answering call lower and further away.
+    function reed(at: number, pitch: number, volume: number) {
+      let phase = 0
+      for (let j = 0; j < Math.round(0.33 * sampleRate); j++) {
+        const t = j / sampleRate
+        const hz =
+          pitch *
+          (1 + 0.27 * Math.exp(-((t - 0.07) ** 2) / 0.0025) - 0.9 * t + 0.018 * Math.sin(141 * t))
+        phase += (tau * hz) / sampleRate
+        const buzz =
+          0.4 * Math.sin(phase) +
+          Math.sin(phase * 2) +
+          0.75 * Math.sin(phase * 3) +
+          0.35 * Math.sin(phase * 5)
+        const shape = Math.min(1, t / 0.03) * Math.min(1, (0.33 - t) / 0.08) * Math.exp(-t * 3.3)
+        out[Math.round(at * sampleRate) + j] += volume * buzz * shape
+      }
+    }
+    reed(0.02, 328, 0.14)
+    if (track === 'echo') reed(0.72, 272, 0.08)
+  } else if (track === 'brass') {
+    tone(0.015, 1140, 0.105, 0.054, -22, 0.002)
+    tone(0.018, 2690, 0.042, 0.044, 0, 0.002)
+    tone(0.02, 340, 0.11, 0.026, -35, 0.001)
+  } else if (track === 'knock') {
+    for (const at of [0.02, 0.21]) {
+      tone(at, 219, 0.22, 0.044, -130, 0.001)
+      tone(at, 627, 0.1, 0.026, -40, 0.002)
+    }
   } else if (track === 'bell') {
     tone(0, 880, 0.18, 0.32)
     tone(0, 1764, 0.047, 0.14)

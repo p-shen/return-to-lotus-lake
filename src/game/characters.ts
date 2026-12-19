@@ -1,3 +1,6 @@
+import { characterArt, outfit } from '../square/characters/assets'
+import { outdoors } from '../sim/streets'
+import { district } from '../sim/map'
 import { grandmaPlace, localPlace } from '../sim/routines'
 import { minute } from '../content'
 import type Phaser from 'phaser'
@@ -5,13 +8,11 @@ import type { World } from '../sim/model'
 
 // All positions are feet, in map units. The front of the counter hides the worker's lower body.
 export function cast(scene: Phaser.Scene) {
-  const texture = scene.textures.get('walk')
-  for (const [row, top, height] of [
-    [0, 0, 364],
-    [1, 380, 380],
-    [2, 775, 394],
-  ]) {
-    for (let col = 0; col < 4; col++) texture.add(row * 4 + col, 0, 336 * col, top, 336, height)
+  const hasWork = scene.textures.exists('work-cast') && scene.textures.exists('work-walk')
+  const workCast = hasWork ? 'work-cast' : 'cast'
+  for (const key of hasWork ? ['walk', 'work-walk'] : ['walk']) {
+    const texture = scene.textures.get(key)
+    for (let i = 0; i < 12; i++) texture.add(i, 0, (i % 4) * 336, Math.floor(i / 4) * 384, 336, 384)
   }
   function person(index: number, height: number) {
     const sprite = scene.add.image(0, 0, 'cast', index).setOrigin(0.5, 1)
@@ -91,14 +92,19 @@ export function cast(scene: Phaser.Scene) {
     if (!loading && (w.town || w.seats.length)) {
       loading = true
       if (!scene.textures.exists('dining')) {
-        scene.load.spritesheet('dining', '/art/dining.webp', { frameWidth: 384, frameHeight: 512 })
+        scene.load.spritesheet('dining', characterArt('dining'), {
+          frameWidth: 384,
+          frameHeight: 512,
+        })
         scene.load.start()
       }
     }
     const dx = w.x - lastX,
       dy = w.y - lastY
     const walking = (dx || dy) && lastX >= 0 && Math.hypot(dx, dy) < 32
+    hero.actor.setScale(outdoors(w) ? 0.64 : 1)
     hero.stand(w.x, w.y)
+    if (outdoors(w)) hero.actor.setVisible(!w.town?.courts.ride)
     if (walking) {
       dir = Math.abs(dx) >= Math.abs(dy) ? 0 : dy > 0 ? 1 : 2
       flip = dir === 0 && dx < 0
@@ -107,19 +113,22 @@ export function cast(scene: Phaser.Scene) {
       dir = 1
       flip = false
     }
+    const atWork = district(w) === 'courtyard'
+    const look = outfit(atWork).id
+    if (scene.game.canvas.dataset.wardrobe !== look) scene.game.canvas.dataset.wardrobe = look
     if (dir === 1 && !walking) {
       hero.sprite
-        .setTexture('cast', 0)
+        .setTexture(atWork ? workCast : 'cast', 0)
         .setScale(82 / 512)
         .setFlipX(w.x > 285)
     } else {
-      const pos = walking && !reduced ? Math.floor(walked / 12) % 4 : 1
-      hero.sprite.setTexture('walk', dir * 4 + pos)
-      // The front/back walk atlas has the same leading foot on both passes.
-      hero.sprite.setScale(82 / hero.sprite.height).setFlipX(dir === 0 ? flip : pos > 1)
+      const pos = walking && !reduced ? Math.floor(walked / (outdoors(w) ? 11 : 18)) % 4 : 1
+      hero.sprite.setTexture(atWork && hasWork ? 'work-walk' : 'walk', dir * 4 + pos)
+      hero.sprite.setScale(82 / hero.sprite.height).setFlipX(dir === 0 && flip)
     }
     lastX = w.x
     lastY = w.y
+    if (outdoors(w)) return
     silver.actor.setVisible(false)
     hat.actor.setVisible(false)
     regular.actor.setVisible(false)
@@ -141,10 +150,15 @@ export function cast(scene: Phaser.Scene) {
         hat.stand(1484, 400)
       }
     } else if (w.story.lotus || w.panel === 'inspect' || w.day > 1) grandma.stand(670, 194)
-    else if (!w.household.usual) grandma.stand(292, 287, true)
-    else grandma.stand(594, 336)
+    else if (!w.household.usual) {
+      grandma.sprite.setTexture(workCast, 1)
+      grandma.stand(w.shift ? 232 : 292, 287, true)
+    } else grandma.stand(594, 336)
     if (buyer) regular.stand(buyer.x, buyer.y)
-    assistant.sprite.setTexture(after && extra ? 'dining' : 'cast', after && extra ? 7 : 2)
+    assistant.sprite.setTexture(
+      w.shift ? workCast : after && extra ? 'dining' : 'cast',
+      !w.shift && after && extra ? 7 : 2,
+    )
     if (w.shift) assistant.stand(292, 287, true)
     else if (after) assistant.stand(after.x, after.y)
     else if (w.successful >= 2 && !w.helper.hired) assistant.stand(458, 284)

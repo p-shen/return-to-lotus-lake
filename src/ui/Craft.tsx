@@ -2,15 +2,19 @@ import { Dish } from './Dish'
 import { type Bun, filling, methods, time, minute, night, countLabel } from '../content'
 import { act } from '../game/session'
 import type { World } from '../sim/model'
+import { possible, foodStock } from '../sim/notebook'
 import { unavailable } from '../sim/production'
 
 export function Bakery({ w }: { w: World }) {
   return (
     <div className="line">
       <Dish method="light" />
-      <h3>Scallion buns</h3>
+      <h3>Scallion buns · {foodStock(w, 'light').free + foodStock(w, 'generous').free} ready</h3>
       <p>
         {countLabel(w.stock.scallion, 'scallion')} · {w.stock.flour} flour · 4 buns in 25 min
+      </p>
+      <p>
+        Can make {possible(w, 'light')} light or {possible(w, 'generous')} generous buns.
       </p>
       <div className="actions">
         {(['light', 'generous'] as const).map((method) => {
@@ -74,7 +78,7 @@ function Dough({ method, stage }: { method: Bun; stage: number }) {
           rx="140"
           ry="80"
           fill="url(#pastry)"
-          stroke="#c0803e"
+          stroke="#187d79"
           strokeWidth="2"
         />
         {dots.map(({ x, y }, i) => (
@@ -113,7 +117,7 @@ function Dough({ method, stage }: { method: Bun; stage: number }) {
           <path
             d={stage === 1 ? 'M121 25V157' : 'M239 25V157'}
             fill="none"
-            stroke="#9e4528"
+            stroke="#ad3243"
             strokeWidth="3"
             strokeDasharray="6 6"
           />

@@ -1,3 +1,7 @@
+import { courtSchema } from './courts'
+import { localStops } from './streets'
+import { laneSchema } from './marketLane'
+import { talesSchema } from './tales'
 import { routinesSchema, visitingSchema } from './routines'
 import { standingSchema } from './delivery'
 import { cartSchema } from './cart'
@@ -12,6 +16,15 @@ import { specialties } from '../content'
 import { z } from 'zod'
 
 export const townState = z.strictObject({
+  courts: courtSchema,
+  memories: z
+    .partialRecord(
+      z.enum(localStops),
+      z.strictObject({ day: z.int().positive(), choice: z.union([z.literal(0), z.literal(1)]) }),
+    )
+    .default({}),
+  lane: laneSchema,
+  tales: talesSchema,
   since: z.int().positive(),
   land: landSchema.default(familyLand),
   craft: craftSchema,

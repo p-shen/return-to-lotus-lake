@@ -1,7 +1,23 @@
-import { lastCrossing, morningEnd, night, time } from '../content'
-import { followGuide } from '../game/session'
+import { TownMap } from './TownMap'
+import { outdoors } from '../sim/streets'
+import { StoryLink } from '../tales/Stories'
+import { availableTales, issue } from '../sim/tales'
+import { nextGoal } from '../sim/notebook'
+import { lastCrossing, night, time } from '../content'
+import { act, panel, followGuide } from '../game/session'
 import { calendar, gatherings } from '../sim/calendar'
-import { inTown, nearby, places, townPlaces, type allSites } from '../sim/map'
+import {
+  boatSite,
+  boatEnd,
+  atMarket,
+  marketHosts,
+  marketPlaces,
+  inTown,
+  nearby,
+  places,
+  townPlaces,
+  type allSites,
+} from '../sim/map'
 import { residents, roles, whereabouts, cookSpot } from '../sim/people'
 import { locals, localPlace } from '../sim/routines'
 import { seatsOpen } from '../sim/table'
@@ -14,6 +30,9 @@ type Site = (typeof allSites)[number]['id']
 function company(w: World, id: Site) {
   const names: string[] = []
   if (w.town) {
+    if (w.tick < boatEnd && boatSite(w) === id) names.push('Bo')
+    const host = marketHosts.find((h) => h.id === id && id !== 'quay')
+    if (host) names.push(host.name)
     for (const who of locals)
       if (who !== 'supplier' && localPlace(w, who)?.location === id) names.push(stories[who].name)
     for (const who of residents) if (whereabouts(w, who) === id) names.push(roles[who])
@@ -42,32 +61,29 @@ function idea(w: World) {
     if (seatsOpen(w, 'bridge'))
       return gatherings[season] + ' is on today. Meet the neighbors at the stone bridge.'
     if (w.tick > lastCrossing) return 'The lane is quiet now. You can go Home from either side.'
+    if (atMarket(w))
+      return w.tick >= boatEnd
+        ? 'Bo has cast off. Try the shops for a visit.'
+        : 'Bo’s boat is at ' +
+            (boatSite(w) === 'quay' ? 'the market steps' : 'the canal landing') +
+            ' until 17:00.'
     return inTown(w)
       ? 'Try the allotment for a harvest, or stop by the water to see what’s in season.'
       : 'The counter holds the recipe book and workshop. The supplier brings both staples and local produce.'
   }
-  if (w.story.meal)
-    return 'You can follow the canal from Home whenever you’re ready for a change of season.'
-  if (w.awayReceipt && w.story.lotus)
-    return 'Grandma has saved you a place at supper. Join her from Home.'
-  if (!w.household.usual && w.tick < morningEnd)
-    return 'Try a batch of tuanzi at the counter, then plan a morning service. A regular buys two to take home.'
-  if (!w.story.lotus)
-    return 'Bring your appetite to the lakeside bench. Grandma has a bowl of fresh lotus seeds.'
-  if (!w.recipes.length)
-    return 'Gather scallions from the kitchen garden, then try folding buns at the counter.'
-  if (!w.helper.hired)
-    return w.successful >= 2
-      ? 'Someone at the counter is looking for work.'
-      : 'After two services with a sale, you’ll have a chance to hire an assistant.'
-  return 'Teach the assistant a drink at the counter, plan a covered service and take a walk during the rush.'
+  return nextGoal(w).hint
 }
 
 export function Guide({ w }: { w: World }) {
+  if (outdoors(w)) return <TownMap w={w} />
   const street = inTown(w)
   const { season } = calendar(w)
   const area = street ? 'canal' : 'courtyard'
-  const painting = '/art/' + area + (season === 'summer' ? '' : '-' + season) + '.webp'
+  const market = atMarket(w)
+  const painting = market
+    ? '/art/market.webp'
+    : '/art/' + area + (season === 'summer' ? '' : '-' + season) + '.webp'
+  const markers = availableTales(w).filter((e) => !issue(w, e.arc, e.beat))
   const near = nearby(w)
   return (
     <>
@@ -75,7 +91,7 @@ export function Guide({ w }: { w: World }) {
         <Icon name="clock" />
         {time(w.tick)} · Paused
       </p>
-      <h2>{street ? 'Canal map' : 'Courtyard map'}</h2>
+      <h2>{market ? 'Market map' : street ? 'Canal map' : 'Courtyard map'}</h2>
       <div className="walk-map">
         <img
           src={painting}
@@ -89,7 +105,7 @@ export function Guide({ w }: { w: World }) {
           className="here"
           style={{ left: ((w.x % 960) / 960) * 100 + '%', top: (w.y / 540) * 100 + '%' }}
         />
-        {(street ? townPlaces : places).map(({ id, name }) => {
+        {(market ? marketPlaces : street ? townPlaces : places).map(({ id, name }) => {
           const people = company(w, id)
           return (
             <button
@@ -98,6 +114,11 @@ export function Guide({ w }: { w: World }) {
               aria-label={'Walk to ' + name + (people ? ', ' + people : '')}
               onClick={() => followGuide(id)}
             >
+              {markers.some((e) => e.site === id) && (
+                <span className="story-star" aria-hidden="true">
+                  ✦{' '}
+                </span>
+              )}
               {name}
               {people && <small>{people}</small>}
             </button>
@@ -105,13 +126,31 @@ export function Guide({ w }: { w: World }) {
         })}
       </div>
       <p className="map-key">
-        <b>{near ? 'You’re at the ' + near.name.toLowerCase() : 'You’re on the lane'}.</b> Choose a
-        place to walk there.
+        <b>{near ? 'You’re at the ' + near.name.toLowerCase() : 'You’re on the lane'}.</b>{' '}
+        {markers.length
+          ? '✦ Story available. Choose a place to walk there.'
+          : 'Choose a place to walk there.'}
       </p>
+      {w.town && (
+        <div className="map-stories actions">
+          <button
+            onClick={() => {
+              act({ type: 'townWalk' })
+              panel('guide')
+            }}
+          >
+            <Icon name="map" />
+            Whole town
+          </button>
+          <StoryLink w={w} />
+        </div>
+      )}
       <p>{idea(w)}</p>
       <div className="note">
         Arrows or WASD to walk · E to visit · Esc to go back or pause
-        {w.town && w.tick <= lastCrossing && <> · M to cross after closing the map</>}
+        {w.town && w.tick <= lastCrossing && (
+          <> · M to cross · B for {market ? 'canal' : 'market'}</>
+        )}
       </div>
     </>
   )

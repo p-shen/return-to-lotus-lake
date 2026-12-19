@@ -1,3 +1,7 @@
+import { isCourt, isPier, courtsValid } from './courts'
+import { isStop, outdoors } from './streets'
+import { laneValid } from './marketLane'
+import { talesValid } from './tales'
 import { closeBooks } from './economy'
 import { visitsValid } from './routines'
 import { cookValid, cookFee } from './cook'
@@ -29,11 +33,17 @@ import type { Entry, World } from './model'
 
 export function reachable(w: World, panel: World['panel']) {
   const site = nearby(w)?.id
+  if (isStop(panel) || isCourt(panel) || isPier(panel))
+    return !!w.town && outdoors(w) && site === panel
   switch (panel) {
     case 'shore':
       return !!w.town && site === shoreline(w).start
     case 'improve':
       return site === 'counter' && !!w.town && !w.service
+    case 'stories':
+      return !!w.town
+    case 'tale':
+      return !!w.town?.tales.active
     case 'visit':
       return !!w.town?.visiting
     case 'cook':
@@ -60,6 +70,10 @@ export function reachable(w: World, panel: World['panel']) {
         !!w.stock.flour &&
         w.stock.scallion >= (w.trial.method === 'light' ? 1 : 2)
       )
+    case 'joinery':
+    case 'noodleHouse':
+    case 'roastery':
+    case 'quay':
     case 'bindery':
     case 'allotment':
     case 'landing':
@@ -91,7 +105,14 @@ function knownId(w: World, id: string, prefix: string) {
     Number(id.slice(prefix.length)) < w.next
   )
 }
-const locations = new Set<string>(['lane', 'courtyard', 'canal', ...allSites.map((p) => p.id)])
+const locations = new Set<string>([
+  'lane',
+  'courtyard',
+  'canal',
+  'market',
+  'town',
+  ...allSites.map((p) => p.id),
+])
 function receipt(w: World, e: Entry) {
   if (e.actor === 'cook' && e.kind !== 'wage') return false
   if (e.day > w.day || (e.day === w.day && e.tick > w.tick) || !locations.has(e.playerZone))
@@ -119,15 +140,22 @@ function receipt(w: World, e: Entry) {
       if (
         !e.cost &&
         e.actor === 'player' &&
-        w.town?.improvements.some(
+        w.town &&
+        [...w.town.improvements, w.town.lane.order].some(
           (key) =>
+            key &&
+            key !== 'shelf' &&
             knownId(w, e.key, key + '/') &&
             e.delta === -fixtures[key].price &&
             e.detail === fixtures[key].name,
         )
       )
         return true
-      return knownId(w, e.key, 'shelf/') && e.delta === -shelfCost && w.shelf
+      return (
+        knownId(w, e.key, 'shelf/') &&
+        e.delta === -shelfCost &&
+        (w.shelf || w.town?.lane.order === 'shelf')
+      )
   }
 }
 
@@ -286,7 +314,9 @@ export function consistent(w: World) {
     return false
   if (w.town) {
     if (w.town.standing && !w.town.routines.supplier) return false
-    if (!landValid(w) || !validWorkshop(w)) return false
+    if (Object.values(w.town.memories).some((m) => m.day > w.day || m.day < w.town!.since))
+      return false
+    if (!courtsValid(w) || !laneValid(w) || !landValid(w) || !validWorkshop(w)) return false
     if (installed(w, 'press') && (!installed(w, 'glasshouse') || !installed(w, 'roaster')))
       return false
     const { learned, lesson } = w.town
@@ -303,7 +333,7 @@ export function consistent(w: World) {
     return false
   const site = nearby(w)?.id
   if (!peopleValid(w, site) || !familyValid(w, site) || !tableValid(w, site)) return false
-  if (!visitsValid(w, site) || !cookValid(w)) return false
+  if (!talesValid(w) || !visitsValid(w, site) || !cookValid(w)) return false
   if (!reachable(w, w.panel) || !plan(w) || !transactions(w)) return false
   if (
     w.preorder &&

@@ -1,8 +1,20 @@
 # Engineering notes
 
+## Current renderer and character studies
+
+The story and town use Three.js on WebGL 2 by default. `?view=flat` selects Phaser, also used without WebGL 2. The two renderers use the same simulation and saves. The current art build shares world geometry and character models with the offline artwork generator. See [art direction](art-direction.md) for the rebuild commands.
+
+The [modern wardrobe viewer](character-studies.md) has ten proposals and three independent rankings. It does not open the save database. It loads only on `?view=characters`. Changing a heart records a preference under `lotus-lake:modern-wardrobe` in local storage. The player chose First Shift for work and Linen & Tea for town. The avatar switches by district. Grandma and the assistant switch by assignment. Explicit wardrobe overrides use the URL or a separate browser preference. No saved world migration is needed. The original implementation notes below describe the earlier Phaser milestone.
+
+## Original implementation
+
 December 14, 2026 · [First playable plan](../superpowers/plans/2026-12-13-first-playable.md) · [Canal plan](the-long-way-home.md) · [Observed routes](playtest.md)
 
 The repository started with a license and a short README. All six paths in the handoff archive were absent and were added verbatim. The approved browser stack supersedes the pre-inspection notes in the archive. The game has no server or network dependency beyond serving its own static files. Cloudflare Pages is a proposed destination if publication is requested separately.
+
+## Connected town update
+
+December 16, 2026 · The [town walk](town-walk.md) extends the three close views with one continuous outdoor map, 30 destinations and four seasonal paintings. It describes the collision mask, clocks, saves and verification for this revision. The initial engineering baseline follows.
 
 ## Technical approach
 

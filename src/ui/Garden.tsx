@@ -4,7 +4,7 @@ import { Dish } from './Dish'
 import { StopBy } from './Routines'
 import { marketGoods, forSale, stockName, prices } from '../sim/cart'
 import { calendar } from '../sim/calendar'
-import { type Supply, supplies, night, countLabel } from '../content'
+import { type Supply, supplies, night, minute, shelfCost, countLabel } from '../content'
 import { act } from '../game/session'
 import { spendable } from '../sim/economy'
 import type { World } from '../sim/model'
@@ -17,8 +17,12 @@ export function Garden({ w }: { w: World }) {
         <Icon name="lotus" />
         Kitchen garden
       </p>
-      <Dish method="scallion" />
       <h2>Scallion beds</h2>
+      <div className="garden-flow">
+        <Icon name="sprout" /> Water & rest <Icon name="arrow" />
+        <Dish method="scallion" /> 1 scallion + 1 flour <Icon name="arrow" />
+        <Dish method="light" /> 4 light buns
+      </div>
       <p>
         {countLabel(w.stock.seed, 'seed packet')} · {countLabel(w.stock.scallion, 'scallion')} in
         the pantry
@@ -137,6 +141,19 @@ export function Supplier({ w }: { w: World }) {
         if (!w.town && item === 'noodleKit') return null
         return <Staple key={item} item={item} w={w} />
       })}
+      {!w.town && !w.shelf && (
+        <details className="line">
+          <summary>Fit an extra shelf with the supplier</summary>
+          <p>“I kept the rack from my first cart. Hold it steady while I mark where it goes.”</p>
+          <p>Room for one more batch. You can hire without it.</p>
+          <button
+            disabled={spendable(w) < shelfCost || !!w.service || w.tick + 10 * minute > night}
+            onClick={() => act({ type: 'shelf' })}
+          >
+            Fit together · {shelfCost} coins · 10 min
+          </button>
+        </details>
+      )}
       {w.town && (
         <>
           <StopBy w={w} />

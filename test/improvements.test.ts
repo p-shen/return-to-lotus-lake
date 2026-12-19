@@ -5,15 +5,15 @@ import { forecast } from '../src/sim/forecast'
 import { spaces } from '../src/sim/production'
 import { decode } from '../src/save'
 import { begun, serve, play, reload, restock, staffed, steam, until } from './play'
-import { counter, summer, visit } from './next'
+import { fit, counter, summer, visit } from './next'
 
 test('two ovens can share the pantry once each, wages stay reserved and receipts survive rest', () => {
   const first = begun()
-  expect(apply(first, { type: 'install', key: 'pantry' })).toBe(first)
+  expect(apply(first, { type: 'install', when: 'together', key: 'pantry' })).toBe(first)
   const a = restock(counter(summer()), 'flour', 3)
-  const b = play(a, { type: 'install', key: 'pantry' }, { type: 'install', key: 'secondOven' })
+  const b = fit(a, 'pantry', 'secondOven')
   expect(spaces(b)).toBe(spaces(a) + 2)
-  expect(apply(b, { type: 'install', key: 'pantry' })).toBe(b)
+  expect(apply(b, { type: 'install', when: 'together', key: 'pantry' })).toBe(b)
   expect(closeBooks(b).improvements).toBe(a.cash - b.cash)
   const firstBatch = play(b, { type: 'batch', method: 'light' })
   const secondBatch = play(reload(firstBatch), { type: 'batch', method: 'light' })
@@ -30,7 +30,7 @@ test('two ovens can share the pantry once each, wages stay reserved and receipts
     ),
   ).toBeNull()
   const covered = staffed(done)
-  expect(apply(covered, { type: 'install', key: 'canopy' })).toBe(covered)
+  expect(apply(covered, { type: 'install', when: 'together', key: 'canopy' })).toBe(covered)
   expect(reload(play(covered, { type: 'rest' })).town?.improvements).toEqual([
     'pantry',
     'secondOven',
@@ -39,7 +39,7 @@ test('two ovens can share the pantry once each, wages stay reserved and receipts
 test('the canopy makes room for a rainy day visitor. Takeaway stays available without it', () => {
   const wet = play(summer(), { type: 'rest' }, { type: 'rest' })
   const kitchen = steam(restock(restock(wet, 'kit'), 'tea', 2))
-  const roof = play(kitchen, { type: 'install', key: 'canopy' })
+  const roof = fit(kitchen, 'canopy')
   expect(forecast(roof).sales).toBeGreaterThan(forecast(kitchen).sales)
   const walker = (w: typeof wet) =>
     until(staffed(w), (s) => s.visits.some((v) => v.name === 'Walker'))
@@ -50,12 +50,8 @@ test('the canopy makes room for a rainy day visitor. Takeaway stays available wi
   expect(reload(paid)).toEqual(paid)
 })
 test('irrigation tends both unwatered mornings. Shelter permits a small coffee harvest', () => {
-  const a = play(
-    counter(summer()),
-    { type: 'install', key: 'irrigation' },
-    { type: 'install', key: 'glasshouse' },
-  )
-  expect(apply(a, { type: 'install', key: 'roaster' })).toBe(a)
+  const a = fit(counter(summer()), 'irrigation', 'glasshouse')
+  expect(apply(a, { type: 'install', when: 'together', key: 'roaster' })).toBe(a)
   const plot = play(visit(a, 'allotment'), { type: 'plant', crop: 'beans' })
   expect(apply(plot, { type: 'tend', plot: 'row' })).toBe(plot)
   const grown = play(plot, { type: 'rest' }, { type: 'rest' })
@@ -68,11 +64,7 @@ test('irrigation tends both unwatered mornings. Shelter permits a small coffee h
 })
 
 test('a shop which spends down to zero can still make a sale without a loan or raw sales', () => {
-  const plan = play(
-    counter(summer()),
-    { type: 'install', key: 'canopy' },
-    { type: 'install', key: 'glasshouse' },
-  )
+  const plan = fit(counter(summer()), 'canopy', 'glasshouse')
   const supplies = restock(restock(plan, 'seed', 4), 'tea', 3)
   expect(supplies.cash).toBe(0)
   const day = play(supplies, { type: 'rest' }, { type: 'rest' })

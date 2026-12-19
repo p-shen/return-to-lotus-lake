@@ -15,6 +15,7 @@ import {
   coffees,
   emptyCups,
 } from '../content'
+import { gateKeys } from './streets'
 import { free } from './map'
 
 export const nat = z.int().nonnegative()
@@ -135,11 +136,15 @@ const record = z.strictObject({
     'inspect',
     'terrace',
     'visit',
+    'stories',
+    'tale',
     'counter',
     'plan',
     'journal',
     'recipes',
     'guide',
+    'inventory',
+    'character',
     'home',
     'shared',
     'garden',
@@ -158,12 +163,32 @@ const record = z.strictObject({
     'stool',
     'meal',
     'linger',
+    'joinery',
+    'noodleHouse',
+    'roastery',
+    'quay',
     'bindery',
     'allotment',
     'landing',
     'bridge',
     'bank',
     'shore',
+    'camphor',
+    'pavilion',
+    'loom',
+    'kiln',
+    'teaIsle',
+    'nets',
+    'cottage',
+    'bamboo',
+    'hill',
+    'school',
+    'tailor',
+    'brewer',
+    'gallery',
+    'screen',
+    'northFerry',
+    'southFerry',
   ]),
   town: townState.nullable(),
   beds: z.tuple([bed, bed]),
@@ -303,7 +328,7 @@ export function newGame(): World {
 }
 
 function valid(w: World) {
-  if (!free(w.x, w.y) || !consistent(w)) return false
+  if (!free(w.x, w.y, gateKeys(w)) || !consistent(w)) return false
   const { lotus, meal } = w.story
   if (lotus && lotus.day > w.day) return false
   if (

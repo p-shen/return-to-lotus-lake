@@ -2,6 +2,7 @@ import { Dish } from './Dish'
 import { Commission, Shelf } from './Shelf'
 import { Household } from './Plan'
 import { Bakery } from './Craft'
+import { foodStock, possible, quickBreakfast, breakfastHours } from '../sim/notebook'
 import { slots } from '../sim/equipment'
 import { processes } from '../sim/processing'
 import { methods, familyTable, skillet, time, minute, night, countLabel } from '../content'
@@ -56,7 +57,10 @@ export function TicketCard({ w }: { w: World }) {
       )}
       <div className="actions">
         {!t.actor ? (
-          <button onClick={() => act({ type: 'accept', id })}>Accept ticket</button>
+          <button onClick={() => act({ type: 'accept', id })}>
+            <Icon name="check" />
+            Accept ticket
+          </button>
         ) : t.food && !t.packed ? (
           <button onClick={() => act({ type: 'pack', id })}>
             Pack {t.qty} · {methods[t.food].name}
@@ -83,9 +87,13 @@ export function TicketCard({ w }: { w: World }) {
 
 export function Counter({ w }: { w: World }) {
   const steam = busy(w, 'tuanzi')
+  const stock = foodStock(w, 'tuanzi')
+  const quick = quickBreakfast(w)
   return (
     <>
-      <p className="kicker">Family kitchen</p>
+      <p className="kicker">
+        <Icon name="pot" /> Family kitchen
+      </p>
       <h2>Breakfast counter</h2>
       <Commission w={w} />
       {w.town && (
@@ -112,7 +120,12 @@ export function Counter({ w }: { w: World }) {
         <Dish method="tuanzi" />
         <h3>Grandma’s tuanzi</h3>
         <p>{familyTable.tuanzi}</p>
-        <p>{countLabel(w.stock.kit, 'kit')} · 4 portions per kit</p>
+        <p className="supply-line">
+          <b>{stock.free} ready</b>
+          {stock.held > 0 && ' · ' + stock.held + ' held'}
+          {stock.cooking > 0 && ' · ' + stock.cooking + ' cooking'} ·{' '}
+          {countLabel(w.stock.kit, 'kit')} · Can make {possible(w, 'tuanzi')}
+        </p>
         <button
           disabled={!w.stock.kit || steam || !spaces(w) || w.tick === night}
           onClick={() => act({ type: 'batch', method: 'tuanzi' })}
@@ -129,9 +142,22 @@ export function Counter({ w }: { w: World }) {
       </div>
       <div className="line actions">
         {!w.service ? (
-          <button onClick={() => panel('plan')}>
-            Plan service <Icon name="arrow" />
-          </button>
+          <>
+            {quick && (
+              <button onClick={() => act({ type: 'open' })}>
+                <Icon name="shop" />
+                Serve breakfast · {breakfastHours(w)}
+              </button>
+            )}
+            <button className={quick ? 'soft' : ''} onClick={() => panel('plan')}>
+              Plan service <Icon name="arrow" />
+            </button>
+            {quick && (
+              <small>
+                One hour at regular prices. You serve. Wait for a ticket, then follow the order.
+              </small>
+            )}
+          </>
         ) : (
           <button onClick={() => act({ type: 'close' })}>Close service</button>
         )}

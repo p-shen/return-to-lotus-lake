@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <title>Lotus Lake</title>
-  <rect width="32" height="32" rx="9" fill="#215446"/>
-  <path d="M16 25C8 24 4 19 3 11Q15 12 16 25M16 25C24 24 28 19 29 11Q17 12 16 25" fill="#f69388"/>
-  <path d="M16 24C7 18 11 10 16 4C21 10 25 18 16 24" fill="#fff5d7"/>
-  <path d="M6 26Q16 23 26 26Q16 30 6 26" fill="#a4c97c"/>
-  <circle cx="16" cy="20" r="3" fill="#eba243"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+ <title>Lotus Lake</title>
+ <rect width="48" height="48" rx="14" fill="#0f6463"/>
+ <rect x="2" y="2" width="44" height="44" rx="12" fill="none" stroke="#e6b96b" stroke-width="1.5"/>
+ <path fill="#d8606a" d="M24 33Q9 33 6 18Q20 18 24 33M24 33Q39 33 42 18Q28 18 24 33"/>
+ <path fill="#ffb394" d="M24 33Q10 27 13 12Q25 16 24 33M24 33Q38 27 35 12Q23 16 24 33"/>
+ <path d="M24 33Q11 21 24 6Q37 21 24 33" fill="#fff8e1"/>
+ <path d="M11 35Q24 38 37 35Q24 44 11 35" fill="#90d6ba"/>
+ <circle cx="24" cy="28" r="4" fill="#e69b31"/>
 </svg>

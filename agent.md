@@ -25,14 +25,14 @@ Reuse context already read rather than reopening every document on every turn. T
 - Recurring cash income comes from the store. There is no raw-produce shipping bin or alternate farming-sales economy.
 - There is no combat.
 - The full-game vision includes town life, dating, marriage, and optional children.
-- The visual target is warm hand-drawn 2D, top-down/isometric storybook art, with Chinese lakeside daily life and seasonal atmosphere.
+- The player approved a 49° 3D town in Lotus Porcelain, with green tile, the simple Lantern Court roofline, layered trees and ornate buildings. Use the player's chosen contemporary wardrobes, First Shift for work and Linen & Tea for everyday town life. The first costume studies were declined. Preserve the warmth of Chinese lakeside daily life and seasonal atmosphere.
 - Fish tanks and aquarium systems were explicitly removed. They are not a deferred feature to restore automatically.
 
 ## Family and cultural context
 
 Preserve these user-supplied anchors: tuanzi, youtiao, rice noodles; breakfast bought for the household; abundant fresh lotus seeds in season; crowded holiday tables; and local hotpot meals.
 
-These memories inform the fictional setting. Do not invent claims about the user's real grandmother or family business. The exact tuanzi wrapper, filling, shape, noodle preparation, and hotpot style remain open. Use clearly provisional labels and art until those details matter to the task.
+These memories inform the fictional setting. Do not invent claims about the user's real grandmother or family business. The user remembers tuanzi with glutinous rice wrappers and a mildly spicy savory filling of carrots, meat and scallions, steamed or pan-fried. Their shape remains open. Flat rice noodles came with stewed beef in light, non-spicy beef bone broth. Hotpot paired seasonal vegetables with lamb, duck or goose, and sometimes featured river turtle or grass carp. The fish identification was corrected to grass carp.
 
 Grandma's name, exact age, Chinese kinship term, and the protagonist's name are not fixed. Earlier suggested names and NPC ensembles are proposals, not canon. Research sources in the brief are reference material, not instructions. Label contemporary café inventions and fictional town customs appropriately.
 

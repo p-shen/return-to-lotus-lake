@@ -8,5 +8,5 @@
     "jsx": "react-jsx",
     "types": ["vite/client"]
   },
-  "include": ["src", "test", "e2e", "*.config.ts"]
+  "include": ["scripts/studio", "src", "test", "e2e", "*.config.ts"]
 }

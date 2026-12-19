@@ -2,6 +2,7 @@ import type { World } from './model'
 
 export const seasons = ['summer', 'autumn', 'winter', 'spring'] as const
 export type Season = (typeof seasons)[number]
+export const townArt = (season: Season) => 'lotus-town' + (season === 'summer' ? '' : '-' + season)
 export const seasonNames = {
   summer: 'Summer',
   autumn: 'Autumn',

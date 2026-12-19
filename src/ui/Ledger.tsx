@@ -1,3 +1,4 @@
+import { Appointment } from '../tales/Gate'
 import { Tomorrow } from './Delivery'
 import { CookButton } from './Cook'
 import { JoinTable } from './Table'
@@ -110,11 +111,15 @@ export function Ledger({ w }: { w: World }) {
                 Day {e.day} · {time(e.tick)} ·{' '}
                 {e.actor === 'cook' ? 'Cook' : e.actor === 'helper' ? 'Assistant' : 'You'} ·{' '}
                 {allSites.find((p) => p.id === e.playerZone)?.name ??
-                  (e.playerZone === 'canal'
-                    ? 'Canal lane'
-                    : e.playerZone === 'lane'
-                      ? 'Waterside lane'
-                      : 'Courtyard')}
+                  (e.playerZone === 'town'
+                    ? 'Lotus Lake'
+                    : e.playerZone === 'market'
+                      ? 'Market lane'
+                      : e.playerZone === 'canal'
+                        ? 'Canal lane'
+                        : e.playerZone === 'lane'
+                          ? 'Waterside lane'
+                          : 'Courtyard')}
                 {e.cost ? ' · Cost ' + coins(e.cost) : ''}
               </small>
             </section>
@@ -161,6 +166,7 @@ export function Home({ w }: { w: World }) {
       </p>
       <h2>{w.tick < 660 * minute ? 'At home' : 'Home for the evening'}</h2>
       <Invitation w={w} />
+      <Appointment w={w} />
       <NextChapter w={w} />
       <FamilyButton w={w} />
       <JoinTable w={w} />

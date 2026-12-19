@@ -1,3 +1,4 @@
+import { characterArt } from '../square/characters/assets'
 import { minute, night } from '../content'
 import { act, panel } from '../game/session'
 import { memories, reminder, keepsake } from '../keepsakes'
@@ -25,7 +26,7 @@ function Figure({
 }) {
   const second = frame >= 4
   const atlas = original ? 'townspeople' : 'neighbors'
-  const cell = original ? 512 : second ? 504 : 520
+  const cell = 512
   return (
     <span
       className="figure"
@@ -39,7 +40,7 @@ function Figure({
     >
       <span>
         <img
-          src={'/art/' + atlas + '.webp'}
+          src={characterArt(atlas)}
           alt=""
           onError={(e) => {
             e.currentTarget.hidden = true

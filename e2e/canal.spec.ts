@@ -53,7 +53,7 @@ test('a missing canal painting leaves a walkable street and a route home', async
     return route.abort()
   })
   const { explore, go, leave, across } = neighbors(page)
-  await explore()
+  await explore('/?view=flat')
   await go('landing')
   await expect(page.getByRole('dialog')).toContainText('Boat landing')
   expect(requests).toEqual(1)

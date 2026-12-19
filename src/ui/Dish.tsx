@@ -67,17 +67,17 @@ export function Jar({ stage }: { stage: number }) {
         width="58"
         height="13"
         rx="4"
-        fill="#bf8842"
+        fill="#187d79"
         stroke="#72412b"
         strokeWidth="2"
       />
-      <ellipse cx="50" cy="15" rx="28" ry="5" fill="#f4cc78" stroke="#72412b" strokeWidth="1.6" />
+      <ellipse cx="50" cy="15" rx="28" ry="5" fill="#87beb0" stroke="#72412b" strokeWidth="1.6" />
       {stage >= 1 && (
         <g>
           <path
             d="M29 49 Q50 53 71 49 L70 75 Q50 80 30 75Z"
             fill="#fff5d1"
-            stroke="#945328"
+            stroke="#187d79"
             strokeWidth="1.4"
           />
           <path
@@ -85,14 +85,14 @@ export function Jar({ stage }: { stage: number }) {
             fill="#d5ab36"
             stroke="#85552e"
           />
-          <path d="M50 57 Q51 50 60 54 Q58 59 50 57" fill="#427451" />
+          <path d="M50 57 Q51 50 60 54 Q58 59 50 57" fill="#187d79" />
         </g>
       )}
       {stage >= 2 && (
         <g>
           <path
             d="M19 17 C20 6 80 7 81 17 L91 35 L80 33 L76 39 L63 34 L57 39 L43 36 L33 40 L24 33 L11 36Z"
-            fill="#ba4a30"
+            fill="#d8606a"
             stroke="#6c3e2c"
             strokeWidth="2"
           />

@@ -1,0 +1,132 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "orientation": "orthogonal",
+  "tilewidth": 12,
+  "tileheight": 12,
+  "width": 80,
+  "height": 45,
+  "renderorder": "right-down",
+  "infinite": false,
+  "tilesets": [],
+  "nextobjectid": 9,
+  "nextlayerid": 3,
+  "layers": [
+    {
+      "id": 1,
+      "name": "destinations",
+      "type": "objectgroup",
+      "x": 0,
+      "y": 0,
+      "visible": true,
+      "opacity": 1,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 1,
+          "name": "joinery",
+          "x": 0,
+          "y": 0,
+          "width": 326,
+          "height": 252,
+          "rotation": 0,
+          "type": "",
+          "visible": true
+        },
+        {
+          "id": 2,
+          "name": "noodleHouse",
+          "x": 352,
+          "y": 0,
+          "width": 274,
+          "height": 252,
+          "rotation": 0,
+          "type": "",
+          "visible": true
+        },
+        {
+          "id": 3,
+          "name": "roastery",
+          "x": 655,
+          "y": 0,
+          "width": 305,
+          "height": 252,
+          "rotation": 0,
+          "type": "",
+          "visible": true
+        },
+        {
+          "id": 4,
+          "name": "quay",
+          "x": 0,
+          "y": 393,
+          "width": 485,
+          "height": 147,
+          "rotation": 0,
+          "type": "",
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "approaches",
+      "type": "objectgroup",
+      "x": 0,
+      "y": 0,
+      "visible": true,
+      "opacity": 1,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 5,
+          "name": "joinery",
+          "x": 185,
+          "y": 282,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "type": "",
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 6,
+          "name": "noodleHouse",
+          "x": 510,
+          "y": 282,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "type": "",
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 7,
+          "name": "roastery",
+          "x": 837,
+          "y": 282,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "type": "",
+          "visible": true,
+          "point": true
+        },
+        {
+          "id": 8,
+          "name": "quay",
+          "x": 188,
+          "y": 360,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "type": "",
+          "visible": true,
+          "point": true
+        }
+      ]
+    }
+  ]
+}

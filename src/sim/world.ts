@@ -1,3 +1,6 @@
+import { disembark, neighborVisit, timeProblem, type CourtAction } from './courts'
+import { shopVisit, finishOrder, type LaneAction } from './marketLane'
+import { afterGathering, tell, type TaleAction } from './tales'
 import { grandmaPlace, catchUp, type VisitAction } from './routines'
 import { arrange, deliver, type DeliveryAction } from './delivery'
 import { market, type MarketAction } from './cart'
@@ -21,7 +24,17 @@ import {
   type Bun,
   type Supply,
 } from '../content'
-import { inTown, move, nearby, moveAtMost, type Point } from './map'
+import { outdoors, doorstep, homeGate, isStop, type LocalStop } from './streets'
+import {
+  atMarket,
+  closeSites,
+  exteriorPosition,
+  inTown,
+  move,
+  nearby,
+  moveAtMost,
+  type Point,
+} from './map'
 import { type World, type Food } from './model'
 import { grow, tendBed, type BedAction } from './garden'
 import { buy, finishDay, improve, supplyOrder, type EconomyAction } from './economy'
@@ -47,7 +60,10 @@ import {
 export { newGame, type World } from './model'
 export { free, nearby, places } from './map'
 export type Action =
-  | { type: 'explore' | 'cross' }
+  | { type: 'explore' | 'cross' | 'marketLane' }
+  | { type: 'townWalk' }
+  | { type: 'lingerHere'; where: LocalStop; choice: 0 | 1 }
+  | CourtAction
   | StoryAction
   | LessonAction
   | EconomyAction
@@ -64,6 +80,8 @@ export type Action =
   | MarketAction
   | DeliveryAction
   | VisitAction
+  | LaneAction
+  | TaleAction
   | BedAction
   | { type: 'buy'; item: Supply; count: number }
   | { type: 'trial'; method: Bun }
@@ -76,38 +94,78 @@ export type Action =
   | { type: 'batch'; method: Food }
   | { type: 'accept' | 'pack' | 'brew' | 'serve' | 'cancel'; id: string }
 
+export function walk(w: World, dx: number, dy: number, to?: Point, distance?: number): World {
+  if (w.panel || w.town?.courts.ride || (!to && !dx && !dy)) return w
+  if (w.town && !outdoors(w) && !to && dx && !dy) {
+    // Walking out through the end of a lane expands the view at that gate.
+    const east = dx > 0
+    const edge = atMarket(w)
+      ? east
+        ? 2840
+        : 1950
+      : inTown(w)
+        ? east
+          ? 1835
+          : 1028
+        : east
+          ? 914
+          : 90
+    if (Math.abs(w.x - edge) < 5) {
+      const entry = atMarket(w)
+        ? east
+          ? doorstep('roastery')
+          : doorstep('joinery')
+        : inTown(w)
+          ? east
+            ? doorstep('bank')
+            : doorstep('landing')
+          : homeGate
+      return { ...w, ...entry }
+    }
+  }
+  const point = to ? moveAtMost(w, to, distance) : move(w, dx, dy, distance)
+  return point.x === w.x && point.y === w.y ? w : { ...w, x: point.x, y: point.y }
+}
+
 export function step(w: World, dx: number, dy: number, to?: Point): World {
   if (w.panel) return w
-  const point = to ? moveAtMost(w, to) : dx || dy ? move(w, dx, dy) : null
-  if (w.tick === night) return point ? { ...w, ...point } : w
-  const next = { ...w, ...point, tick: w.tick + 1 }
+  if (w.town?.courts.ride)
+    return disembark(serviceTick(finishDue(finishProcesses({ ...w, tick: w.tick + 1 }))))
+  const moved = walk(w, dx, dy, to)
+  if (w.tick === night) return moved
+  const next = { ...moved, tick: w.tick + 1 }
   return serviceTick(finishDue(finishProcesses(next)))
 }
 
 function rest(w: World): World {
   const a = finishDay(closeService(w))
-  return deliver({
-    ...a,
-    x: 400,
-    y: 330,
-    panel: '',
-    day: a.day + 1,
-    town: nextMorning(a),
-    beds: grow(a.beds, watered(a), watered({ ...a, day: a.day + 1 })),
-    tick: 0,
-    openedToday: false,
-    story: { ...a.story, breakfast: null },
-    seats: [],
-    visits: [],
-    anchors: { morning: null, afternoon: null },
-    preorder: a.preorder?.day === a.day ? null : a.preorder,
-    plan: { ...a.plan, period: 'morning', coverage: 'self' },
-    jobs: a.jobs.map((j) => ({ ...j, ready: j.ready - a.tick })),
-    message: 'A fresh morning at the lake.',
-  })
+  return finishOrder(
+    deliver({
+      ...a,
+      ...(outdoors(w) ? doorstep('counter') : { x: 400, y: 330 }),
+      panel: '',
+      day: a.day + 1,
+      town: nextMorning(a),
+      beds: grow(a.beds, watered(a), watered({ ...a, day: a.day + 1 })),
+      tick: 0,
+      openedToday: false,
+      story: { ...a.story, breakfast: null },
+      seats: [],
+      visits: [],
+      anchors: { morning: null, afternoon: null },
+      preorder: a.preorder?.day === a.day ? null : a.preorder,
+      plan: { ...a.plan, period: 'morning', coverage: 'self' },
+      jobs: a.jobs.map((j) => ({ ...j, ready: j.ready - a.tick })),
+      message: 'A fresh morning at the lake.',
+    }),
+  )
 }
 
 // A deliberate wait follows exactly the same path as ordinary active time.
+export function visitProblem(w: World) {
+  return timeProblem(w, 10 * minute)
+}
+
 export function waitFor(w: World, target: number) {
   let next = w
   while (!next.panel && next.tick < target && next.tick < night) next = step(next, 0, 0)
@@ -131,20 +189,26 @@ export function nextEvent(w: World) {
   return Math.min(...ticks.filter((t) => t > w.tick && t <= night))
 }
 export function apply(w: World, a: Action): World {
+  if (w.town?.courts.ride) return w
   const at = nearby(w)?.id
   if (w.panel === 'intro' || w.panel === 'ask') {
     if (a.type === 'handover')
-      return { ...w, panel: '', message: 'Grandma has set a steamer and tea by the counter.' }
+      return {
+        ...w,
+        panel: '',
+        message: 'Start at the breakfast counter. Press C for your next step or I for stock.',
+      }
     if (a.type === 'panel' && a.page === 'ask') return { ...w, panel: 'ask' }
     return w
   }
+  if (w.panel === 'tale') return a.type === 'turnPage' ? tell(w, a, waitFor) : w
   if (w.panel === 'visit') return a.type === 'panel' ? catchUp(w, a, waitFor) : w
   if (w.panel === 'table') {
-    return a.type === 'panel' ||
-      a.type === 'invite' ||
-      a.type === 'pot' ||
-      a.type === 'shareTable' ||
-      a.type === 'contribute'
+    if (a.type === 'shareTable') {
+      const next = gather(w, a, waitFor)
+      return next !== w && next.town?.table.plan?.place === 'bridge' ? afterGathering(next) : next
+    }
+    return a.type === 'panel' || a.type === 'invite' || a.type === 'pot' || a.type === 'contribute'
       ? gather(w, a, waitFor)
       : w
   }
@@ -189,6 +253,12 @@ export function apply(w: World, a: Action): World {
     return a.type === 'panel' ? { ...w, trial: null, panel: 'counter' } : w
   }
   switch (a.type) {
+    case 'beginTale':
+    case 'turnPage':
+    case 'knock':
+    case 'appointment':
+    case 'storyEvening':
+      return tell(w, a, waitFor)
     case 'hireCook':
     case 'teachCook':
     case 'assignCook':
@@ -214,17 +284,75 @@ export function apply(w: World, a: Action): World {
     case 'confirmIntention':
     case 'spendTime':
       return w
+    case 'joinNeighbors':
+    case 'board':
+      return at === w.panel ? neighborVisit(w, a, waitFor) : w
+    case 'townWalk': {
+      if (!w.town) {
+        if (w.panel !== 'home' || !w.story.meal || w.tick > lastCrossing) return w
+        return waitFor(
+          {
+            ...w,
+            ...homeGate,
+            town: startTown(w.day),
+            panel: '',
+            message: 'Follow the path east to the old camphor. Press G for the whole town.',
+          },
+          w.tick + crossingMinutes * minute,
+        )
+      }
+      if (w.panel && w.panel !== 'guide' && w.panel !== 'home') return w
+      if (outdoors(w)) {
+        const local = closeSites.find((p) => p.id === at)
+        return local
+          ? { ...w, ...local.approach, panel: '', message: 'Press V to step back outside.' }
+          : w
+      }
+      return {
+        ...w,
+        ...exteriorPosition(w),
+        panel: '',
+        message: 'Click a path or walk with WASD. G opens the town map.',
+      }
+    }
+    case 'lingerHere': {
+      const t = w.town,
+        where = a.where,
+        end = w.tick + 10 * minute
+      if (
+        !t ||
+        at !== where ||
+        w.panel !== where ||
+        !isStop(where) ||
+        t.memories[where]?.day === w.day ||
+        visitProblem(w)
+      )
+        return w
+      const after = waitFor({ ...w, panel: '' }, end)
+      return {
+        ...after,
+        panel: where,
+        town: {
+          ...after.town!,
+          memories: { ...t.memories, [where]: { choice: a.choice, day: w.day } },
+        },
+      }
+    }
+    case 'marketLane':
     case 'explore':
     case 'cross': {
       if (w.tick > lastCrossing) return w
       if (a.type === 'explore' ? w.panel !== 'home' || !w.story.meal || w.town : w.panel || !w.town)
         return w
-      const going = !inTown(w)
-      const dest = going ? { x: 1440, y: 262 } : { x: 515, y: 310 }
+      const market = a.type === 'marketLane' && !atMarket(w)
+      const going = a.type === 'marketLane' || !inTown(w)
+      const dest = market ? { x: 2400, y: 326 } : going ? { x: 1440, y: 262 } : { x: 515, y: 310 }
       const town = w.town ?? startTown(w.day)
-      const message = going
-        ? 'Across the canal · Workshops to the left, family land to the right.'
-        : 'Back in the courtyard.'
+      const message = market
+        ? 'Market lane · Joinery, noodles and coffee. Open the map to find the boat.'
+        : going
+          ? 'Across the canal · Workshops to the left, family land to the right.'
+          : 'Back in the courtyard.'
       return waitFor({ ...w, ...dest, town, panel: '', message }, w.tick + crossingMinutes * minute)
     }
     case 'lunch':
@@ -265,6 +393,26 @@ export function apply(w: World, a: Action): World {
       return catchUp(w, a, waitFor)
     case 'standing':
       return arrange(w, a.list)
+    case 'install':
+    case 'sitDown':
+    case 'introduction':
+    case 'signal':
+    case 'boatOrder':
+      return shopVisit(w, a, waitFor)
+    case 'shelf': {
+      if (
+        at !== 'supplier' ||
+        w.panel !== 'supplier' ||
+        w.town ||
+        w.service ||
+        w.tick + 10 * minute > night
+      )
+        return w
+      const fitted = improve(w)
+      return fitted === w
+        ? w
+        : { ...waitFor({ ...fitted, panel: '' }, w.tick + 10 * minute), panel: 'supplier' }
+    }
     case 'market':
       return at === 'supplier' ? market(w, a) : w
     case 'buy':
@@ -317,10 +465,6 @@ export function apply(w: World, a: Action): World {
     case 'guide':
     case 'process':
       return prepare(w, a)
-    case 'install':
-      return improve(w, a.key)
-    case 'shelf':
-      return improve(w)
     case 'commission':
     case 'prepare':
     case 'collect':
