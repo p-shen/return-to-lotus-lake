@@ -6,6 +6,19 @@ The story and town use Three.js on WebGL 2 by default. `?view=flat` selects Phas
 
 The [modern wardrobe viewer](character-studies.md) has ten proposals and three independent rankings. It does not open the save database. It loads only on `?view=characters`. Changing a heart records a preference under `lotus-lake:modern-wardrobe` in local storage. The player chose First Shift for work and Linen & Tea for town. The avatar switches by district. Grandma and the assistant switch by assignment. Explicit wardrobe overrides use the URL or a separate browser preference. No saved world migration is needed. The original implementation notes below describe the earlier Phaser milestone.
 
+## Living town • December 18, 2026
+
+The [ten-phase plan](../superpowers/plans/2026-12-18-living-town.md) expands the map to 32 addresses with 20 walkable interiors. See the [walkthrough and screenshots](town-walk.md) for controls, prototype schedules and unlock rules.
+
+- The ground mask comes from the same land, trunk, deck and wall measurements as the models. This lets players cut across the grass or pass behind roofs. A camera limit keeps the finished shore in view. The close districts stay still at default zoom so clicking a second landmark while walking remains predictable.
+- A saved room retains the outdoor doorway and stores a local floor position. The tailor and joinery open in place in Three.js. Other rooms have their own scene. Phaser displays the offline renders with the same fixture routes, host schedule and actions. Run `pnpm art` to regenerate the paintings, including the interior images and seasonal additions to the map.
+- The simulation drives walking schedules, open hours, returns home, ambient motion and weather. Street greetings pause time. Home visits record who was present at the start. Time spent walking inside or taking an outing still counts toward café service. The preview has a separate slot. Earlier saves get empty activity histories and retain the previous shared-meal memory.
+- The clock also opens four neighborhood additions for players who prefer spending mornings at the café. Timing, prices, household access and how often two walkers meet are still open to playtesting. Street conversations are short greetings. The bookbinder and boatwright retain the deeper relationship arcs.
+
+### Validation
+
+`pnpm exec tsc --noEmit --noUnusedLocals --noUnusedParameters`, `pnpm exec vitest run test --maxWorkers=2 --testTimeout=60000` (328 tests) and `pnpm build` passed. Vite warns about large chunks including Phaser. The production Chrome run passed 87 tests. After the flat-view cart change, all 18 affected browser checks passed, including a new test for clicking the striped canopy. The browser checks used local Vite preview, Chrome with SwiftShader enabled and isolated profiles. They cover both story routes, service, room entry and return, saving indoors, street greetings, activities and older saves. Physical-device frame rates and long-term balance remain unmeasured.
+
 ## Original implementation
 
 December 14, 2026 · [First playable plan](../superpowers/plans/2026-12-13-first-playable.md) · [Canal plan](the-long-way-home.md) · [Observed routes](playtest.md)

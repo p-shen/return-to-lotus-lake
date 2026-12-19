@@ -26,6 +26,8 @@ Reuse context already read rather than reopening every document on every turn. T
 - There is no combat.
 - The full-game vision includes town life, dating, marriage, and optional children.
 - The player approved a 49° 3D town in Lotus Porcelain, with green tile, the simple Lantern Court roofline, layered trees and ornate buildings. Use the player's chosen contemporary wardrobes, First Shift for work and Linen & Tea for everyday town life. The first costume studies were declined. Preserve the warmth of Chinese lakeside daily life and seasonal atmosphere.
+- Keep grass walkable, use ground-level collision for solid objects, and stop the camera at finished lake edges. Give each building a recognizable purpose. Use a mix of roof cutaways and larger furnished rooms. Keep the tailor, carpenter, noodle house and brewery as the visual references. The eastern crossing is a public promenade. The earlier Long Table was removed.
+- Give the player reasons to meet people through their daily walks, workplaces, homes, shared meals, seasonal events and changes around town. Keep fetch quests to a minimum. The hours, prices, activity durations and time-based unlocks in the [town notes](docs/lotus-lake/town-walk.md) are prototype tuning.
 - Fish tanks and aquarium systems were explicitly removed. They are not a deferred feature to restore automatically.
 
 ## Family and cultural context

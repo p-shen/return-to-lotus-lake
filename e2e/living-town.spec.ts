@@ -120,3 +120,22 @@ test('a market purchase updates stock once and the bookseller remembers a visito
   await click(/Step inside/)
   await expect(page.locator('[data-interior="binderHome"]')).toBeVisible()
 })
+
+test('the striped canopy itself opens the seasonal cart on the flat map', async ({ page }) => {
+  const delivered = page.waitForResponse(
+    (response) => response.url().endsWith('growth-market-summer.webp') && response.ok(),
+  )
+  await arrive(page, 'camphor', true)
+  await delivered
+  const canvas = page.locator('canvas')
+  const box = (await canvas.boundingBox())!
+  await page.evaluate(async () => {
+    const canopy = new Image()
+    canopy.src = '/art/growth-market-summer.webp'
+    await canopy.decode()
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  })
+  // Phaser uses a double-resolution canvas for its flat sprites.
+  await canvas.click({ position: { x: (box.width * 749) / 1920, y: (box.height * 607) / 1080 } })
+  await expect(page.locator('.page-camphor')).toContainText('Chilled lotus seeds')
+})

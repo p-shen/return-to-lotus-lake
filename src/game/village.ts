@@ -11,7 +11,7 @@ import { destination, nearby, streetCast, village, boatSite, boatEnd, type Point
 import { gateKeys, gateAt, west, doors, doorstep, outdoors } from '../sim/streets'
 import { courtyards, ferryBoat } from './waterfront'
 import { light } from './atmosphere'
-import { walkingPath } from './session'
+import { current as currentWorld, visitSite, walkingPath } from './session'
 import { availableTales, issue } from '../sim/tales'
 
 export function townScenery(scene: Phaser.Scene) {
@@ -176,6 +176,21 @@ export function townScenery(scene: Phaser.Scene) {
       .image(west + x, y - 19, 'cast', 0)
       .setDepth(y)
       .setVisible(false)
+    sprite.on(
+      'pointerdown',
+      (
+        pointer: Phaser.Input.Pointer,
+        _x: number,
+        _y: number,
+        event: Phaser.Types.Input.EventData,
+      ) => {
+        const w = currentWorld()
+        const pos = camera.getWorldPoint(pointer.x, pointer.y)
+        if (!outdoors(w) || personAt(streetCast(w), pos.x, pos.y)) return
+        event.stopPropagation()
+        visitSite(growthSpots[key].site)
+      },
+    )
     return { sprite, key }
   })
   const scale = 2.78
@@ -190,7 +205,11 @@ export function townScenery(scene: Phaser.Scene) {
       }
       const asset = 'growth-' + key + '-' + season
       if (scene.textures.exists(asset)) {
-        if (sprite.texture.key !== asset) sprite.setTexture(asset).setDisplaySize(110, 100)
+        if (sprite.texture.key !== asset) {
+          sprite.setTexture(asset).setDisplaySize(110, 100)
+          // Test the goods and canopy only. Transparent gaps still lead to the grass.
+          if (!sprite.input) sprite.setInteractive({ pixelPerfect: true, alphaTolerance: 90 })
+        }
         sprite.setVisible(true)
       } else {
         sprite.setVisible(false)

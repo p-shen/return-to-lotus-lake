@@ -15,7 +15,7 @@ pnpm dev
 
 Open the local URL Vite prints in a desktop browser. The game runs locally and stores progress in the current browser profile and origin. No account, external service or API key is needed.
 
-- **Walk** with WASD or arrows. Press E at a prompt, or click the counter, cart, bench or garden to walk there. Click paving to walk freely. Press **G** for a map of the places and people nearby. Choose a destination to walk there on the game clock.
+- **Walk** with WASD or arrows. Press E at a prompt, or click the counter, cart, bench or garden to walk there. Click grass or paving to walk freely. Press **G** for a map of the places and people nearby. Choose a destination to walk there on the game clock.
 - **Character (C)** shows your next goal, a button to take you there and a checklist from taking the apron to exploring town. You can turn off the walking hint here. **Inventory (I)** shows what’s ready, reserved or cooking and how many portions your ingredients can make. Open either while walking to pause the clock.
 - **Start** by taking the apron, opening the breakfast counter and steaming four tuanzi. Wait for the batch, return to the counter and choose **Serve breakfast** for an hour at regular prices. Wait for a ticket, then accept, pack, brew and hand over the order. Choose **Plan service** to change prices, hours, portions or staffing.
 - **Experiment** by planting and watering the empty garden bed. Rest at Home, harvest and try a scallion bun. Click the guides, drag or press Enter. Next time, use Repeat or fold by hand. Check **Ledger → Recipe book** anywhere. The cart stocks flour, seeds and breakfast supplies.
@@ -46,11 +46,15 @@ The player wears **First Shift** at the breakfast courtyard and **Linen & Tea** 
 
 [Start in Camphor Square](http://127.0.0.1:4173/?town) or add `?town` to the address printed by Vite. This preview has a separate save. In your main game choose **Home → Walk into town** after family supper. If you already opened the canal, press **V** or choose **Explore town**.
 
-![Camphor Square between the two moon gates](docs/lotus-lake/screens/town-square.webp)
+![Camphor Square with the chess player, snack cart and timber workshop](docs/lotus-lake/screens/living-square.png)
 
-Walk west for breakfast or east along the shopfronts for the Long Table. Click a host or a doorway, or walk up and press **E**. **G** opens the [whole town map](docs/lotus-lake/town-walk.md). Hover or focus a pin to see the route, estimated minutes and who's there. Pick a pin to set off. WASD or the arrow keys take over at any time. At familiar destinations **V** switches to the close view and back.
+Start with **G** to open the [town map](docs/lotus-lake/town-walk.md). Point to a pin to check the route, hours and company. Choose it to walk there on the game clock. WASD or the arrow keys take over at any time. **V** switches to the close view at familiar destinations.
 
-Look for the six gold pins. Fold a sheet in the **Drying yard** and see what happens to it at the **Open-air cinema** after 18:00. Taste a rice drink at the **Brew house**. Both neighbors open shortcuts. Ride the **North ferry** across to the wharf and walk east to **The Long Table**. Join a family for breakfast and come back for supper to see who saved you a seat. You can wait for lanterns at Home.
+- Click a passing neighbor or press **F** nearby to talk. Try the chess player under the old camphor, then visit the snack cart.
+- Walk east to **Blue Shutter Joinery** or **Two Stools Noodles**. Press **R** at the door or choose **Step inside** on the visit screen. Click furniture to examine it. Press **E** to talk or look around, then **R** to return outside.
+- At the **Drying yard**, mend a sheet with the tailor. Look for the patch at the **Open-air cinema** after 18:00. Visit the **Brew house** to open a shortcut through the orchard.
+- Fish or feed ducks on **Willow promenade**. Take a ferry or cross on foot. Join a family at **Two Stools Noodles** for breakfast and come back for supper to see who saved you a seat.
+- Press **C** and open **New around town** to check neighborhood changes and find clues to three quiet places off the main streets.
 
 ### Across the canal
 
