@@ -8,6 +8,7 @@ import {
   held,
   pressed,
   inspect,
+  chatWith,
   mode,
   back,
   panel,
@@ -29,6 +30,10 @@ function key(e: KeyboardEvent) {
     return
   }
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
+  if (useHud.getState().mode === 'greeting') {
+    if (k === 'escape' || k === 'f') mode('live')
+    return
+  }
   if (k === 'escape') {
     const state = useHud.getState().mode
     if (state === 'pause') mode('live')
@@ -38,12 +43,15 @@ function key(e: KeyboardEvent) {
     e.target.matches('select,input,textarea,[contenteditable]')
   )
     return
-  else if (k === 't' && current().town && (!current().panel || current().panel === 'stories'))
+  else if (k === 'r') {
+    act({ type: current().town?.room ? 'leaveRoom' : 'enterRoom' })
+  } else if (k === 't' && current().town && (!current().panel || current().panel === 'stories'))
     panel(current().panel ? '' : 'stories')
   else if (k === 'i' && (!current().panel || current().panel === 'inventory'))
     panel(current().panel ? '' : 'inventory')
   else if (k === 'c' && (!current().panel || current().panel === 'character'))
     panel(current().panel ? '' : 'character')
+  else if (k === 'f' && !current().panel) chatWith()
   else if (k === 'v' && !current().panel) act({ type: 'townWalk' })
   else if (k === 'g' && (!current().panel || current().panel === 'guide'))
     panel(current().panel ? '' : 'guide')

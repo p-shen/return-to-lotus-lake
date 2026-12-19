@@ -49,13 +49,13 @@ test.each(gates)('$name is an actual shortcut for the keyboard and route planner
 })
 
 test('one seat per meal, supper remembers the morning and the time boundary preserves the result', () => {
-  const meal = reach(outside(), 'gallery')
+  const meal = reach(outside(), 'noodleHouse')
   const sit = { type: 'joinNeighbors', where: 'gallery', choice: 0 } as const
   const breakfast = play(meal, sit)
   expect(breakfast.tick - meal.tick).toBe(15 * minute)
   expect(apply(breakfast, sit)).toBe(breakfast)
   const later = waitFor(play(breakfast, { type: 'panel', page: '' }), supper)
-  const evening = reload(play(later, { type: 'panel', page: 'gallery' }, sit))
+  const evening = reload(play(later, { type: 'panel', page: 'noodleHouse' }, sit))
   expect(evening.town!.courts.gallery).toMatchObject({ phase: 2, returning: true })
   expect(evening.cash).toBe(meal.cash)
   const late = play({ ...meal, tick: supper - minute }, sit)

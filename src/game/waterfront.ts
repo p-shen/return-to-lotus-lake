@@ -1,7 +1,7 @@
 import type Phaser from 'phaser'
 import type { World } from '../sim/model'
 import { gates, gateKeys, west } from '../sim/streets'
-import { sailTicks, supper, meal } from '../sim/courts'
+import { sailTicks, supper } from '../sim/courts'
 
 // Edge tiles and the overhead arch are separate so a walker can pass under the roof.
 export function courtyards(scene: Phaser.Scene) {
@@ -71,19 +71,6 @@ export function courtyards(scene: Phaser.Scene) {
       }
     }
     screen.clear()
-    // A pair of chopsticks on a folded cloth marks the seat someone has kept.
-    const seat = w.town!.courts.gallery
-    if (seat && (seat.phase !== meal(w.tick) || seat.day !== w.day)) {
-      const px = (seat.choice ? 1187 : 1065) - 793,
-        py = (seat.choice ? 686 : 774) - 102
-      screen.fillStyle(0x85351e).fillEllipse(px, py + 1, 21, 13)
-      screen.fillStyle(0xffedbb).fillEllipse(px, py, 18, 10)
-      screen
-        .lineStyle(1.6, 0x78320e)
-        .lineBetween(px - 7, py - 1, px + 5, py - 8)
-        .lineBetween(px - 6, py + 1, px + 7, py - 6)
-      screen.fillStyle(0xffda67, 0.7 + 0.25 * Math.sin(phase)).fillCircle(px, py - 18, 4)
-    }
     if (w.tick >= supper) {
       const shimmer = 0.8 + Math.sin(phase * 2) * 0.04
       screen.fillStyle(0xffe8b6, shimmer).fillRect(-45, -20, 90, 42)

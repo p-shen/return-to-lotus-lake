@@ -161,6 +161,13 @@ function echo(w: World, where: LocalStop) {
       : 'A low bell sounds from the pavilion. The strings pick it up.'
 }
 
+export function StreetReply({ w, where }: { w: World; where: LocalStop }) {
+  const memory = w.town?.memories[where]
+  if (memory?.day !== w.day) return null
+  const [, ...choices] = visits[where]
+  return <blockquote role="status">{choices[memory.choice][1]}</blockquote>
+}
+
 export function StreetVisit({ w, where }: { w: World; where: LocalStop }) {
   const site = village.find((s) => s.id === where)!
   const [opening, ...choices] = visits[where]
@@ -176,7 +183,7 @@ export function StreetVisit({ w, where }: { w: World; where: LocalStop }) {
         {site.text} {echo(w, where)}
       </p>
       {today ? (
-        <blockquote role="status">{choices[memory.choice][1]}</blockquote>
+        <StreetReply w={w} where={where} />
       ) : (
         <>
           {memory && <p>{choices[memory.choice][2]}</p>}

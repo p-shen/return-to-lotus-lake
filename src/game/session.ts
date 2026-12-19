@@ -1,4 +1,6 @@
+import { findCorner } from '../sim/pastimes'
 import { create } from 'zustand'
+import { indoorRoute, moveIndoors, planFor, fixtureDistance, type FloorPoint } from '../sim/rooms'
 import {
   outdoors,
   walkingSpeed,
@@ -10,20 +12,38 @@ import {
   streetPoint,
 } from '../sim/streets'
 import { type Point, village, route, destination, allSites, district } from '../sim/map'
+import {
+  closestNeighbor,
+  personAt,
+  streetCast,
+  withinEarshot,
+  type StreetPerson,
+} from '../sim/townLife'
 
 import { noticeDuration } from './notices'
 import { createClock } from '../runtime'
 import { openLake, load, save, encode, recover, decode } from '../save'
 import { newGame, walk, step, nearby, apply, type Action, type World } from '../sim/world'
 
-type Mode = 'loading' | 'resume' | 'pause' | 'live' | 'conflict' | 'blocked' | 'error' | 'restore'
+type Mode =
+  | 'loading'
+  | 'resume'
+  | 'pause'
+  | 'live'
+  | 'conflict'
+  | 'blocked'
+  | 'error'
+  | 'restore'
+  | 'greeting'
 type Hud = {
+  guest?: StreetPerson
   world: World
   mode: Mode
   ready: boolean
   failed?: boolean
   status: string
   messageUntil: number
+  detail?: string
   pending?: World
   unsaved: boolean
 }
@@ -83,17 +103,82 @@ export const useHud = create<Hud>(() => ({
 }))
 export const current = () => world
 
+let indoor: FloorPoint[] = []
+let look: string | undefined
 let path: Point[] = []
 export const walkingPath = () => path
 let visit = false
+let following: string | undefined
 export function stop() {
+  indoor = []
+  look = undefined
+  if (useHud.getState().detail) useHud.setState({ detail: undefined })
   path = []
   visit = false
+  following = undefined
   held.clear()
   pressed.clear()
 }
+// Follow a particular person, even if they turn a corner during the walk.
+// Only incidental directions and chatter are transient. Transactions and
+// friendship scenes still use their established location and saved panel.
+function approach() {
+  const target = streetCast(world).find((p) => p.name === following)
+  if (!target || !outdoors(world) || world.panel || world.town?.room || world.town?.courts.ride)
+    return stop()
+  if (withinEarshot(world, target)) {
+    void checkpoint()
+    mode('greeting', '', target)
+    return
+  }
+  const end = path.at(-1)
+  if (!end || Math.hypot(end.x - target.x, end.y - target.y) > 50) {
+    path = route(world, { x: target.x, y: target.y })
+    if (!path.length) stop()
+  }
+}
+export function chatWith(name?: string) {
+  if (
+    !outdoors(world) ||
+    world.panel ||
+    world.town?.room ||
+    world.town?.courts.ride ||
+    useHud.getState().mode !== 'live'
+  )
+    return
+  const target = name ?? closestNeighbor(world)?.name
+  if (!target) return
+  stop()
+  following = target
+  approach()
+}
+export function walkInside(x: number, z: number, label?: string) {
+  const room = world.town?.room
+  if (!room || world.panel || useHud.getState().mode !== 'live') return
+  stop()
+  const plan = planFor(room)
+  if (z > plan.depth / 2 - 0.2 && Math.abs(x) < 1.1) {
+    act({ type: 'leaveRoom' })
+    return
+  }
+  const item = label
+    ? plan.obstacles.find((o) => o.label === label && fixtureDistance({ x, z }, o) < 0.1)
+    : plan.obstacles.find((o) => fixtureDistance({ x, z }, o) < 0.015)
+  if (item?.label === 'Host') {
+    inspect()
+    return
+  }
+  indoor = indoorRoute(room, item ?? { x, z })
+  look = item?.label
+  if (look && !indoor.length) useHud.setState({ detail: look })
+}
 export function travel(x: number, y: number) {
+  if (world.town?.room) return
   if (world.panel || world.town?.courts.ride || useHud.getState().mode !== 'live') return
+  if (outdoors(world)) {
+    const guest = personAt(streetCast(world), x, y)
+    if (guest) return chatWith(guest.name)
+  }
   const gate = gateAt(x, y)
   if (gate && gateKeys(world) & gate.bit) {
     const end = world.y > 310 ? gate.top : gate.y
@@ -104,6 +189,7 @@ export function travel(x: number, y: number) {
 }
 // Projected buildings, hosts and labels all lead to the same legal approach.
 export function visitSite(id: (typeof allSites)[number]['id']) {
+  if (world.town?.room) return
   if (world.panel || world.town?.courts.ride || useHud.getState().mode !== 'live') return
   const site = allSites.find((p) => p.id === id && district(p) === district(world))
   if (!site) return
@@ -119,6 +205,7 @@ export function walkToStreet(end: Point) {
   )
     return
   panel('')
+  if (world.town?.room) act({ type: 'leaveRoom' })
   startRoute(end, false)
 }
 function startRoute(end: Point, openOnArrival: boolean, via?: number) {
@@ -147,6 +234,7 @@ export function followGuide(id: (typeof allSites)[number]['id']) {
       'quay',
       'tailor',
       'brewer',
+      'gallery',
       'northFerry',
       'southFerry',
     ].includes(world.panel) ||
@@ -170,13 +258,14 @@ export function followGuide(id: (typeof allSites)[number]['id']) {
   const here = world.panel !== 'guide' && nearby(world)?.id === id
   const ticket = id === 'counter' && world.tickets.length > 0 && world.tickets[0].actor !== 'helper'
   panel('')
+  if (world.town?.room) act({ type: 'leaveRoom' })
   if (!here) startRoute(site.approach, !ticket, via?.x)
   else if (!ticket) inspect()
 }
-export function mode(next: Mode, status = '') {
+export function mode(next: Mode, status = '', guest?: StreetPerson) {
   stop()
   clock.pause('overlay', next !== 'live')
-  useHud.setState({ mode: next, status, world })
+  useHud.setState({ mode: next, status, world, guest })
 }
 
 // A hint expires in active game time. Opening a page never restarts it.
@@ -325,6 +414,7 @@ export function panel(page: World['panel']) {
 }
 export function inspect() {
   const target = nearby(world)
+  if (!world.panel && !target && findCorner(world)) return panel('discovery')
   if (!world.panel && target) panel(target.id === 'bench' ? 'inspect' : target.id)
 }
 export function back() {
@@ -340,6 +430,32 @@ export function back() {
 // leftover distance at a bend so short waypoints don't slow down the walk.
 function walkFor(ms: number, dx: number, dy: number) {
   if (!ms || world.panel || world.town?.courts.ride) return
+  if (world.town?.room) {
+    if (dx || dy) {
+      indoor = []
+      look = undefined
+      if (useHud.getState().detail) useHud.setState({ detail: undefined })
+    }
+    let room = world.town.room
+    for (let left = ms * 0.0044; left > 1e-6 && (dx || dy || indoor.length);) {
+      const next = moveIndoors(room, dx, dy, left, indoor[0])
+      if (next === room) {
+        indoor = []
+        break
+      }
+      left -= Math.hypot(next.x - room.x, next.z - room.z)
+      room = next
+      if (indoor[0] && Math.hypot(room.x - indoor[0].x, room.z - indoor[0].z) < 1e-6) indoor.shift()
+    }
+    if (room !== world.town.room) world = { ...world, town: { ...world.town, room } }
+    if (!indoor.length && look) {
+      useHud.setState({ detail: look })
+      look = undefined
+    }
+    if (dy > 0 && room.z > planFor(room).depth / 2 - 0.44 && Math.abs(room.x) < 0.86)
+      act({ type: 'leaveRoom' })
+    return
+  }
   const outside = outdoors(world)
   // At 2× in the courtyard, 8.4 units covers the same screen distance
   // as 6 units at the town's 2.78× zoom.
@@ -369,6 +485,7 @@ export function advance(count: number, dx: number, dy: number, activeMs = count 
   if (dx || dy) {
     path = []
     visit = false
+    following = undefined
   }
   if (!count) walkFor(activeMs, dx, dy)
   for (let i = 0; i < count && !world.panel; i++) {
@@ -376,6 +493,7 @@ export function advance(count: number, dx: number, dy: number, activeMs = count 
     walkFor(activeMs / count, dx, dy)
   }
   if (world === before) return
+  if (following) approach()
   const changed =
     world.jobs !== before.jobs ||
     world.town?.craft.jobs !== before.town?.craft.jobs ||
@@ -384,7 +502,11 @@ export function advance(count: number, dx: number, dy: number, activeMs = count 
     world.panel !== before.panel
   if (
     changed ||
+    world.town?.room !== before.town?.room ||
+    findCorner(world)?.id !== findCorner(before)?.id ||
     Math.floor(world.tick / 30) !== Math.floor(before.tick / 30) ||
+    (outdoors(world) &&
+      (!outdoors(before) || closestNeighbor(world)?.name !== closestNeighbor(before)?.name)) ||
     (outdoors(world) && (!outdoors(before) || neighborhood(world) !== neighborhood(before))) ||
     nearby(world) !== nearby(before)
   ) {

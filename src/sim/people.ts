@@ -1,3 +1,5 @@
+import { outdoors } from './streets'
+import { occupants, scheduledResident } from './townLife'
 import { z } from 'zod'
 import { minute, night, cookEnd } from '../content'
 import type { World } from './model'
@@ -83,8 +85,22 @@ export function canAsk(w: World, who: Person, what: Intention) {
   return !!bond && bond.who === who && !bond.wedding && bond.dates === 2
 }
 
+function visitingHome(w: World, who: Person, site: string | undefined, at: number) {
+  const home = who === 'binder' ? 'binderHome' : 'boatHome'
+  return site === home && occupants({ ...w, tick: at }, home).includes(roles[who])
+}
+export function canMeetHere(w: World, who: Person, site: string | undefined) {
+  if (!outdoors(w)) return site === whereabouts(w, who)
+  const guest = scheduledResident(w, roles[who])
+  return (
+    !!guest &&
+    !guest.moving &&
+    guest.id === site &&
+    (site === whereabouts(w, who) || site === 'binderHome' || site === 'boatHome')
+  )
+}
 export function meet(w: World, who: Person): World {
-  if (!w.town || w.panel !== whereabouts(w, who)) return w
+  if (!w.town || !canMeetHere(w, who, w.panel)) return w
   return withScene(w, w.town.people, { who, started: w.tick, step: 'hello' })
 }
 function withScene(w: World, people: People, encounter: Encounter): World {
@@ -163,7 +179,11 @@ export function peopleValid(w: World, site: string | undefined) {
   if ((w.panel === 'company') !== !!encounter) return false
   if (!encounter) return true
   const { who, started, step } = encounter
-  if (whereabouts(w, who, started) !== site || started > w.tick) return false
+  if (
+    started > w.tick ||
+    (whereabouts(w, who, started) !== site && !visitingHome(w, who, site, started))
+  )
+    return false
   if (step === 'hello') return started === w.tick
   if (step === 'date' || step === 'marry' || step === 'part')
     return started === w.tick && canAsk(w, who, step)

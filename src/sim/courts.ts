@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { World } from './model'
 import { doorstep } from './streets'
+import { shopOpen } from './townLife'
 import { minute, night } from '../content'
 
 const where = z.enum(['tailor', 'brewer', 'gallery', 'screen'])
@@ -79,7 +80,8 @@ export function neighborVisit(
   }
   const id = a.where
   const ticks = duration(id) * minute
-  if (w.panel !== id || joined(w, id) || timeProblem(w, ticks)) return w
+  const place = id === 'gallery' ? 'noodleHouse' : id
+  if (w.panel !== place || !shopOpen(w, place) || joined(w, id) || timeProblem(w, ticks)) return w
   const visit = {
     end: w.tick + ticks,
     day: w.day,
@@ -88,7 +90,7 @@ export function neighborVisit(
     returning: c[id]?.choice === a.choice,
   }
   const later = advance({ ...w, panel: '' }, w.tick + ticks)
-  return { ...later, panel: id, town: { ...later.town!, courts: { ...c, [id]: visit } } }
+  return { ...later, panel: place, town: { ...later.town!, courts: { ...c, [id]: visit } } }
 }
 export function disembark(w: World): World {
   const town = w.town,

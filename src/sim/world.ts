@@ -1,5 +1,9 @@
+import { laneExit } from './closeGround'
+import { enterRoom, leaveRoom, moveIndoors } from './rooms'
+import { rememberOuting, type PastimeAction } from './pastimes'
 import { disembark, neighborVisit, timeProblem, type CourtAction } from './courts'
 import { shopVisit, finishOrder, type LaneAction } from './marketLane'
+import { shopOpen } from './townLife'
 import { afterGathering, tell, type TaleAction } from './tales'
 import { grandmaPlace, catchUp, type VisitAction } from './routines'
 import { arrange, deliver, type DeliveryAction } from './delivery'
@@ -61,8 +65,9 @@ export { newGame, type World } from './model'
 export { free, nearby, places } from './map'
 export type Action =
   | { type: 'explore' | 'cross' | 'marketLane' }
-  | { type: 'townWalk' }
+  | { type: 'townWalk' | 'enterRoom' | 'leaveRoom' }
   | { type: 'lingerHere'; where: LocalStop; choice: 0 | 1 }
+  | PastimeAction
   | CourtAction
   | StoryAction
   | LessonAction
@@ -96,21 +101,14 @@ export type Action =
 
 export function walk(w: World, dx: number, dy: number, to?: Point, distance?: number): World {
   if (w.panel || w.town?.courts.ride || (!to && !dx && !dy)) return w
+  if (w.town?.room) {
+    const room = moveIndoors(w.town.room, dx, dy, 0.115)
+    return room === w.town.room ? w : { ...w, town: { ...w.town, room } }
+  }
   if (w.town && !outdoors(w) && !to && dx && !dy) {
     // Walking out through the end of a lane expands the view at that gate.
     const east = dx > 0
-    const edge = atMarket(w)
-      ? east
-        ? 2840
-        : 1950
-      : inTown(w)
-        ? east
-          ? 1835
-          : 1028
-        : east
-          ? 914
-          : 90
-    if (Math.abs(w.x - edge) < 5) {
+    if (laneExit(w.x, dx)) {
       const entry = atMarket(w)
         ? east
           ? doorstep('roastery')
@@ -190,6 +188,9 @@ export function nextEvent(w: World) {
 }
 export function apply(w: World, a: Action): World {
   if (w.town?.courts.ride) return w
+  if (a.type === 'enterRoom') return enterRoom(w)
+  if (a.type === 'leaveRoom') return w.panel ? w : leaveRoom(w)
+  if (w.town?.room && ['townWalk', 'cross', 'marketLane'].includes(a.type)) return w
   const at = nearby(w)?.id
   if (w.panel === 'intro' || w.panel === 'ask') {
     if (a.type === 'handover')
@@ -201,7 +202,10 @@ export function apply(w: World, a: Action): World {
     if (a.type === 'panel' && a.page === 'ask') return { ...w, panel: 'ask' }
     return w
   }
-  if (w.panel === 'tale') return a.type === 'turnPage' ? tell(w, a, waitFor) : w
+  if (w.panel === 'tale') {
+    const next = a.type === 'turnPage' ? tell(w, a, waitFor) : w
+    return next.x !== w.x || next.y !== w.y ? leaveRoom(next) : next
+  }
   if (w.panel === 'visit') return a.type === 'panel' ? catchUp(w, a, waitFor) : w
   if (w.panel === 'table') {
     if (a.type === 'shareTable') {
@@ -253,6 +257,8 @@ export function apply(w: World, a: Action): World {
     return a.type === 'panel' ? { ...w, trial: null, panel: 'counter' } : w
   }
   switch (a.type) {
+    case 'pastime':
+      return rememberOuting(w, a, waitFor)
     case 'beginTale':
     case 'turnPage':
     case 'knock':
@@ -324,6 +330,7 @@ export function apply(w: World, a: Action): World {
         at !== where ||
         w.panel !== where ||
         !isStop(where) ||
+        !shopOpen(w, where) ||
         t.memories[where]?.day === w.day ||
         visitProblem(w)
       )
@@ -451,7 +458,7 @@ export function apply(w: World, a: Action): World {
         return w
       return reachable(w, a.page) ? { ...w, panel: a.page } : w
     case 'rest':
-      return rest(w)
+      return rest(leaveRoom(w))
     case 'wait': {
       const target = nextEvent(w)
       return Number.isFinite(target) ? waitFor({ ...w, panel: '' }, target) : w

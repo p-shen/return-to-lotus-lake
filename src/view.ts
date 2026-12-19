@@ -1,5 +1,6 @@
 import { characterArt, wardrobe, outfit } from './square/characters/assets'
 import { townScenery } from './game/village'
+import { flatWildlife } from './game/wildlife'
 import { outdoors, gateAt } from './sim/streets'
 import { createSound } from './game/sound'
 import { marketStreet } from './game/market'
@@ -21,6 +22,7 @@ class Lake extends Phaser.Scene {
   private drawNeighbors!: ReturnType<typeof neighbors>
   private drawAwning!: ReturnType<typeof awning>
   private drawTown!: ReturnType<typeof townScenery>
+  private drawWildlife!: ReturnType<typeof flatWildlife>
   private drawMap!: ReturnType<typeof scenery>
   private drawMarket!: ReturnType<typeof marketStreet>
   private drawWeather!: ReturnType<typeof atmosphere>
@@ -49,6 +51,7 @@ class Lake extends Phaser.Scene {
     this.cameras.main.setZoom(2).centerOn(480, 270)
     this.drawMap = scenery(this)
     this.drawTown = townScenery(this)
+    this.drawWildlife = flatWildlife(this)
     this.drawMarket = marketStreet(this)
     this.drawAwning = awning(this)
     this.drawNeighbors = neighbors(this)
@@ -86,6 +89,7 @@ class Lake extends Phaser.Scene {
         this.drawBeds(w)
       }
       this.drawCast(w, settings.reduced)
+      this.drawWildlife(w, settings.reduced)
       if (outdoors(current())) this.drawTown(current(), settings.reduced)
       else this.drawWeather(current(), settings.reduced)
       this.lastDrawn = current()

@@ -1,5 +1,14 @@
 // All coordinates here use the 1536 × 1024 town painting. Stored positions share
 // the world with the three close views, which retain their original coordinates.
+import {
+  drawFooting,
+  canalTop,
+  canalBottom,
+  walkway,
+  townBuildings,
+  boardwalkCenter,
+  boardwalkHalf,
+} from './terrain'
 import type { World } from './model'
 import type { Point } from './map'
 export const west = 3200
@@ -41,6 +50,8 @@ export const doors = {
   gallery: [1134, 760, 974, 679, 222, 130],
   northFerry: [400, 651, 346, 608, 112, 61],
   southFerry: [403, 814, 352, 782, 103, 71],
+  binderHome: [1319, 545, 1279, 425, 81, 79],
+  boatHome: [985, 994, 924, 887, 122, 84],
 } as const
 export type Address = keyof typeof doors
 export const addresses = Object.keys(doors) as Address[]
@@ -63,7 +74,7 @@ export function neighborhood(p: Point) {
   const x = p.x - west
   if (x >= 1350 && p.y > 806) return 'Tea island'
   if (p.y > 857) return 'South wharf'
-  if (p.y > 601) return x > 862 ? 'Lantern gallery' : 'Canal crossing'
+  if (p.y > 601) return x > 862 ? 'Willow promenade' : 'Canal crossing'
   if (p.y < 260) return x < 560 ? 'Bamboo heights' : x < 990 ? 'Cinema court' : 'Brewers’ row'
   if (x < 550) return p.y > 512 ? 'Breakfast courtyard' : 'Linen court'
   if (x > 1210) return 'Weavers’ row'
@@ -82,7 +93,7 @@ export function gateKeys(p: Point) {
   return (t?.tailor ? 1 : 0) | (t?.brewer ? 2 : 0)
 }
 type XY = [number, number]
-const paths: [number, ...XY[]][] = [
+export const paths: [number, ...XY[]][] = [
   // Outer towpath, then the two long lanes linking the courtyards.
   [
     14,
@@ -193,7 +204,7 @@ const paths: [number, ...XY[]][] = [
   [12, [218, 1003], [205, 879]],
   [12, [1322, 890], [1337, 956], [1420, 956]],
 ]
-const courts: [number, number, number, number][] = [
+export const courts: [number, number, number, number][] = [
   [132, 568, 382, 598],
   [376, 554, 524, 592],
   [341, 396, 456, 418],
@@ -226,6 +237,7 @@ const courts: [number, number, number, number][] = [
   [93, 420, 158, 458],
 ]
 let mask: Uint8Array | undefined
+let legacy: Uint8Array | undefined
 const width = 1536,
   height = 1024
 function drawPaths() {
@@ -248,70 +260,6 @@ function drawPaths() {
       y = v
     }
   }
-  // The original paths include the edges of buildings and props. Keep
-  // those pixels distinct from water for loading walks saved on the old paths.
-  function block(top: number, bottom: number, left: number, right: number) {
-    for (let y = top; y <= bottom; y++) {
-      for (let x = left; x <= right; x++) {
-        if (bitmap[y * width + x]) bitmap[y * width + x] = 2
-      }
-    }
-  }
-  function oval(x: number, y: number, rx: number, ry: number) {
-    for (let v = -ry; v <= ry; v++) {
-      const half = Math.round(rx * Math.sqrt(1 - (v / ry) ** 2))
-      block(y + v, y + v, x - half, x + half)
-    }
-  }
-  // The foot position represents the middle of a pair of shoes. Include
-  // clearance for both heels in the stone surround, tables and shop steps.
-  oval(670, 452, 76, 45)
-  block(441, 548, 775, 919)
-  block(441, 550, 929, 1219)
-  block(427, 552, 399, 551)
-  block(412, 563, 159, 390)
-  block(529, 572, 196, 379)
-  block(372, 410, 68, 208)
-  block(358, 396, 202, 444)
-  block(350, 394, 481, 535)
-  block(332, 395, 805, 984)
-  block(350, 397, 1032, 1185)
-  // East lane, including the little house at the bend.
-  for (let y = 393; y <= 528; y++)
-    block(y, y, Math.max(1280, Math.round(1360 - (y - 393) * 1.55)), y > 433 ? 1390 : 1349)
-  block(422, 481, 1381, 1450)
-  block(376, 458, 1445, 1535)
-  block(321, 370, 1246, 1338)
-  // Cinema benches and the stone shoulders of the round doorway.
-  block(136, 196, 719, 864)
-  block(192, 247, 609, 661)
-  block(192, 247, 693, 752)
-  block(244, 307, 839, 964)
-  block(253, 310, 240, 451)
-  block(118, 214, 238, 441)
-  block(170, 228, 112, 224)
-  block(140, 224, 1023, 1329)
-  block(0, 10, 0, 1535)
-  block(26, 38, 725, 861)
-  for (const g of gates) block(g.y - 42, g.y + 10, g.x - 34, g.x + 34)
-  // Seawall plantings, railings and the wharf roofs.
-  oval(595, 595, 24, 20)
-  oval(714, 591, 28, 20)
-  block(590, 631, 444, 554)
-  block(585, 611, 555, 591)
-  block(588, 628, 196, 350)
-  block(591, 620, 341, 364)
-  block(594, 620, 435, 454)
-  block(633, 673, 339, 364)
-  block(633, 673, 442, 467)
-  block(784, 838, 349, 370)
-  block(784, 838, 437, 450)
-  block(880, 956, 48, 165)
-  block(885, 960, 268, 447)
-  block(877, 957, 615, 837)
-  block(890, 971, 923, 1062)
-  block(910, 987, 1116, 1310)
-  block(846, 870, 802, 907)
   return bitmap
 }
 export function streetFree(x: number, y: number, keys = 0) {
@@ -322,7 +270,41 @@ export function streetFree(x: number, y: number, keys = 0) {
     gates.some((g) => keys & g.bit && Math.abs(g.x - u) <= 14 && v >= g.top && v <= g.y + 11)
   )
     return true
-  return u >= 0 && v >= 0 && u < width && v < height && (mask ??= drawPaths())[v * width + u] === 1
+  return (
+    u >= 0 &&
+    v >= 0 &&
+    u < width &&
+    v < height &&
+    (mask ??= drawFooting(gates))[v * width + u] === 1
+  )
+}
+
+// Ground material is only sampled for feedback at a legal point. Standing
+// on lawn is just as fast as using a nearby paved path.
+export function surfaceAt(p: Point): 'grass' | 'stone' | 'wood' {
+  const y = Math.round(p.y)
+  if (!outdoors(p)) {
+    if (p.x >= 1920) return y >= 393 ? 'wood' : 'stone'
+    if (p.x >= 960) return y >= 342 && (p.x < 1351 || p.x > 1533) ? 'wood' : 'stone'
+    return y >= 485 ? 'wood' : 'stone'
+  }
+  const x = Math.round(p.x - west)
+  if (y >= canalTop && y < canalBottom && x < 1410) return x < 200 ? 'stone' : 'wood'
+  if (
+    (Math.abs(y - canalTop) <= 18 || Math.abs(y - canalBottom) <= 18) &&
+    Math.abs(x - boardwalkCenter(y <= canalTop ? canalTop : canalBottom)) <= boardwalkHalf(0)
+  )
+    return 'stone'
+  if (x >= walkway.x && x < 1370 && Math.abs(y - walkway.y) <= walkway.half) return 'wood'
+  if (x >= 1370 && y >= 884 && y <= 956) return 'stone'
+  if (gates.some((g) => Math.abs(g.x - x) <= 18 && y >= g.top && y <= g.y + 15)) return 'stone'
+  if (
+    townBuildings.some(
+      ([, u, v, , d]) => Math.abs(x - u) < 18 && y >= v + d / 2 && y <= v + d / 2 + 23,
+    )
+  )
+    return 'stone'
+  return (legacy ??= drawPaths())[y * width + x] ? 'stone' : 'grass'
 }
 
 // Only relocate a save if the old walk mask explicitly included this pixel.
@@ -331,7 +313,7 @@ export function recoverFooting(p: Point) {
     y = Math.round(p.y)
   if (!(x >= 0 && x < width && y >= 0 && y < height)) return
   const keys = gateKeys(p)
-  if (streetFree(p.x, p.y, keys) || mask?.[y * width + x] !== 2) return
+  if (streetFree(p.x, p.y, keys) || (legacy ??= drawPaths())[y * width + x] !== 1) return
   let nearest: Point | undefined,
     limit = 31
   for (const id of addresses) {
@@ -405,11 +387,59 @@ export function straight(p: Point, q: Point, keys: number) {
   }
   return true
 }
+// The collision raster is immutable for each combination of opened gates.
+// Cache edge visibility lazily across repeated pointer routes and NPC trips.
+const edgeCache = new Map<number, Uint8Array>()
+const delta = [1, -1, cols, -cols, cols + 1, cols - 1, 1 - cols, -cols - 1]
 export function streetRoute(p: Point, q: Point) {
   const keys = gateKeys(p)
   if (!streetFree(q.x, q.y, keys) || !streetFree(p.x, p.y, keys)) return []
   if (straight(p, q, keys)) return [q]
-  const parent = new Int32Array(cols * rows).fill(-1)
+  let points = gridPath(p, q, keys)
+  if (!points.length) {
+    // A very narrow strip can be connected on foot while missing every
+    // grid vertex (e.g. the outside of a stool on the island). Walk out
+    // along legal pixels at either end and connect those two approaches.
+    const main = new Int32Array(cols * rows).fill(-1)
+    gridPath(plaza, undefined, keys, main)
+    const a = approach(p, keys, main),
+      b = approach(q, keys, main)
+    const middle = gridPath(a.at(-1)!, b.at(-1)!, keys)
+    if (!middle.length) return []
+    points = [...b, ...middle.slice(1, -1), ...a.reverse()]
+  }
+  const path: Point[] = []
+  for (let a = points.length - 1; a > 0;) {
+    let b = 0
+    while (b < a - 1 && !straight(points[a], points[b], keys)) b++
+    path.push(points[b])
+    a = b
+  }
+  return path
+}
+
+function approach(p: Point, keys: number, main: Int32Array) {
+  const start = Math.round(p.y) * width + Math.round(p.x - west)
+  const paths = new Map([[start, [p]]])
+  for (const [i, steps] of paths) {
+    const at = steps.at(-1)!
+    if (main[cell(at)] !== -1 && straight(at, vertex(cell(at)), keys)) return steps
+    for (const d of [1, -1, width, -width]) {
+      const id = i + d
+      if (paths.has(id)) continue
+      const next = streetPoint(id % width, Math.floor(id / width))
+      if (straight(at, next, keys)) paths.set(id, [...steps, next])
+    }
+  }
+  return [p]
+}
+
+function gridPath(
+  p: Point,
+  q: Point | undefined,
+  keys: number,
+  parent = new Int32Array(cols * rows).fill(-1),
+): Point[] {
   const queue: number[] = []
   const push = (prev: number, from: Point, id: number) => {
     if (id < 0 || id >= parent.length || parent[id] !== -1 || !straight(from, vertex(id), keys))
@@ -417,25 +447,36 @@ export function streetRoute(p: Point, q: Point) {
     parent[id] = prev
     queue.push(id)
   }
-  const delta = [1, -1, cols, -cols, cols + 1, cols - 1, 1 - cols, -cols - 1]
+  let links = edgeCache.get(keys)
+  if (!links) {
+    links = new Uint8Array(parent.length)
+    edgeCache.set(keys, links)
+  }
   for (const d of [0, ...delta]) push(-2, p, cell(p) + d)
   for (let i = 0; i < queue.length; i++) {
     const id = queue[i],
       at = vertex(id)
-    if (Math.hypot(at.x - q.x, at.y - q.y) < unit * 2 && straight(at, q, keys)) {
+    if (q && Math.hypot(at.x - q.x, at.y - q.y) < unit * 2 && straight(at, q, keys)) {
       const points = [q]
       for (let j = id; j >= 0; j = parent[j]) points.push(vertex(j))
       points.push(p)
-      const path: Point[] = []
-      for (let a = points.length - 1; a > 0;) {
-        let b = 0
-        while (b < a - 1 && !straight(points[a], points[b], keys)) b++
-        path.push(points[b])
-        a = b
-      }
-      return path
+      return points
     }
-    for (const d of delta) push(id, at, id + d)
+    let valid = links[id]
+    if (!valid) {
+      for (let i = 0; i < 8; i++) {
+        const next = id + delta[i]
+        if (next >= 0 && next < parent.length && straight(at, vertex(next), keys)) valid |= 1 << i
+      }
+      links[id] = valid
+    }
+    for (let i = 0; i < 8; i++)
+      if (valid & (1 << i)) {
+        const next = id + delta[i]
+        if (parent[next] !== -1) continue
+        parent[next] = id
+        queue.push(next)
+      }
   }
   return []
 }

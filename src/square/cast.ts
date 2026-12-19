@@ -34,7 +34,7 @@ export function localsFor(w: World): LocalFigure[] {
 
   if (here === 'town') {
     for (const p of streetCast(w)) {
-      add(p.name, p, p.id, p.id === 'gallery', p.frame)
+      add(p.name, p, p.id, false, p.frame)
     }
     return figures
   }

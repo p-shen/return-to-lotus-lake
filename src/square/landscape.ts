@@ -8,12 +8,16 @@ import { outdoors } from '../sim/streets'
 import type { World } from '../sim/model'
 import { closeDistrict } from './close'
 import { districtTown } from './district'
-import { houses, trees } from './plan'
+import { trees } from './plan'
+import { furnish, storefront } from './architecture'
+import { roomPlan } from './architecture/plan'
+import { release } from './release'
 
 export type Target = { bounds: T.Box3; site: Address; hidden?: boolean }
 export function landscape(f: Flavor, w: World, backdrop = false) {
   const group = new T.Group()
-  const season = calendar(w).season
+  group.userData.landscape = true
+  const { season, festival } = calendar(w)
   // Change the canopy palette, leaving the fired tile and cloth dyes alone.
   const foliage =
     season === 'autumn'
@@ -22,6 +26,7 @@ export function landscape(f: Flavor, w: World, backdrop = false) {
         ? [0x23544c, 0x357264, 0x65847b, 0xaec9c3, 0xdceae8, 0xfff8eb]
         : null
   const art = workshop(group, foliage ? { ...f, leaves: foliage } : f)
+  const buildings = new Map<Address, T.Group>()
   const hits: Target[] = []
   const fades: { bounds: T.Box3; materials: Set<T.Material>; hit?: Target }[] = []
   const props = new Map<T.BufferGeometry, { matrix: T.Matrix4; color: number }[]>()
@@ -56,9 +61,13 @@ export function landscape(f: Flavor, w: World, backdrop = false) {
     tree = false,
     yaw = 0,
   ) {
-    const base = houses[1]
-    if (tree) model.scale.setScalar(height / (trees[0].height * 1.34))
-    else model.scale.set(width / base.w, height / 4.9, d / base.d)
+    if (tree) {
+      model.userData.tree = true
+      model.scale.setScalar(height / (trees[0].height * 1.34))
+    } else {
+      model.scale.set(width / model.userData.width, height / 4.9, d / model.userData.depth)
+      if (site) buildings.set(site, model)
+    }
     model.position.set(x, 0, y)
     model.rotation.y = yaw
     group.add(model)
@@ -66,10 +75,18 @@ export function landscape(f: Flavor, w: World, backdrop = false) {
     model.traverse((m) => {
       if (m instanceof T.Mesh && (!tree || m.material.userData.fade)) materials.add(m.material)
     })
-    const point = new T.Vector3(x, height * (tree ? 0.68 : 0.5), y)
+    const roofHeight =
+      site === 'noodleHouse' ||
+      site === 'brewer' ||
+      site === 'teaIsle' ||
+      site === 'hill' ||
+      site === 'school'
+        ? height * 1.32
+        : height
+    const point = new T.Vector3(x, tree ? height * 0.68 : roofHeight * 0.5, y)
     const bounds = new T.Box3().setFromCenterAndSize(
       point,
-      new T.Vector3(width * 1.13, height * (tree ? 0.81 : 1), d * 1.28),
+      new T.Vector3(width * 1.13, tree ? height * 0.81 : roofHeight, d * 1.28),
     )
     const hit = site ? { bounds, site } : undefined
     fades.push({ bounds, materials, hit })
@@ -85,7 +102,17 @@ export function landscape(f: Flavor, w: World, backdrop = false) {
     tree: (x, y, h, pink = false, site) =>
       place(art.tree(pink && season !== 'winter'), x, y, h * 0.78, h, h * 0.78, site, true),
     house: (site, x, y, width, d, h, sign, yaw) =>
-      place(art.shop(sign, site), x, y, width, h, d, site, false, yaw),
+      place(
+        storefront(site, sign, f, !outdoors(w), season, festival),
+        x,
+        y,
+        width,
+        h,
+        d,
+        site,
+        false,
+        yaw,
+      ),
     floor: (canvas, width, depth) => {
       const map = new T.CanvasTexture(canvas)
       map.colorSpace = T.SRGBColorSpace
@@ -124,6 +151,27 @@ export function landscape(f: Flavor, w: World, backdrop = false) {
   return {
     group,
     hits,
+    buildings,
+    placeRoom(site: Address) {
+      const shop = buildings.get(site)
+      if (!shop || !roomPlan(site).cutaway) return
+      const room = furnish(site)
+      room.position.copy(shop.position)
+      room.position.y = shop.scale.y * 0.242
+      room.rotation.copy(shop.rotation)
+      room.scale.copy(shop.scale)
+      group.add(room)
+      room.updateMatrixWorld(true)
+      shop.visible = false
+      return {
+        group: room,
+        restore() {
+          shop.visible = true
+          group.remove(room)
+          release(room)
+        },
+      }
+    },
     fade(ray: T.Ray) {
       for (const { bounds, materials, hit } of fades) {
         const hidden = ray.intersectsBox(bounds)

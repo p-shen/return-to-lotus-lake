@@ -41,7 +41,11 @@ test('ten art directions share the same square and open the selected live game',
     timeout: 16000,
   })
   // Pick the chess player in the live game by his projected body.
-  await canvas.click({ position: { x: 404, y: 366 } })
+  await canvas.click({ position: { x: 378, y: 340 } })
+  await expect(page.getByRole('dialog', { name: 'Talking to Chess player' })).toBeVisible({
+    timeout: 10000,
+  })
+  await player(page).click(/Visit Old camphor/)
   await expect(page.locator('.page-camphor')).toBeVisible({ timeout: 14000 })
   await player(page).click(/Take the red pieces/)
   await expect(page.getByRole('dialog')).toContainText('cannon')

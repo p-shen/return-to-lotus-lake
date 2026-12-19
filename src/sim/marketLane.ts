@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { minute, night, cookEnd, shelfCost, supplies } from '../content'
 import { calendar } from './calendar'
+import { shopOpen } from './townLife'
 import { fixtures, missing, installed } from './equipment'
 import { boatSite, boatEnd, nearby } from './map'
 import { improve, buy } from './economy'
@@ -94,7 +95,7 @@ function remember(w: World, choice: 0 | 1, count = 0) {
 export function shopVisit(w: World, a: LaneAction, wait: Wait): World {
   const t = w.town
   const here = nearby(w)?.id
-  if (!t || w.panel !== here) return w
+  if (!t || !here || w.panel !== here || !shopOpen(w, here)) return w
   const lane = t.lane
   if (a.type === 'sitDown') {
     const shop = a.shop

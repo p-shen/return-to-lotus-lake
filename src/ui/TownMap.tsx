@@ -1,3 +1,6 @@
+import { shopOpen, hours, occupants } from '../sim/townLife'
+import { townGrowth } from '../sim/pastimes'
+import { isBuilding, growthSpots, type GrowthKey } from '../square/architecture/plan'
 import { useSettings } from '../game/settings'
 import { useState } from 'react'
 import { calendar, townArt } from '../sim/calendar'
@@ -50,7 +53,9 @@ const pins: Record<Address, [number, number, Parameters<typeof Icon>[0]['name']]
   tailor: [376, 327, 'cloth'],
   brewer: [1228, 141, 'cup'],
   screen: [793, 98, 'film'],
-  gallery: [1108, 746, 'table'],
+  gallery: [1108, 746, 'bench'],
+  binderHome: [1319, 465, 'home'],
+  boatHome: [985, 929, 'home'],
   northFerry: [399, 635, 'boat'],
   southFerry: [403, 813, 'boat'],
 }
@@ -92,7 +97,8 @@ export function TownMap({ w }: { w: World }) {
   const place = village.find((p) => p.id === id)!
   const people = streetCast(w)
     .filter((a) => a.id === id)
-    .map((a) => a.name)
+    .map((a) => (a.moving ? a.name + ' (on the way)' : a.name))
+  people.push(...occupants(w, id))
   const stars = availableTales(w)
     .filter((e) => !issue(w, e.arc, e.beat))
     .map((e) => e.site)
@@ -123,9 +129,24 @@ export function TownMap({ w }: { w: World }) {
       >
         <img
           src={painting(w)}
-          alt="Lotus Lake. Breakfast by the north ferry, the cinema up the hill, a stone bridge to the west and the Long Table to the east."
+          alt="Lotus Lake. Breakfast by the north ferry, the cinema up the hill, a stone bridge to the west and Willow promenade to the east."
         />
         <svg aria-hidden viewBox="0 0 1536 1024">
+          {(Object.keys(growthSpots) as GrowthKey[])
+            .filter((key) => townGrowth(w)[key])
+            .map((key) => {
+              const { x, y } = growthSpots[key]
+              return (
+                <image
+                  key={key}
+                  href={'/art/growth-' + key + '-' + calendar(w).season + '.webp'}
+                  x={x - 55}
+                  y={y - 69}
+                  width={110}
+                  height={100}
+                />
+              )
+            })}
           <path
             d="M400 656 Q458 728 403 814"
             fill="none"
@@ -213,6 +234,7 @@ export function TownMap({ w }: { w: World }) {
               ? 'Lotus pond'
               : neighborhood(place.approach)}
             {stars.includes(id) && ' · ✦ Story'}
+            {isBuilding(id) && ' · ' + (shopOpen(w, id) ? 'Open ' : 'Closed · ') + hours(id)}
           </small>
           <p>
             {id === 'tailor' && w.town!.courts.tailor

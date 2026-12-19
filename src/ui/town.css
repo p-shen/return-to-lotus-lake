@@ -1,0 +1,187 @@
+.threshold,
+.room-greeting {
+  background: #ebf0df;
+  border: 1px solid #c3d4ac;
+  border-radius: 1rem;
+  padding: 0.65rem 0.85rem;
+  margin: 0.4rem 1.6rem 1.2rem 0;
+}
+.threshold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+.threshold strong,
+.threshold small {
+  display: block;
+}
+.threshold small {
+  color: #476458;
+  font-size: 0.77rem;
+}
+.threshold button {
+  padding: 0.6rem 1rem;
+  flex-shrink: 0;
+}
+.indoor-detail {
+  position: absolute;
+  max-width: min(31rem, 68%);
+  bottom: 13%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: block;
+  text-align: center;
+  padding: 0.48rem 0.9rem;
+}
+.indoor-detail button {
+  background: transparent;
+  color: var(--pine);
+  box-shadow: none;
+  border: 0;
+  padding: 0.1rem 0.48rem;
+}
+.indoor-detail p {
+  margin: 0.4rem 0.26rem;
+  font-size: 0.94rem;
+}
+.indoor-flat {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#50736a, #173e37);
+}
+.indoor-flat > div {
+  position: relative;
+  width: 70%;
+  aspect-ratio: 1.5;
+  background-size: 100% 100%;
+  cursor: pointer;
+}
+.indoor-flat .paper-figure {
+  position: absolute;
+  display: block;
+  transform: translate(-50%, -98%);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(1px 3px 3px #2c201259);
+}
+.paper-figure.hero {
+  pointer-events: none;
+  aspect-ratio: 384/512;
+  background-size: 400% 200%;
+}
+.game.inside .activity {
+  max-width: 33%;
+  pointer-events: none;
+}
+.game.inside .travel-tools {
+  visibility: hidden;
+}
+.game.inside .travel-tools button {
+  pointer-events: none;
+}
+.inside footer .center {
+  bottom: 0;
+}
+.game.inside .date strong {
+  font-size: 0.86rem;
+}
+@media (max-width: 1000px) {
+  .game.in-village footer .center {
+    gap: 0.35rem;
+    max-width: 60%;
+  }
+  .game.in-village footer .center button {
+    font-size: 0.85rem;
+    padding: 0.47rem 0.74rem;
+  }
+  .indoor-detail {
+    bottom: 17%;
+    font-size: 0.8rem;
+  }
+  .game.inside .activity {
+    display: none;
+  }
+}
+
+.hidden-corner {
+  position: absolute;
+  bottom: 17%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff4bc;
+}
+.outing {
+  margin: 1.12rem 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+.outing > .row {
+  justify-content: space-between;
+  align-items: baseline;
+}
+.outing h3 {
+  font:
+    600 1.15rem Lora,
+    serif;
+}
+.outing > .row > small {
+  font-weight: 800;
+  color: var(--leaf);
+}
+.outing .actions {
+  flex-wrap: wrap;
+}
+.outing .actions button {
+  flex: auto;
+}
+.town-notes {
+  background: #ebf1de;
+  border-radius: 1rem;
+  padding: 0.7rem 1rem;
+  margin: 0.55rem 0 1rem;
+}
+.town-notes summary {
+  cursor: pointer;
+  font-weight: 850;
+  color: var(--pine);
+}
+.float-line {
+  display: grid;
+  place-items: center;
+  background: repeating-radial-gradient(
+    ellipse at 50% 54%,
+    #4caaa4,
+    #4caaa4 12%,
+    #ace4d6 13%,
+    #34958c 14%
+  );
+  height: 4.4rem;
+  border-radius: 0.7rem;
+  margin-top: 0.7rem;
+}
+.float-line span {
+  height: 2.3rem;
+  width: 0.57rem;
+  background: linear-gradient(#f4553e 40%, #fff5ce 40%);
+  border-radius: 2rem;
+  box-shadow: 0 3px 0 #23706b;
+  transform: rotate(15deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .float-line span {
+    animation: bob-float 0.85s alternate infinite ease-in-out;
+  }
+}
+@keyframes bob-float {
+  to {
+    transform: translateY(0.22rem) rotate(-5deg);
+  }
+}

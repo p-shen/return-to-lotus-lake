@@ -43,7 +43,7 @@ function scene(w: World, id: Court): Scene {
         : 'From the doorway the brewer holds out a spoon. “Tell me what you taste before I tell you what went in.”',
       answers: ['Try the cloudy rice drink', 'Taste the clear one'],
       results: [
-        '“Warm rice, then pear.” She glances toward her tree. “Careful. The people at the Long Table think it’s a secret.”',
+        '“Warm rice, then pear.” She glances toward her tree. “Careful. The regulars at the noodle house think it’s a secret.”',
         'It tastes like the brown edge of a rice crust. “I let one batch go a little too long. Now they won’t drink it any other way.”',
       ],
       after:
@@ -136,6 +136,18 @@ function WalkOn() {
   )
 }
 
+export function CourtReply({ w, id }: { w: World; id: Court }) {
+  const last = w.town?.courts[id]
+  if (!last || !joined(w, id)) return null
+  const story = scene(w, id)
+  return (
+    <div role="status">
+      <blockquote>{story.results[last.choice]}</blockquote>
+      <p>{story.after}</p>
+    </div>
+  )
+}
+
 export function CourtVisit({ w, id }: { w: World; id: Court }) {
   const c = w.town!.courts
   const last = c[id]
@@ -161,16 +173,13 @@ export function CourtVisit({ w, id }: { w: World; id: Court }) {
         />
         {hour}
       </p>
-      <h2>{village.find((s) => s.id === id)!.name}</h2>
+      <h2>{gallery ? 'A seat at Lan’s' : village.find((s) => s.id === id)!.name}</h2>
       <div
         className={'memory-view ' + id + (meal(w.tick) === 2 ? ' evening' : '')}
         style={{ backgroundImage: 'url(' + characterArt(id) + ')' }}
       />
       {done ? (
-        <div role="status">
-          <blockquote>{story.results[last!.choice]}</blockquote>
-          <p>{story.after}</p>
-        </div>
+        <CourtReply w={w} id={id} />
       ) : (
         <>
           <p>{story.line}</p>
@@ -245,8 +254,8 @@ export function Ferry({ w, pier }: { w: World; pier: Pier }) {
       )}
       {arrival && (
         <div className="actions">
-          <button onClick={() => followGuide(north ? 'counter' : 'gallery')}>
-            {north ? 'Walk to breakfast' : 'Walk to the Long Table'} <Icon name="arrow" />
+          <button onClick={() => followGuide(north ? 'counter' : 'noodleHouse')}>
+            {north ? 'Walk to breakfast' : 'Walk to Lan’s for a meal'} <Icon name="arrow" />
           </button>
         </div>
       )}

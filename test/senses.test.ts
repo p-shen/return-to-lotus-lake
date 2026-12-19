@@ -3,11 +3,71 @@ import { summer, counter, processBatch, visit } from './next'
 import { test, expect } from 'vitest'
 import { createClock } from '../src/runtime'
 import { readSettings } from '../src/game/settings'
-import { soundscape, makeTrack, sampleRate, lastCue } from '../src/game/sound'
+import { soundscape, makeTrack, sampleRate, lastCue, footsteps } from '../src/game/sound'
+import { doorstep, streetPoint } from '../src/sim/streets'
 import { light, effects, atmosphere } from '../src/game/atmosphere'
 import { begun, walk, play, tick, breakfast, serve, reload } from './play'
 import { minute, night } from '../src/content'
 
+test('the neighborhood mixes tools, birds, cups and water by distance, weather and room', () => {
+  const w = summer()
+  const settings = readSettings(null, false)
+  const market = { ...w, ...doorstep('joinery') }
+  const shore = { ...w, ...doorstep('gallery') }
+  const grove = { ...w, ...doorstep('camphor') }
+  const indoors = {
+    ...market,
+    town: { ...w.town!, room: { site: 'joinery' as const, x: 0, z: 1 } },
+  }
+  const at = (p: typeof w) => soundscape(p, settings, true)
+  expect(at(market).benchTools).toBeGreaterThan(at(grove).benchTools)
+  expect(at(shore).water).toBeGreaterThan(at(grove).water)
+  expect(at(grove).canopy).toBeGreaterThan(at(shore).canopy)
+  expect(at({ ...market, tick: night }).benchTools).toBe(0)
+  expect(at({ ...grove, day: w.day + 2 }).canopy).toBe(0)
+  expect(at(indoors).benchTools).toBeGreaterThan(at(market).benchTools)
+  expect(at(indoors).water).toBeLessThan(at(market).water)
+  expect(at(indoors).kitchen).toBe(0)
+  expect(Object.values(soundscape(indoors, settings, false)).every((x) => x === 0)).toBe(true)
+})
+test('footfalls depend on actual distance and surface rather than frame count or paused time', () => {
+  const w = summer()
+  const step = footsteps()
+  const start = { ...w, ...streetPoint(1094, 760) }
+  const move = (distance: number) => ({ ...start, x: start.x + distance })
+  expect(step(start, true)).toBeNull()
+  expect(step(start, true)).toBeNull()
+  expect(step(move(8), true)).toBeNull()
+  expect(step(move(20), true)).toBeNull()
+  expect(step(move(35), true)).toBe('wood')
+  expect(step(move(36), false)).toBeNull()
+  expect(step(move(75), true)).toBeNull()
+  expect(step({ ...start, ...doorstep('camphor') }, true)).toBeNull()
+})
+test('rain and snow change the footsteps on town walks but stay outdoors', () => {
+  const w = summer()
+  function run(x: number, y: number, day: number) {
+    const step = footsteps()
+    const at = (x: number) =>
+      step({ ...w, day: w.town!.since + day - 1, ...streetPoint(x, y) }, true)
+    at(x - 32)
+    at(x - 17)
+    return at(x)
+  }
+  expect(run(63, 86, 1)).toBe('grass')
+  expect(run(755, 508, 1)).toBe('stone')
+  expect(run(755, 508, 3)).toBe('puddle')
+  expect(run(755, 508, 19)).toBe('snow')
+  const room = { site: 'noodleHouse' as const, x: 0, z: 0 }
+  const indoors = footsteps()
+  for (const x of [0, 0.58, 1.18]) {
+    const step = indoors(
+      { ...w, day: w.town!.since + 2, town: { ...w.town!, room: { ...room, x } } },
+      true,
+    )
+    expect(step).toBe(x > 1 ? 'wood' : null)
+  }
+})
 test('the lake and courtyard trade places in the mix while muted buses remain silent', () => {
   const a = begun(),
     b = walk(a, 'bench')
@@ -61,6 +121,13 @@ test.each([
   'eaves',
   'dusk',
   'workshop',
+  'canopy',
+  'benchTools',
+  'stone',
+  'wood',
+  'grass',
+  'puddle',
+  'snow',
   'knock',
   'brass',
   'call',

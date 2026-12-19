@@ -46,7 +46,7 @@ test('keyboard and click travel use active milliseconds, including frames betwee
 test('feet stop at the camphor planter, café tables, shop steps and east house', () => {
   for (const [x, y] of [
     [670, 489],
-    [302, 566],
+    [308, 549],
     [476, 550],
     [1319, 465],
     [864, 547],

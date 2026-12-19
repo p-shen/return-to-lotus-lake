@@ -120,8 +120,27 @@ function prop(id: string) {
   stage.add(skiff(f, merchant))
   return photo(1024, merchant ? 370 : 512, 110, { tilt: merchant ? 15 : 30, y: merchant ? 19 : 13 })
 }
+import { furnish } from '../../src/square/architecture'
+import { paintGrowth } from '../../src/square/neighborhood'
+import { growthSpots, type GrowthKey } from '../../src/square/architecture/plan'
+import { buildings, roomPlan } from '../../src/square/architecture/plan'
 const visits = ['tailor', 'brewer', 'screen', 'gallery', 'ferry']
 function visit(id: string) {
+  if (id === 'gallery') {
+    stage.add(furnish('noodleHouse'))
+    figure('Lan', -1.45, 0, -2.03, 0.15, 0.73)
+    figure('Grandma', -3.98, 0.04, 2.33, 1.35, 0.73, true)
+    figure('Player', -1.442, 0.04, 2.33, -1.35, 0.75, true)
+    figure('Regular', -0.61, 0.04, 0.16, Math.PI, 0.72, true)
+    return photo(960, 350, 6.5, {
+      tilt: 29,
+      shadows: true,
+      x: -2.55,
+      z: 2.22,
+      y: 0.87,
+      turn: -0.18,
+    })
+  }
   const { group } = landscape(f, world('lotus-town'))
   // Hide scenery between the subject and the low portrait camera.
   const cutoff: Record<string, number> = {
@@ -136,20 +155,6 @@ function visit(id: string) {
   stage.add(group)
   stage.background = new T.Color(0x85b077)
   const settings = { tilt: 26, shadows: true }
-  if (id === 'gallery') {
-    for (let i = -3; i <= 3; i += 2) {
-      figure(
-        ['Grandma', 'Player', 'Regular', 'Assistant'][(i + 3) / 2],
-        1116 + i * 24,
-        14,
-        699 - i * 17.28,
-        0.624,
-        19,
-        true,
-      )
-    }
-    return photo(960, 350, 291, { ...settings, x: 1128, z: 718, y: 29, turn: 0.624 })
-  }
   if (id === 'ferry') {
     const boat = skiff(f)
     boat.position.set(413, 0, 729)
@@ -173,7 +178,12 @@ function visit(id: string) {
   figure('Player', 398, 0, 369, -0.75, 20)
   return photo(960, 350, 248, { ...settings, x: 367, z: 354, y: 34, turn: 0.21 })
 }
+const overlays = (Object.keys(growthSpots) as GrowthKey[]).flatMap((key) =>
+  seasons.map((season) => ({ id: 'growth-' + key + '-' + season, key, season })),
+)
 export const names = [
+  ...overlays.map((o) => o.id),
+  ...buildings.map((id) => 'room-' + id),
   ...scenes,
   ...visits,
   ...studies,
@@ -190,6 +200,28 @@ export function render(name: string) {
   const [, collection, subject] = name.split('/')
   dress(subject ? (collection === 'shared' ? designs[0] : findDesign(collection)) : undefined)
   const id = subject ?? name
+  const overlay = overlays.find((o) => o.id === id)
+  if (overlay) {
+    const { key, season } = overlay
+    const { x, y } = growthSpots[key]
+    stage.add(paintGrowth({ [key]: true }, season))
+    return photo(220, 200, 110, {
+      tilt: 62,
+      x,
+      z: y - 19,
+      depth: 100 * Math.sin((62 * Math.PI) / 180),
+      shadows: true,
+    }).toDataURL('image/webp', 0.95)
+  }
+  const site = buildings.find((key) => 'room-' + key === id)
+  if (site) {
+    const plan = roomPlan(site)
+    stage.add(furnish(site))
+    return photo(1536, 1024, plan.width * 1.3, { tilt: 49, y: 0.85, shadows: true }).toDataURL(
+      'image/webp',
+      0.95,
+    )
+  }
   const c = scenes.includes(id)
     ? memory(id)
     : visits.includes(id)

@@ -1,3 +1,5 @@
+import { roomValid } from './rooms'
+import { pastimesValid, findCorner } from './pastimes'
 import { isCourt, isPier, courtsValid } from './courts'
 import { isStop, outdoors } from './streets'
 import { laneValid } from './marketLane'
@@ -33,9 +35,17 @@ import type { Entry, World } from './model'
 
 export function reachable(w: World, panel: World['panel']) {
   const site = nearby(w)?.id
-  if (isStop(panel) || isCourt(panel) || isPier(panel))
+  if (
+    panel === 'binderHome' ||
+    panel === 'boatHome' ||
+    isStop(panel) ||
+    isCourt(panel) ||
+    isPier(panel)
+  )
     return !!w.town && outdoors(w) && site === panel
   switch (panel) {
+    case 'discovery':
+      return !!findCorner(w)
     case 'shore':
       return !!w.town && site === shoreline(w).start
     case 'improve':
@@ -316,7 +326,15 @@ export function consistent(w: World) {
     if (w.town.standing && !w.town.routines.supplier) return false
     if (Object.values(w.town.memories).some((m) => m.day > w.day || m.day < w.town!.since))
       return false
-    if (!courtsValid(w) || !laneValid(w) || !landValid(w) || !validWorkshop(w)) return false
+    if (
+      !pastimesValid(w) ||
+      !roomValid(w) ||
+      !courtsValid(w) ||
+      !laneValid(w) ||
+      !landValid(w) ||
+      !validWorkshop(w)
+    )
+      return false
     if (installed(w, 'press') && (!installed(w, 'glasshouse') || !installed(w, 'roaster')))
       return false
     const { learned, lesson } = w.town

@@ -11,7 +11,7 @@ export const seasonNames = {
 } as const
 export const gatherings = {
   summer: 'Lanterns on the water',
-  autumn: 'The long table',
+  autumn: 'Autumn on the bridge',
   winter: 'Bowls by the fire',
   spring: 'First cup outdoors',
 }

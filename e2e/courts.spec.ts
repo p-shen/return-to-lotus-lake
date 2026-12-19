@@ -48,7 +48,7 @@ test('save mid-crossing and sit with the breakfast family at supper', async ({ p
   await expect(page.locator('.crossing')).toContainText('Southbound')
   await saveReload()
   await expect(scene).toContainText('Back on dry land', { timeout: 15000 })
-  await click(/Walk to the Long Table/)
+  await click(/Walk to Lan’s/)
   await expect(scene).toContainText('Sit by the basket', { timeout: 30000 })
   await click(/Sit by the basket/)
   await leave()

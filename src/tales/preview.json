@@ -8,6 +8,7 @@
   "town": {
     "courts": {},
     "memories": {},
+    "pastimes": {},
     "lane": { "visits": {}, "order": null, "merchant": null, "call": null },
     "tales": {
       "film": { "step": 0, "last": 0, "ending": 0 },

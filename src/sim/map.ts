@@ -1,24 +1,24 @@
+import { closeGround } from './closeGround'
+import { entrances } from './terrain'
 import {
   outdoors,
   gateKeys,
   gateAt,
   doors,
   addresses,
-  localStops,
-  type LocalStop,
   doorstep,
   streetFree,
   streetRoute,
   straight,
   walkingSpeed,
   west,
-  type Address,
 } from './streets'
-import { meal } from './courts'
+import { streetCast, personAt } from './townLife'
+export { streetCast, neighborsAtHome } from './townLife'
 import { calendar } from './calendar'
 import { minute } from '../content'
 import { locals, localPlace } from './routines'
-import { cookSpot, meetingSpot, residents, whereabouts } from './people'
+import { cookSpot, meetingSpot, residents } from './people'
 import type { World } from './model'
 import market from '../maps/market.json'
 import canal from '../maps/canal.json'
@@ -106,9 +106,17 @@ const extra = {
     name: 'Brew house',
     text: 'Taste the brewer’s sweet rice drink and meet the keeper of the Pear gate.',
   },
+  binderHome: {
+    name: 'Bookbinder’s home',
+    text: 'A window full of paper birds. Leave your shoes beside the blue bicycle.',
+  },
+  boatHome: {
+    name: 'Boatwright’s home',
+    text: 'Model boats dry on the veranda, each bearing the name of a neighbor.',
+  },
   gallery: {
-    name: 'The Long Table',
-    text: 'Sit down for breakfast, lunch or supper. Different neighbors gather at each meal.',
+    name: 'Willow promenade',
+    text: 'Two benches overlook the water. A fishing line dips between the lotus leaves.',
   },
   screen: {
     name: 'Open-air cinema',
@@ -164,127 +172,7 @@ export function exteriorPosition(p: Point) {
       ? doorstep('bridge')
       : doorstep('counter')
 }
-// The outdoor cast and the atlas share one set of door assignments.
-// Offsets keep a space in front of each host for the player.
-export const neighborsAtHome: Record<
-  LocalStop,
-  [role: string, frame: number, dx: number, dy: number]
-> = {
-  camphor: ['Chess player', 0, -32, 5],
-  pavilion: ['Bell keeper', 1, -23, 0],
-  loom: ['Weaver', 2, 27, 1],
-  kiln: ['Potter', 3, -29, -4],
-  teaIsle: ['Tea host', 4, -34, -3],
-  nets: ['Net mender', 5, 31, -4],
-  cottage: ['Home cook', 6, 26, -6],
-  bamboo: ['Kite maker', 7, -30, 2],
-  hill: ['Musician', 8, 29, 0],
-  school: ['Young artist', 9, -30, 1],
-}
-export function streetCast(w: World) {
-  const faces: { id: Address; x: number; y: number; atlas: string; frame: number; name: string }[] =
-    []
-  function add(id: Address, name: string, atlas: string, frame: number, dx: number, dy: number) {
-    const p = doorstep(id)
-    const x = p.x + dx,
-      y = p.y + dy
-    // Seated diners belong to the table. Standing hosts need pavement,
-    // including on days when several neighbors share the same address.
-    const fits = (x: number, y: number) =>
-      streetFree(x, y) && faces.every((a) => Math.abs(a.x - x) >= 21 || Math.abs(a.y - y) >= 38)
-    if (id === 'gallery' || fits(x, y)) {
-      faces.push({ id, x, y, name, atlas, frame })
-      return
-    }
-    for (let r = 2; r <= 62; r += 2) {
-      for (let d = -r; d <= r; d += 2) {
-        for (const [u, v] of [
-          [x + d, y + r],
-          [x + d, y - r],
-          [x + r, y + d],
-          [x - r, y + d],
-        ]) {
-          if (fits(u, v)) {
-            faces.push({ id, x: u, y: v, name, atlas, frame })
-            return
-          }
-        }
-      }
-    }
-    faces.push({ id, ...p, name, atlas, frame })
-  }
-  add('tailor', 'Tailor', 'shopkeepers', 4, 25, -5)
-  add('brewer', 'Brewer', 'shopkeepers', 5, 26, -8)
-  add('screen', 'Projectionist', 'shopkeepers', 6, 14, 21)
-  const crowd = meal(w.tick)
-  for (const [i, dx] of [-103, -71, -38, 3, 37, 70].entries()) {
-    if ((crowd === 0 && i % 2) || (crowd === 1 && i === 2)) continue
-    add(
-      'gallery',
-      i % 2 ? 'Rowers' : 'Neighbors',
-      'dining',
-      [1, 4, 2, 3, 1, 4][i],
-      dx,
-      -20 - Math.round(dx * 0.72),
-    )
-  }
-  for (const id of localStops) {
-    const [role, frame, dx, dy] = neighborsAtHome[id]
-    add(id, role, 'villagers', frame, dx, dy)
-  }
-  for (const h of marketHosts) {
-    const p = hostPoint(w, h)
-    if (p)
-      add(
-        p.id,
-        h.name,
-        'shopkeepers',
-        h.frame,
-        h.frame === 3 ? (p.id === 'quay' ? -27 : 29) : -32,
-        h.frame === 3 ? -5 : -4,
-      )
-  }
-  for (const [i, who] of residents.entries()) {
-    const id = whereabouts(w, who)
-    add(id, i ? 'Boatwright' : 'Bookbinder', 'neighbors', i, id === 'allotment' ? -30 : -28, 0)
-  }
-  const cook = cookSpot(w)
-  add(cook.location, 'Cook', 'neighbors', 2, 30, 0)
-  for (const who of locals) {
-    const spot = localPlace(w, who)
-    if (!spot) continue
-    const [name, index] = (
-      {
-        grandma: ['Grandma', 1],
-        regular: ['Regular', 3],
-        assistant: ['Assistant', 2],
-        supplier: ['Supplier', 4],
-      } as const
-    )[who]
-    add(
-      spot.location,
-      name,
-      'cast',
-      index,
-      who === 'assistant'
-        ? 34
-        : who === 'regular'
-          ? 1
-          : who === 'grandma' && spot.location === 'bindery'
-            ? 2
-            : -26,
-      who === 'grandma' ? 17 : who === 'supplier' ? 0 : 16,
-    )
-  }
-  if (w.shift && !localPlace(w, 'assistant')) add('counter', 'Assistant', 'work-cast', 2, -32, 0)
-  return faces
-}
 export const inTown = (p: Point) => p.x >= 960
-// The gaps between the two tables stay walkable. Their legs have dedicated collision shapes.
-const walls = [
-  ...closeSites.filter((p) => p.id !== 'terrace'),
-  ...layout.layers.find((l) => l.name === 'collision')!.objects,
-]
 function distance(x: number, y: number, p: Point & { width: number; height: number }) {
   return Math.hypot(
     Math.max(0, p.x - x, x - p.x - p.width),
@@ -304,6 +192,14 @@ export function nearby(point: Point) {
         best = site
       }
     }
+    for (const front of entrances) {
+      const p = { x: west + front.x, y: front.y }
+      const d = Math.hypot(x - p.x, y - p.y)
+      if (d < limit && straight(point, p, gateKeys(point))) {
+        best = village.find((site) => site.id === front.site)
+        limit = d
+      }
+    }
     return best
   }
   const sitesHere = x >= 1920 ? marketPlaces : x >= 960 ? townPlaces : places
@@ -320,16 +216,7 @@ export const pointOfInterest = (x: number, y: number) =>
   allSites.find((p) => distance(x, y, p) === 0)
 export function free(x: number, y: number, keys = 0) {
   if (x >= west) return streetFree(x, y, keys)
-  if (x >= 1920) return x >= 1950 && x <= 2840 && y >= 264 && y <= 380
-  if (x >= 960)
-    return (
-      x >= 1028 &&
-      x <= 1835 &&
-      y >= 225 &&
-      y <= 343 &&
-      townPlaces.every((p) => distance(x, y, p) > 10)
-    )
-  return x >= 90 && x <= 914 && y >= 169 && y <= 456 && walls.every((p) => distance(x, y, p) > 10)
+  return closeGround(x, y)
 }
 export function zone(point: Point) {
   return (
@@ -359,7 +246,6 @@ export function moveAtMost(p: Point, end: Point, distance = stepSize(p)): Point 
     dy = end.y - p.y
   const length = Math.hypot(dx, dy)
   if (length <= distance) return free(end.x, end.y, gateKeys(p)) ? end : p
-  if (!outdoors(p)) return move(p, dx, dy, distance)
   const at = { x: p.x + (dx * distance) / length, y: p.y + (dy * distance) / length }
   return free(at.x, at.y, gateKeys(p)) ? at : p
 }
@@ -445,9 +331,7 @@ export function destination(
   people?: ReturnType<typeof streetCast>,
 ) {
   if (outdoors(w)) {
-    const person = (people ?? streetCast(w)).find(
-      (p) => Math.abs(x - p.x) < 13 && y >= p.y - 41 && y <= p.y + 3,
-    )
+    const person = personAt(people ?? streetCast(w), x, y)
     if (person) return village.find((p) => p.id === person.id)
     const gate = gateAt(x, y)
     if (gate) {
@@ -460,5 +344,11 @@ export function destination(
     return village.find((p) => distance(x, y, p) === 0)
   }
   const person = personPoint(w, x, y)
-  return person ? allSites.find((p) => p.id === person) : pointOfInterest(x, y)
+  if (person) return allSites.find((p) => p.id === person)
+  const place = pointOfInterest(x, y)
+  // The three piers are now open to foot travel. Tapping a deck still
+  // visits its host, matching the projected timber in the 3D view.
+  if (place && (place.id === 'bank' || place.id === 'landing' || place.id === 'bridge'))
+    return place
+  return free(x, y) ? undefined : place
 }

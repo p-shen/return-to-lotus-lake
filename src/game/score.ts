@@ -16,6 +16,13 @@ const length = {
   eaves: 19,
   dusk: 23,
   workshop: 1.24,
+  canopy: 29,
+  benchTools: 19,
+  stone: 0.225,
+  wood: 0.295,
+  grass: 0.28,
+  puddle: 0.32,
+  snow: 0.3,
 }
 
 export function makeTrack(track: Track) {
@@ -91,6 +98,67 @@ export function makeTrack(track: Track) {
         tone(at + 0.01, 307, 0.085, 0.04)
       }
     }
+  } else if (track === 'canopy') {
+    // A gust catches the leaves, with pairs of calls well apart.
+    let seed = 181,
+      air = 0
+    for (let i = 0; i < out.length; i++) {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+      const t = i / sampleRate
+      air += (seed / 2147483648 - 1 - air) * 0.28
+      out[i] = air * (0.031 + 0.012 * Math.sin(t * 1.1) + 0.009 * Math.sin(t * 2.87))
+    }
+    for (const at of [1.18, 1.43, 3.2, 7.9, 12.4, 13.66, 18.11, 21.5, 21.77, 26.09]) {
+      const pitch = 1892 + 381 * Math.cos(1.42 * at)
+      tone(at, pitch, 0.053, 0.062, 1700, 0.027)
+      tone(at + 0.112, pitch + 401, 0.043, 0.049, -1485, 0.017)
+    }
+  } else if (track === 'benchTools') {
+    // A mallet rebounds softly, then a plane skims along the grain.
+    for (const at of [0.8, 1.12, 1.64, 4.9, 5.48, 9.43, 9.78, 11.27, 15.9, 16.38]) {
+      tone(at, 211 + 27 * Math.sin(at), 0.177, 0.059, -156, 0.003)
+      tone(at, 738, 0.094, 0.033, -82, 0.002)
+      tone(at + 0.108, 384, 0.042, 0.04, -62)
+    }
+    let seed = 10013
+    for (const at of [2.8, 3.38, 7.63, 13.04, 13.51, 17.6]) {
+      let low = 0
+      for (let i = 0; i < sampleRate * 0.375; i++) {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+        low += (seed / 2147483648 - 1 - low) * 0.34
+        out[Math.round(at * sampleRate) + i] =
+          0.129 * low * Math.sin((Math.PI * i) / (sampleRate * 0.375))
+      }
+    }
+  } else if (
+    track === 'grass' ||
+    track === 'wood' ||
+    track === 'stone' ||
+    track === 'puddle' ||
+    track === 'snow'
+  ) {
+    // Heel and toe make two short contacts. Longer friction on soft ground,
+    // a hollow resonance on the planks and a lighter tap on stone.
+    const soft = track === 'grass' || track === 'snow'
+    const wet = track === 'puddle'
+    const rate = track === 'snow' ? 0.15 : soft ? 0.68 : wet ? 0.43 : 0.29
+    let seed = 617,
+      friction = 0
+    for (let i = 0; i < out.length; i++) {
+      const t = i / sampleRate
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+      friction += (seed / 2147483648 - 1 - friction) * rate
+      const pulse = (at: number, width: number) => Math.exp(-(((t - at) / width) ** 2))
+      out[i] =
+        (soft ? 0.098 : wet ? 0.16 : 0.074) *
+        friction *
+        (pulse(0.032, 0.017) + pulse(0.086, soft ? 0.065 : 0.037))
+    }
+    tone(0.016, track === 'wood' ? 158 : 112, soft ? 0.054 : 0.117, 0.045, -162, 0.004)
+    if (track === 'wood') tone(0.022, 399, 0.074, 0.057, -127, 0.004)
+    if (track === 'stone') tone(0.02, 685, 0.064, 0.019, -308, 0.002)
+    if (wet)
+      for (const at of [0.027, 0.071, 0.104]) tone(at, 579 + at * 5712, 0.047, 0.02, 4508, 0.005)
   } else if (track === 'eaves') {
     // The roof takes most of the rain. A few drops land in the jars underneath.
     let seed = 918351

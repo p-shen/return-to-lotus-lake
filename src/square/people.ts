@@ -19,7 +19,7 @@ export function person(
 }
 
 // Stationary residents hold their pose until their next appointment.
-// Batch their clothes and faces so the long table costs a handful of draws.
+// Batch clothes and faces so a full café costs a handful of draws.
 export function batchLocals(group: T.Group) {
   const poses = new Map<
     T.BufferGeometry | T.Texture,

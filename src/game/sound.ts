@@ -1,4 +1,5 @@
-import { isStop, outdoors } from '../sim/streets'
+import { isStop, outdoors, surfaceAt, doorstep, type Address } from '../sim/streets'
+import { shopOpen } from '../sim/townLife'
 import { boatSite, boatEnd } from '../sim/map'
 import { calendar } from '../sim/calendar'
 import { minute } from '../content'
@@ -7,8 +8,62 @@ import type { Settings } from './settings'
 import { makeTrack, sampleRate, type Track } from './score'
 export { makeTrack, sampleRate } from './score'
 
+export function footsteps() {
+  let before: World | undefined,
+    distance = 0
+  return (w: World, active: boolean) => {
+    const prior = before
+    before = active && !w.panel && !w.town?.courts.ride ? w : undefined
+    const room = w.town?.room,
+      last = prior?.town?.room
+    if (
+      !before ||
+      !prior ||
+      prior.day !== w.day ||
+      last?.site !== room?.site ||
+      w.tick < prior.tick
+    ) {
+      distance = 0
+      return null
+    }
+    const stride = room ? 1.14 : outdoors(w) ? 32 : 45
+    const delta =
+      room && last
+        ? Math.hypot(room.x - last.x, room.z - last.z)
+        : Math.hypot(w.x - prior.x, w.y - prior.y)
+    if (delta > stride) {
+      distance = 0
+      return null
+    }
+    distance += delta
+    if (distance < stride) return null
+    distance -= stride
+    if (room) return 'wood'
+    const { snow, rain } = calendar(w)
+    if (snow) return 'snow'
+    const surface = surfaceAt(w)
+    return rain && surface !== 'wood' ? 'puddle' : surface
+  }
+}
+
 export function soundscape(w: World, settings: Settings, audible: boolean) {
-  if (!audible) return { music: 0, water: 0, kitchen: 0, signal: 0, eaves: 0, dusk: 0 }
+  if (!audible)
+    return {
+      music: 0,
+      water: 0,
+      kitchen: 0,
+      signal: 0,
+      eaves: 0,
+      dusk: 0,
+      canopy: 0,
+      benchTools: 0,
+    }
+  const room = w.town?.room
+  const near = (id: Address, radius = 175) => {
+    if (room) return room.site === id ? 1 : 0
+    const p = doorstep(id)
+    return Math.max(0, 1 - Math.hypot(w.x - p.x, w.y - p.y) / radius)
+  }
   const meal = ['supper', 'stool', 'meal', 'linger', 'table', 'family'].includes(w.panel)
   const lake = meal
     ? 0.35
@@ -19,12 +74,37 @@ export function soundscape(w: World, settings: Settings, audible: boolean) {
   const { rain, snow, season } = calendar(w)
   const evening = Math.min(1, Math.max(0, (w.tick / minute - 660) / 75))
   const warm = season === 'spring' || season === 'summer'
+  const shelter = room ? 0.14 : 1
+  const tools = shopOpen(w, 'joinery')
+    ? Math.max(near('joinery', 134), near('bamboo', 95) * 0.53, near('kiln', 90) * 0.3)
+    : 0
+  const birds =
+    rain || snow
+      ? 0
+      : Math.max(
+          near('camphor', 261),
+          near('allotment', 214),
+          near('pavilion', 329),
+          near('garden', 191),
+        )
+  const cups = outdoors(w)
+    ? Math.max(
+        near('counter'),
+        near('terrace'),
+        near('noodleHouse'),
+        near('roastery'),
+        near('teaIsle'),
+        near('cottage'),
+      )
+    : 1 - 0.94 * lake
   return {
     music: settings.music / 100,
-    water: (0.17 + 0.7 * lake) * ambience * (rain || snow ? 0.47 : 1),
-    eaves: rain ? (0.68 + 0.23 * (1 - lake)) * ambience : 0,
-    dusk: warm && !rain ? evening * (0.32 + 0.56 * lake) * ambience : 0,
-    kitchen: (1 - 0.94 * lake) * ambience,
+    water: (0.17 + 0.7 * lake) * ambience * (rain || snow ? 0.47 : 1) * shelter,
+    eaves: rain ? (0.68 + 0.23 * (1 - lake)) * ambience * (room ? 0.64 : 1) : 0,
+    dusk: warm && !rain ? evening * (0.32 + 0.56 * lake) * ambience * shelter : 0,
+    kitchen: cups * ambience,
+    canopy: birds * ambience * (1 - evening) * (warm ? 0.95 : 0.54),
+    benchTools: tools * ambience * (room ? 0.81 : 0.51),
     signal: ambience * 0.72,
   }
 }
@@ -92,6 +172,8 @@ export function createSound(manager: { context: AudioContext; destination: Audio
     return n
   }
   const buses = {
+    canopy: bus(),
+    benchTools: bus(),
     kitchen: bus(),
     water: bus(),
     music: bus(),
@@ -151,6 +233,7 @@ export function createSound(manager: { context: AudioContext; destination: Audio
     source.start()
   }
   let mix: Mix | undefined
+  const walking = footsteps()
   let previous: World | undefined
   const mute = () => {
     if (document.hidden || !document.hasFocus()) {
@@ -170,7 +253,17 @@ export function createSound(manager: { context: AudioContext; destination: Audio
       previous = w
       if (!active && !mix) return
       const levels = soundscape(w, settings, active)
-      for (const name of ['kitchen', 'water', 'music', 'eaves', 'dusk'] as const) {
+      const step = walking(w, active && !!levels.signal)
+      if (step) play(step, buses.signal)
+      for (const name of [
+        'kitchen',
+        'water',
+        'music',
+        'eaves',
+        'dusk',
+        'canopy',
+        'benchTools',
+      ] as const) {
         if (levels[name] && !loops.has(name)) play(name, buses[name], true)
       }
       for (const key of Object.keys(buses) as (keyof Mix)[]) {

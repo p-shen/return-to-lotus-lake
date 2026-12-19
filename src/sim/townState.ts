@@ -1,3 +1,5 @@
+import { pastimesSchema } from './pastimes'
+import { roomSchema } from './rooms'
 import { courtSchema } from './courts'
 import { localStops } from './streets'
 import { laneSchema } from './marketLane'
@@ -16,6 +18,8 @@ import { specialties } from '../content'
 import { z } from 'zod'
 
 export const townState = z.strictObject({
+  pastimes: pastimesSchema,
+  room: roomSchema.optional(),
   courts: courtSchema,
   memories: z
     .partialRecord(

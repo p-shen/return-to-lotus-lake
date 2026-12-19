@@ -1,3 +1,6 @@
+import { Door, InsideHint, FlatRoom } from './Room'
+import { findCorner } from '../sim/pastimes'
+import { roomHost } from '../sim/roomDetails'
 import { characterArt, outfit } from '../square/characters/assets'
 import { NotebookDock } from './Notebook'
 import { shopNotice } from '../game/notices'
@@ -7,13 +10,14 @@ import { outdoors, neighborhood } from '../sim/streets'
 import { atMarket, inTown, closeSites, district } from '../sim/map'
 import { useGameFocus } from '../game/focus'
 import { invitation } from './Family'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { preload } from 'react-dom'
 import { available } from '../sim/demand'
 import { act, inspect, mode, panel, useHud } from '../game/session'
 import { nearby } from '../sim/world'
 import { time, night, crossingMinutes, lastCrossing, countLabel } from '../content'
 import { SaveMenu } from './SaveMenu'
+import { StreetHello, TalkButton } from './StreetHello'
 import { Chapter } from './Chapter'
 import { Icon } from './Icons'
 import { Jobs, TicketCard, Wait } from './Cafe'
@@ -30,12 +34,14 @@ const shiftPhotos = {
 } as React.CSSProperties
 
 export function App() {
+  const [flat, setFlat] = useState(false)
   useEffect(() => {
     let disposed = false
     let stop: (() => void) | undefined
     const miniature =
       new URLSearchParams(location.search).get('view') !== 'flat' &&
       !!document.createElement('canvas').getContext('webgl2')
+    setFlat(!miniature)
     void (miniature ? import('../square/play') : import('../view'))
       .then(({ start }) => {
         if (!disposed) stop = start()
@@ -53,6 +59,8 @@ export function App() {
   const { world: w, ready, mode: state, unsaved } = hud
   const place = nearby(w)
   const streets = outdoors(w)
+  const room = w.town?.room
+  const corner = findCorner(w)
   const ride = w.town?.courts.ride
   if (!w.town && place?.id === 'bench') preload(characterArt('lotus'), { as: 'image' })
   if (
@@ -69,10 +77,17 @@ export function App() {
   const atCounter = place?.id === 'counter'
   return (
     <div
-      style={district(w) === 'courtyard' ? shiftPhotos : photos}
-      className={streets ? 'game in-village' + (w.y > 902 ? ' at-south' : '') : 'game'}
+      style={district(w) === 'courtyard' || room?.site === 'counter' ? shiftPhotos : photos}
+      className={
+        room
+          ? 'game in-village inside'
+          : streets
+            ? 'game in-village' + (w.y > 902 ? ' at-south' : '')
+            : 'game'
+      }
     >
       <div id="world" className="absolute inset-0" />
+      {flat && room && <FlatRoom room={room} w={w} />}
       {hud.failed ? (
         <div className="loading" role="alert">
           <div className="sheet">
@@ -90,7 +105,9 @@ export function App() {
           <div>
             <span>{dateLabel(w)}</span>
             <time>{time(w.tick)}</time>
-            {streets && <strong>{ride ? 'On the ferry' : neighborhood(w)}</strong>}
+            {streets && (
+              <strong>{ride ? 'On the ferry' : room ? place?.name : neighborhood(w)}</strong>
+            )}
           </div>
         </div>
         <div className="tools">
@@ -124,6 +141,14 @@ export function App() {
       {active && !w.panel && !ride && (
         <>
           <NotebookDock w={w} />
+          {room && <InsideHint room={room} />}
+          {!room && corner && (
+            <button className="hud hidden-corner" onClick={() => panel('discovery')}>
+              {!place && <kbd>E</kbd>}
+              <Icon name="lotus" />
+              {corner.name}
+            </button>
+          )}
           <div className="activity">
             {service && (
               <div className="hud">
@@ -169,12 +194,14 @@ export function App() {
           </div>
           <footer>
             <div className="travel-tools">
-              {w.town && (!streets || closeSites.some((site) => site.id === place?.id)) && (
-                <button className="hud village-link" onClick={() => act({ type: 'townWalk' })}>
-                  <kbd>V</kbd>
-                  {streets ? 'Close view' : 'Explore town'}
-                </button>
-              )}
+              {w.town &&
+                !room &&
+                (!streets || closeSites.some((site) => site.id === place?.id)) && (
+                  <button className="hud village-link" onClick={() => act({ type: 'townWalk' })}>
+                    <kbd>V</kbd>
+                    {streets ? 'Close view' : 'Explore town'}
+                  </button>
+                )}
               {w.town && !streets && (
                 <button
                   className="hud"
@@ -207,6 +234,7 @@ export function App() {
               </button>
             </div>
             <div className="center">
+              {streets && <Door w={w} />}
               {ticket && atCounter && ticket.actor !== 'helper' ? (
                 <TicketCard w={w} />
               ) : (
@@ -214,10 +242,15 @@ export function App() {
                   {place && (
                     <button onClick={inspect}>
                       <kbd>E</kbd>
-                      {place.name}
+                      {room
+                        ? roomHost(w, room.site)
+                          ? 'Talk to ' + roomHost(w, room.site)
+                          : 'Look around'
+                        : place.name}
                     </button>
                   )}
                   <Wait w={w} />
+                  {streets && <TalkButton w={w} />}
                 </>
               )}
               {!service && !anyWork(w) && w.day === 1 && (
@@ -249,7 +282,7 @@ export function App() {
         </div>
       )}
       {active && w.panel && <Chapter w={w} />}
-      <SaveMenu />
+      {state === 'greeting' && hud.guest ? <StreetHello guest={hud.guest} /> : <SaveMenu />}
     </div>
   )
 }

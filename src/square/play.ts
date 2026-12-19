@@ -1,3 +1,7 @@
+import { ambient } from './ambient'
+import { townGrowth } from '../sim/pastimes'
+import { enterScene } from './indoors'
+import { frameCenter, tilt } from './framing'
 import { outfit } from './characters/assets'
 import { makeKit } from './characters/actor'
 import { skiff } from './canalModels'
@@ -16,9 +20,10 @@ import { flavorFor } from './flavors'
 import { landscape, type Target } from './landscape'
 import { person, batchLocals } from './people'
 import { release } from './release'
+import { walkers } from './walkers'
+import { chatWith } from '../game/session'
 
 const offsets = { town: west, market: 1920, canal: 960, courtyard: 0 }
-const tilt = (49 * Math.PI) / 180
 const forward = new T.Vector3(0, Math.sin(tilt), Math.cos(tilt))
 const ground = new T.Plane(new T.Vector3(0, 1, 0), 0)
 const clamp = T.MathUtils.clamp
@@ -67,6 +72,8 @@ export function start() {
   const merchant = skiff(f, true)
   scene.add(merchant)
   const crowd = new T.Group()
+  const neighbors = walkers(scene, root)
+  const life = ambient(scene)
   scene.add(sun, sun.target, sky, boat, crowd)
   const casual = person(scene, 'Player')
   const working =
@@ -106,6 +113,7 @@ export function start() {
     distance = 0,
     lastLight = -1,
     walking = false
+  let interior: ReturnType<typeof enterScene> | undefined
   const npcs: Target[] = []
   const occlusion = new T.Ray(new T.Vector3(), forward)
   const pointer = new T.Raycaster()
@@ -134,13 +142,16 @@ export function start() {
       }
       return site
     }
-    const site = closest(npcs) ?? (art && closest(art.hits))
+    const guest = neighbors.hit(ray)
+    const site = (!crowd.visible ? undefined : closest(npcs)) ?? (art && closest(art.hits))
     ray.intersectPlane(ground, cursor)
-    return site
+    return { site, guest }
   }
   function click(e: PointerEvent) {
     if (e.button !== 0 || !art) return
-    const site = locate(e)
+    if (interior) return interior.click(e)
+    const { site, guest } = locate(e)
+    if (guest) return chatWith(guest.name)
     if (site) visitSite(site)
     else if (district({ x: cursor.x + offset, y: cursor.z }) === district(current()))
       travel(cursor.x + offset, cursor.z)
@@ -150,16 +161,21 @@ export function start() {
     canvas.style.cursor = 'default'
   }
   function hover(e: PointerEvent) {
-    const id = locate(e)
-    if (!id) return hide()
-    hint.textContent = allSites.find((s) => s.id === id)?.name ?? ''
+    const detail = interior?.hover(e)
+    const { site: id, guest } = interior ? { site: undefined, guest: undefined } : locate(e)
+    if (!id && !guest && !detail) return hide()
+    hint.textContent = detail
+      ? detail
+      : guest
+        ? 'Talk to ' + guest.name
+        : (allSites.find((s) => s.id === id)?.name ?? '')
     hint.hidden = false
     hint.style.left = clamp(e.offsetX, 98, root.clientWidth - 98) + 'px'
     hint.style.top = Math.max(54, e.offsetY) + 'px'
     canvas.style.cursor = 'pointer'
   }
   function wheel(e: WheelEvent) {
-    if (e.ctrlKey || current().panel) return
+    if (e.ctrlKey || current().panel || interior) return
     e.preventDefault()
     zoom = clamp(zoom * Math.exp(-e.deltaY * 0.001), 0.8, 1.6)
     dirty = true
@@ -179,6 +195,7 @@ export function start() {
     const next = [
       here,
       w.day,
+      ...(town ? Object.values(townGrowth(w)) : []),
       w.town?.since,
       gateKeys(w),
       w.tick < boatEnd,
@@ -193,6 +210,13 @@ export function start() {
     ].join('|')
     const rebuilt = next !== key
     const size = (town ? 20 : 33) * 0.95
+    if (interior && (rebuilt || interior.site !== w.town?.room?.site)) {
+      interior.dispose()
+      interior = undefined
+      dirty = true
+      hide()
+      player.feet.visible = true
+    }
     if (rebuilt) {
       key = next
       const onDuty = here === 'courtyard'
@@ -244,7 +268,21 @@ export function start() {
       w.household.usual,
       w.story.lotus,
     ].join('|')
-    if (actors !== castKey) {
+    crowd.visible = !town
+    if (life.update(w, settings.reduced)) dirty = true
+    if (neighbors.update(w, town && !w.town?.room, settings.reduced)) dirty = true
+    if (w.town?.room && art) {
+      player.feet.visible = false
+      if (!interior) {
+        interior = enterScene(gl, scene, art, w.town.room)
+        dirty = true
+        hide()
+      }
+      interior.update(w, w.town.room, settings.reduced, dirty)
+      dirty = false
+      return
+    }
+    if (!town && actors !== castKey) {
       castKey = actors
       const members = localsFor(w)
       const signature = JSON.stringify(members)
@@ -327,18 +365,12 @@ export function start() {
     marker.visible = !ride
     camera.zoom = (town ? 1.47 : 1) * zoom
     camera.updateProjectionMatrix()
-    const aim = new T.Vector3(
-      town
-        ? clamp(x, 230 / zoom, 1536 - 230 / zoom)
-        : clamp(x, 480 / Math.max(zoom, 1), 960 - 480 / Math.max(zoom, 1)),
-      0,
-      town
-        ? clamp(y - 12, 160 / zoom, 1024 - 135 / zoom)
-        : clamp(y, 210, 233 + Math.max(0, zoom - 1) * 250),
-    )
+    const center = frameCenter(town, x, y, camera.zoom)
+    const aim = new T.Vector3(center.x, 0, center.z)
     camera.position.copy(aim).addScaledVector(forward, 2100)
     camera.lookAt(aim)
     camera.updateMatrixWorld()
+    neighbors.show(camera)
     occlusion.origin.copy(pos).y += size * 1.18
     art?.fade(occlusion)
     gl.render(scene, camera)
@@ -358,6 +390,7 @@ export function start() {
     })
   return () => {
     disposed = true
+    interior?.dispose()
     gl.setAnimationLoop(null)
     resize.disconnect()
     unbind()
@@ -369,6 +402,7 @@ export function start() {
     sun.shadow.dispose()
     gl.dispose()
     hint.remove()
+    neighbors.clear()
     canvas.remove()
   }
 }

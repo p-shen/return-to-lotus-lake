@@ -2,9 +2,12 @@ import { characterArt } from '../square/characters/assets'
 import { LocalSchedule } from './Routines'
 import { minute, night } from '../content'
 import { act, panel } from '../game/session'
-import { nearby, townPlaces } from '../sim/map'
+import { outdoors } from '../sim/streets'
+import { scheduledResident } from '../sim/townLife'
+import { nearby, townPlaces, village } from '../sim/map'
 import {
   canAsk,
+  canMeetHere,
   roles,
   residents,
   meetingMinutes,
@@ -35,6 +38,11 @@ export function Portrait({ frame }: { frame: number }) {
 }
 const destination = (w: World, id: Person, tick = w.tick) =>
   townPlaces.find((s) => s.id === whereabouts(w, id, tick))!.name
+function atPresent(w: World, who: Person) {
+  const p = outdoors(w) && scheduledResident(w, roles[who])
+  if (!p) return 'Now at ' + destination(w, who)
+  return (p.moving ? 'On the way to ' : 'Now at ') + village.find((site) => site.id === p.id)!.name
+}
 export function TownBook({ w }: { w: World }) {
   if (!w.town) return null
   return (
@@ -48,7 +56,7 @@ export function TownBook({ w }: { w: World }) {
               {roles[who]} · {friendship(w, who)}
             </h3>
             <p>
-              <b>Now at {destination(w, who)}</b> · {memory(w, who)}
+              <b>{atPresent(w, who)}</b> · {memory(w, who)}
             </p>
             <small>
               Morning · {destination(w, who, 0)}
@@ -68,7 +76,7 @@ export function Neighbors({ w }: { w: World }) {
   if (!w.town) return null
   const site = nearby(w)?.id
   return residents.map((who, i) => {
-    if (whereabouts(w, who) !== site) return null
+    if (!canMeetHere(w, who, site)) return null
     return (
       <div key={who} className="person-row line">
         <Portrait frame={i} />

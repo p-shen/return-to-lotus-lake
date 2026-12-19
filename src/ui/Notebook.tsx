@@ -1,3 +1,4 @@
+import { TownNotes } from './Pastimes'
 import { StoryLink } from '../tales/Stories'
 import { lastCrossing, minute, drinks, isBake, fillings, methods, specialties } from '../content'
 import { projects, shopIds } from '../sim/marketLane'
@@ -329,6 +330,7 @@ export function Character({ w }: Props) {
           ) : (
             <>
               <h3>Life on the canal</h3>
+              <TownNotes w={w} />
               <p>
                 {Object.keys(town.table.holidays).length}/4 seasonal gatherings ·{' '}
                 {town.improvements.length} improvements

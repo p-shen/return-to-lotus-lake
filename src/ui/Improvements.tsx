@@ -235,6 +235,18 @@ function conversation(w: World, id: Shop) {
   }
 }
 
+export function ShopReply({ w, id }: { w: World; id: Shop }) {
+  const last = w.town?.lane.visits[id]
+  if (last?.day !== w.day) return null
+  const chat = conversation(w, id)
+  return (
+    <>
+      <p>{chat.reply[last.choice]}</p>
+      <p className="note">{chat.effect} You can do this again tomorrow.</p>
+    </>
+  )
+}
+
 export function Shopfront({ w, id }: { w: World; id: Shop }) {
   const t = w.town!,
     last = t.lane.visits[id]
@@ -254,10 +266,7 @@ export function Shopfront({ w, id }: { w: World; id: Shop }) {
       <h3>{chat.heading}</h3>
       <div aria-live="polite">
         {today ? (
-          <>
-            <p>{chat.reply[last.choice]}</p>
-            <p className="note">{chat.effect} You can do this again tomorrow.</p>
-          </>
+          <ShopReply w={w} id={id} />
         ) : (
           <>
             <p>{chat.ask}</p>
@@ -301,7 +310,7 @@ export function Shopfront({ w, id }: { w: World; id: Shop }) {
         </div>
       )}
       <Projects w={w} id={id} />
-      <button onClick={() => panel('')}>Walk on</button>
+      {id !== 'noodleHouse' && <button onClick={() => panel('')}>Walk on</button>}
     </>
   )
 }

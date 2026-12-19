@@ -1,13 +1,16 @@
+import { Door } from './Room'
+import { Promenade, SideVisit, HomeVisit, Discovery } from './Pastimes'
 import { characterArt } from '../square/characters/assets'
-import { CourtVisit, Ferry } from './Courts'
+import { CourtVisit, CourtReply, Ferry } from './Courts'
 import { isCourt, isPier } from '../sim/courts'
-import { StreetVisit } from './StreetVisit'
+import { StreetVisit, StreetReply } from './StreetVisit'
+import { hours, shopOpen } from '../sim/townLife'
 import { isStop } from '../sim/streets'
 import { StoryOffers, Stories, Tale } from '../tales/Stories'
 import { Inventory, Character } from './Notebook'
 import { RecipeBook } from './RecipeBook'
 import { Guide } from './Guide'
-import { AfterVisit, Terrace, QuietBench } from './Routines'
+import { AfterVisit, Terrace, QuietBench, StopBy } from './Routines'
 import { Cook } from './Cook'
 import { Table, SeasonPicture } from './Table'
 import { tableMemory } from '../sim/table'
@@ -15,7 +18,7 @@ import { calendar } from '../sim/calendar'
 import { GrowingUp, FamilyRoom } from './GrowingUp'
 import { Company } from './People'
 import { Workshop } from './Workshop'
-import { Shopfront, Merchant, Improvements } from './Improvements'
+import { Shopfront, ShopReply, Merchant, Improvements } from './Improvements'
 import { Shore } from './Land'
 import { Breakfasts } from './Breakfasts'
 import { Canal } from './Canal'
@@ -32,6 +35,9 @@ import { Icon } from './Icons'
 
 function Page({ w }: { w: World }) {
   const target = nearby(w)
+  if (w.panel === 'discovery') return <Discovery w={w} />
+  if (w.panel === 'binderHome' || w.panel === 'boatHome') return <HomeVisit w={w} id={w.panel} />
+  if (w.panel === 'gallery') return <Promenade w={w} />
   if (isCourt(w.panel)) return <CourtVisit w={w} id={w.panel} />
   if (isPier(w.panel)) return <Ferry w={w} pier={w.panel} />
   if (isStop(w.panel)) return <StreetVisit w={w} where={w.panel} />
@@ -115,7 +121,12 @@ function Page({ w }: { w: World }) {
     case 'joinery':
     case 'roastery':
     case 'noodleHouse':
-      return <Shopfront w={w} id={w.panel} />
+      return (
+        <>
+          <Shopfront w={w} id={w.panel} />
+          {w.panel === 'noodleHouse' && <CourtVisit w={w} id="gallery" />}
+        </>
+      )
     case 'bindery':
     case 'allotment':
     case 'landing':
@@ -171,7 +182,33 @@ function Page({ w }: { w: World }) {
   }
 }
 
+// A visit started before closing can finish afterwards. Leave its reply and
+// personal appointments on the sheet without offering another transaction.
+function AfterHours({ w, site }: { w: World; site: NonNullable<ReturnType<typeof nearby>> }) {
+  const id = site.id
+  return (
+    <>
+      <p className="kicker">
+        <Icon name="shop" /> Closed · Hours {hours(id)}
+      </p>
+      {id === 'quay' ? <Merchant w={w} /> : <h2>{site.name}</h2>}
+      {id === 'bindery' && <StopBy w={w} />}
+      {(id === 'joinery' || id === 'noodleHouse' || id === 'roastery') && (
+        <ShopReply w={w} id={id} />
+      )}
+      {id === 'noodleHouse' && <CourtReply w={w} id="gallery" />}
+      {isCourt(id) && <CourtReply w={w} id={id} />}
+      {isStop(id) && <StreetReply w={w} where={id} />}
+      <button className="soft" onClick={() => panel('')}>
+        {w.town?.room ? 'Look around' : 'Walk on'}
+      </button>
+    </>
+  )
+}
+
 export function Chapter({ w }: { w: World }) {
+  const site = w.town && nearby(w)
+  const closed = site && w.panel === site.id && !shopOpen(w, site.id)
   const festive = w.panel === 'table' && w.town?.table.plan?.place === 'bridge'
   const room = w.panel === 'family' && w.town?.family.step !== 'outing'
   const lakeside = w.panel === 'seeds' || (w.panel === 'inspect' && !w.town)
@@ -229,8 +266,10 @@ export function Chapter({ w }: { w: World }) {
             <Icon name="close" />
           </button>
         )}
+        {w.town && !closed && <Door w={w} prompt />}
         {w.town && <StoryOffers w={w} />}
-        <Page w={w} />
+        {closed ? <AfterHours w={w} site={site} /> : <Page w={w} />}
+        {w.town && <SideVisit w={w} memoriesOnly={!!closed} />}
       </article>
     </div>
   )

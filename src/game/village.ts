@@ -1,54 +1,19 @@
+import { growthSpots, type GrowthKey } from '../square/architecture/plan'
+import { townGrowth } from '../sim/pastimes'
 import { characterArt } from '../square/characters/assets'
+import { personAt } from '../sim/townLife'
 import { foreground } from './foreground'
 import type Phaser from 'phaser'
 import type { World } from '../sim/model'
 import { calendar, seasonNames, townArt } from '../sim/calendar'
 import { lanterns } from '../content'
 import { destination, nearby, streetCast, village, boatSite, boatEnd, type Point } from '../sim/map'
-import {
-  gateKeys,
-  straight,
-  gateAt,
-  west,
-  doors,
-  doorstep,
-  streetRoute,
-  outdoors,
-  type Address,
-} from '../sim/streets'
+import { gateKeys, gateAt, west, doors, doorstep, outdoors } from '../sim/streets'
 import { courtyards, ferryBoat } from './waterfront'
 import { light } from './atmosphere'
 import { walkingPath } from './session'
 import { availableTales, issue } from '../sim/tales'
 
-// Short strolls alternate with a rest at each end. The game clock fixes where
-// everyone is after sleep, a deliberate wait, or a reload.
-function wander(start: Address, end: Address, delay: number) {
-  const a = doorstep(start)
-  const points = [a, ...streetRoute(a, doorstep(end))]
-  const leg = points.slice(1).map((p, i) => Math.hypot(p.x - points[i].x, p.y - points[i].y))
-  const length = leg.reduce((a, b) => a + b, 0)
-  return (tick: number) => {
-    const phase = (tick * 0.64 + delay) % (2 * (length + 140))
-    let d = Math.min(phase, 2 * (length + 140) - phase) - 70
-    for (const [i, n] of leg.entries()) {
-      if (d <= n) {
-        const part = Math.max(0, d / n)
-        const { x, y } = points[i],
-          dx = points[i + 1].x - x,
-          dy = points[i + 1].y - y
-        return {
-          x: x + dx * part,
-          y: y + dy * part,
-          left: dx * (phase > length + 140 ? -1 : 1) < 0,
-          moving: d > 0,
-        }
-      }
-      d -= n
-    }
-    return { ...points.at(-1)!, left: false, moving: false }
-  }
-}
 export function townScenery(scene: Phaser.Scene) {
   const camera = scene.cameras.main
   const front = foreground(scene)
@@ -73,17 +38,15 @@ export function townScenery(scene: Phaser.Scene) {
     .setOrigin(0.5, 1)
     .setDepth(1120)
     .setVisible(false)
-  const walkers = [
-    { at: wander('school', 'supplier', 360), frame: 5, line: 'Save me a bun!' },
-    { at: wander('bindery', 'landing', 100), frame: 7, line: 'The boat’s nearly ready.' },
-    { at: wander('roastery', 'nets', 680), frame: 6, line: 'A good day for a walk.' },
-    { at: wander('loom', 'noodleHouse', 270), frame: 3, line: 'I can smell the broth.' },
-  ]
   const actors = Array.from({ length: 44 }, () => {
     const shadow = scene.add.ellipse(0, 0, 20, 5, 0x361c17, 0.33)
     const sprite = scene.add.image(0, 0, 'cast', 0).setOrigin(0.5, 1)
-    const figure = scene.add.container(0, 0, [shadow, sprite]).setVisible(false)
-    return { sprite, figure }
+    const stick = scene.add.rectangle(-6, -32, 1.5, 24, 0x653628)
+    const umbrella = scene.add.ellipse(-5, -42, 32, 14, 0xee755f)
+    const tip = scene.add.ellipse(-5, -47, 4, 4, 0xffdd82)
+    const shade = scene.add.container(0, 0, [stick, umbrella, tip]).setVisible(false)
+    const figure = scene.add.container(0, 0, [shadow, sprite, shade]).setVisible(false)
+    return { sprite, figure, shade, umbrella }
   })
   const speech = scene.add
     .text(0, 0, '', {
@@ -161,10 +124,13 @@ export function townScenery(scene: Phaser.Scene) {
     reduced: boolean,
     people: ReturnType<typeof streetCast>,
   ) {
+    const { rain } = calendar(w)
     let n = 0
     function person(p: Point, atlas: string, frame: number, left: boolean, move = false) {
       if (Math.abs(p.x - w.x) > 720 || Math.abs(p.y - w.y) > 450) return
-      const { sprite, figure } = actors[n++]
+      const { sprite, figure, shade, umbrella } = actors[n++]
+      shade.setVisible(rain)
+      umbrella.setFillStyle([0xee755f, 0xfbc257, 0x58bca5, 0x5775a1][frame % 4])
       if (atlas === 'work-cast' && !scene.textures.exists(atlas)) atlas = 'cast'
       const ready = scene.textures.exists(atlas) && scene.textures.get(atlas).has(String(frame))
       if (!ready && atlas === 'villagers') {
@@ -173,7 +139,8 @@ export function townScenery(scene: Phaser.Scene) {
       }
       sprite.setTexture(ready ? atlas : 'cast', ready ? frame : 6).setFlipX(left)
       sprite.setScale((atlas === 'villagers' && frame === 9 ? 33 : 44) / sprite.height)
-      const bob = move && !reduced ? Math.sin(phase * 4 + n) : 0
+      const bob = move && !reduced ? Math.sin(phase * 6 + n) : 0
+      shade.setY(bob)
       sprite.setY(bob)
       const d = Math.hypot(w.x - p.x, w.y - p.y)
       figure
@@ -182,21 +149,16 @@ export function townScenery(scene: Phaser.Scene) {
         .setDepth(p.y)
         .setVisible(true)
     }
-    for (const actor of people) person(actor, actor.atlas, actor.frame, actor.x > w.x)
     speech.setVisible(false)
-    for (const npc of walkers) {
-      const p = npc.at(w.tick)
-      person(p, 'cast', npc.frame, p.left, p.moving)
-      if (
-        !w.panel &&
-        Math.hypot(w.x - p.x, w.y - p.y) < 58 &&
-        !nearby(w) &&
-        straight(w, p, gateKeys(w))
-      )
-        speech
-          .setText(npc.line)
-          .setPosition(p.x, p.y - 45)
-          .setVisible(true)
+    if (!w.town?.room) {
+      for (const p of people) {
+        person(p, p.atlas, p.frame, p.moving || p.heading ? p.heading < 0 : p.x > w.x, p.moving)
+        if (p.chat && !w.panel && Math.hypot(w.x - p.x, w.y - p.y) < 155)
+          speech
+            .setText(p.chat)
+            .setPosition(p.x, p.y - 51)
+            .setVisible(true)
+      }
     }
     for (; n < actors.length; n++) actors[n].figure.setVisible(false)
     if (!boat && scene.textures.exists('market-boat'))
@@ -208,10 +170,37 @@ export function townScenery(scene: Phaser.Scene) {
         .setPosition(west + (at ? 573 : 682), (at ? 690 : 812) + Math.sin(phase) * 1.1)
     }
   }
+  const additions = (Object.keys(growthSpots) as GrowthKey[]).map((key) => {
+    const { x, y } = growthSpots[key]
+    const sprite = scene.add
+      .image(west + x, y - 19, 'cast', 0)
+      .setDepth(y)
+      .setVisible(false)
+    return { sprite, key }
+  })
   const scale = 2.78
   const redraw = (w: World, reduced: boolean) => {
     const { season, rain, snow, festival } = calendar(w)
     load(townArt(season))
+    const unlocked = townGrowth(w)
+    for (const { key, sprite } of additions) {
+      if (!unlocked[key]) {
+        sprite.setVisible(false)
+        continue
+      }
+      const asset = 'growth-' + key + '-' + season
+      if (scene.textures.exists(asset)) {
+        if (sprite.texture.key !== asset) sprite.setTexture(asset).setDisplaySize(110, 100)
+        sprite.setVisible(true)
+      } else {
+        sprite.setVisible(false)
+        if (!requested.has(asset)) {
+          requested.add(asset)
+          scene.load.image(asset, '/art/' + asset + '.webp')
+          scene.load.start()
+        }
+      }
+    }
     const lit = w.tick >= lanterns
     const choice = w.town!.lane.visits.joinery?.choice
     const variant = [season, choice, festival, lit].join('/')
@@ -330,7 +319,7 @@ export function townScenery(scene: Phaser.Scene) {
     }
     pointers.clear()
     footsteps.clear()
-    if (w.town!.courts.ride) {
+    if (w.town!.courts.ride || w.town?.room) {
       tag.setVisible(false)
       speech.setVisible(false)
       return
@@ -382,20 +371,12 @@ export function townScenery(scene: Phaser.Scene) {
       return
     }
     const place = destination(w, pointer.x, pointer.y, people) ?? nearby(w)
-    const host =
-      place &&
-      people.find(
-        (actor) =>
-          actor.id === place.id &&
-          Math.abs(actor.x - pointer.x) < 13 &&
-          pointer.y >= actor.y - 41 &&
-          pointer.y <= actor.y + 3,
-      )
+    const host = personAt(people, pointer.x, pointer.y)
     tag.setVisible(!!place && !w.panel)
     if (place && !w.panel) {
-      const p = place.approach
+      const p = host ?? place.approach
       tag
-        .setText(host?.name ?? place.name)
+        .setText(host ? 'Talk to ' + host.name : place.name)
         .setPosition(
           Math.max(west + 62, Math.min(west + 1472, p.x)),
           p.y < 127 ? p.y + 38 : p.y - 55,
