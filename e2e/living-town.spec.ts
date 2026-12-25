@@ -139,3 +139,28 @@ test('the striped canopy itself opens the seasonal cart on the flat map', async 
   await canvas.click({ position: { x: (box.width * 749) / 1920, y: (box.height * 607) / 1080 } })
   await expect(page.locator('.page-camphor')).toContainText('Chilled lotus seeds')
 })
+
+for (const flat of [false, true]) {
+  test(
+    'click the summer skiff beside the north pier in ' + (flat ? 'flat' : '3D'),
+    async ({ page }) => {
+      const basket =
+        flat && page.waitForResponse((r) => r.url().endsWith('/shore-pods-unload.webp') && r.ok())
+      await arrive(page, 'northFerry', flat)
+      if (basket) await (await basket).finished()
+      const canvas = page.locator('canvas')
+      const box = (await canvas.boundingBox())!
+      // The middle basket is over open water, outside the ferry's normal hit area.
+      await expect(async () => {
+        await canvas.click({
+          position: { x: box.width * 0.33, y: box.height * 0.495 },
+          timeout: 1200,
+        })
+        await expect(page.getByRole('button', { name: /Buy lotus seeds/ })).toBeVisible({
+          timeout: 1200,
+        })
+      }).toPass({ timeout: 9000 })
+      await expect(page.getByRole('button', { name: /Listen to the oars/ })).toBeVisible()
+    },
+  )
+}

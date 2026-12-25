@@ -83,6 +83,28 @@ test('both crossings run on the game clock and resume aboard without duplicate w
   expect(apply(late, board)).toBe(late)
 })
 
+test('the summer pod seller makes one real purchase per click and leaves the ferry free', () => {
+  const pier = reach(outside(), 'northFerry')
+  const buy = { type: 'market', item: 'seeds' } as const
+  const bought = reload(play(pier, buy))
+  expect(bought.town!.cart.seeds).toBe(pier.town!.cart.seeds + 1)
+  expect(bought.cash).toBe(pier.cash - 2)
+  expect(bought.ledger.slice(pier.ledger.length)).toMatchObject([
+    { kind: 'purchase', delta: -2, detail: '1 × Lotus seeds' },
+  ])
+  expect(bought.tick).toBe(pier.tick)
+  expect(play(bought, { type: 'board', choice: 1 }).town!.courts.ride).toBeTruthy()
+  expect(apply(pier, { type: 'market', item: 'beans' })).toBe(pier)
+  for (const w of [
+    { ...pier, tick: 480 * minute },
+    { ...pier, day: pier.day + 8 },
+    { ...pier, cash: 1 },
+    { ...pier, panel: '' as const },
+    reach(pier, 'southFerry'),
+  ])
+    expect(apply(w, buy)).toBe(w)
+})
+
 test('a first-generation outdoor save resumes at the same address on the new painting', () => {
   const original = reach(outside(), 'camphor')
   const raw = JSON.parse(encode(original, 14))

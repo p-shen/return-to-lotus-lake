@@ -5,7 +5,7 @@ import type { Address } from './streets'
 export const townBuildings: [Address, number, number, number, number, number, string][] = [
   ['counter', 228, 474, 133, 101, 110, '早点'],
   ['supplier', 475, 488, 114, 98, 88, '粮油'],
-  ['joinery', 850, 485, 117, 88, 105, '木工'],
+  ['joinery', 850, 485, 117, 88, 88.2, '木工'],
   ['noodleHouse', 993, 491, 118, 96, 94, '米粉'],
   ['roastery', 1144, 488, 114, 90, 115, '咖啡'],
   ['bamboo', 167, 159, 100, 108, 85, '风筝'],

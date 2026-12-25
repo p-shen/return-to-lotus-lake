@@ -24,10 +24,6 @@ export function displays(a: Studio, site: Address, w: number, season: Season, fe
       for (let k = -2; k <= 2; k++)
         o(k % 2 ? flowers[season] : cream, x + k * 0.408, 1.481, 2.015, 0.332, 0.225)
     }
-    if (site === 'noodleHouse') {
-      for (let k = -2; k <= 2; k++)
-        o(k % 2 ? flowers[season] : cream, x + k * 0.388, 3.604, 2.342, 0.271, 0.246)
-    }
     if (site === 'loom' || site === 'tailor') {
       const z = site === 'tailor' ? 2.773 : 2.021
       b(cloth[season], x, 2.066, z, 1.685, 0.105, 0.051)

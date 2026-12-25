@@ -1,4 +1,5 @@
-import { type Studio, wood, oak, dark, cream, gold, deep, red, indigo, jade } from './form'
+import { type Studio, wood, oak, dark, cream, gold, deep, red, indigo } from './form'
+import { brickYard, walkUp, coffeeBar } from './row'
 import { props } from './props'
 import type { Address } from '../../sim/streets'
 import { neighborhood } from './neighborhood'
@@ -26,10 +27,11 @@ export function shell(brush: Studio, site: Address, w: number) {
 }
 
 export function facade(brush: Studio, site: Address, w: number, label: string, close = false) {
-  const { b, o, c, at, l, roof, windowPane, lantern, plant, sign } = brush
+  const { b, o, c, at, roof, windowPane, lantern, plant, sign } = brush
   const { clothPanel, counter, bowl, stool, logs, clothRolls, jar, mill, pear, rack } = props(brush)
   const X = w / 2,
     h = site === 'joinery' ? 3.34 : 3.07
+  if (site === 'roastery') return coffeeBar(brush, w)
   if (site !== 'pavilion') {
     for (const s of [-1, 1]) {
       const u = s * (X / 2 + 0.47)
@@ -52,19 +54,7 @@ export function facade(brush: Studio, site: Address, w: number, label: string, c
       }
   }
   if (site === 'noodleHouse') {
-    // Deep two-storey dining room with a projecting balcony.
-    b(cream, 0, 3.87, -1.2, w, 1.85, 5.23)
-    for (const s of [-1, 1]) {
-      windowPane(s * 1.74, 3.89, 1.46, 3.04, 1.26, 0xffbd65)
-      b(wood, s * X, 3.94, 1.44, 0.24, 1.99, 0.24)
-      at(s * X, 0, -1.22, (s * Math.PI) / 2, () => windowPane(0, 3.89, 0, 3.35, 1.22))
-    }
-    b(wood, 0, 3.03, 1.8, w + 0.63, 0.23, 1.11)
-    b(oak, 0, 3.63, 2.22, w + 0.42, 0.114, 0.12)
-    for (let k = -12; k <= 12; k++) b(k % 4 ? wood : red, k * 0.31, 3.32, 2.22, 0.081, 0.6, 0.075)
-    for (const s of [-1, 1])
-      for (let k = 0; k < 5; k++) l(jade, s * (2.06 + k * 0.28), 3.42, 2.31, 0.42, 0.41, 0.35)
-    roof(0, 4.87, -1.15, w + 1.38, 6.3, 1.17)
+    walkUp(brush, w)
     sign('米 粉 馆', 0, 2.72, 2.36, 2.51, 0.64)
     for (let k = 0; k < 2; k++)
       for (let s of [-1, 1]) lantern(s * (3.164 - k * 0.492), 2.423, 2.311, red, 0.748)
@@ -125,8 +115,9 @@ export function facade(brush: Studio, site: Address, w: number, label: string, c
     mill(3.1, 0.04, 1.95, 1.1)
     pear(1.91, 0.024, 2.05)
   } else if (site === 'joinery') {
-    roof(-1.5, 3.43, -1.09, 6.69, 6.15, 1.78, Math.PI / 2)
-    roof(3.015, 3.37, -1.22, 3.51, 6.14, 0.56)
+    brickYard(brush, w)
+    roof(-1.5, 3.43, -1.326, 5.83, 6.15, 1.78, Math.PI / 2)
+    roof(3.015, 3.37, -1.35, 3.51, 5.73, 0.56)
     for (const s of [-1, 1]) {
       b(oak, -1.5 + s * 1.235, 4.092, 1.786, 2.99, 0.128, 0.196, 0, 0, -s * 0.548)
       b(cream, -1.5 + s * 0.718, 3.804, 1.704, 1.34, 0.736, 0.145)
@@ -143,7 +134,7 @@ export function facade(brush: Studio, site: Address, w: number, label: string, c
         b(oak, x * s, 2.55, 1.59, 0.155, 1.266, 0.16, 0, 0, x > 2 ? -s * 0.68 : s * 0.68)
     }
     b(wood, 0, 3.02, 1.94, w + 0.48, 0.225, 0.52)
-    sign('木 作', 0, 2.68, 2.09, 1.84, 0.62, wood)
+    sign('木 作', 0, 2.551, 2.285, 1.97, 0.63, dark)
     if (close) return
     at(-3.16, 0, 1.328, 1.571, () => logs(0, 0.03, 0, 2.193))
     at(-1.931, 0, 1.35, 1.571, () => logs(0, 0.03, 0, 1.995))

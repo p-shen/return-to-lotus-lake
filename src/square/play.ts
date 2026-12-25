@@ -269,7 +269,10 @@ export function start() {
       w.story.lotus,
     ].join('|')
     crowd.visible = !town
-    if (life.update(w, settings.reduced)) dirty = true
+    if (life.update(w, settings.reduced)) {
+      art?.life.update(w, settings.reduced)
+      dirty = true
+    }
     if (neighbors.update(w, town && !w.town?.room, settings.reduced)) dirty = true
     if (w.town?.room && art) {
       player.feet.visible = false

@@ -1,3 +1,4 @@
+import { lakeside } from './lakeside'
 import { calendar } from '../sim/calendar'
 import * as T from 'three'
 import { workshop, shapes } from './art'
@@ -17,6 +18,7 @@ export type Target = { bounds: T.Box3; site: Address; hidden?: boolean }
 export function landscape(f: Flavor, w: World, backdrop = false) {
   const group = new T.Group()
   group.userData.landscape = true
+  const life = lakeside(w, backdrop)
   const { season, festival } = calendar(w)
   // Change the canopy palette, leaving the fired tile and cloth dyes alone.
   const foliage =
@@ -66,7 +68,10 @@ export function landscape(f: Flavor, w: World, backdrop = false) {
       model.scale.setScalar(height / (trees[0].height * 1.34))
     } else {
       model.scale.set(width / model.userData.width, height / 4.9, d / model.userData.depth)
-      if (site) buildings.set(site, model)
+      if (site) {
+        buildings.set(site, model)
+        life.balcony(site, model)
+      }
     }
     model.position.set(x, 0, y)
     model.rotation.y = yaw
@@ -76,13 +81,11 @@ export function landscape(f: Flavor, w: World, backdrop = false) {
       if (m instanceof T.Mesh && (!tree || m.material.userData.fade)) materials.add(m.material)
     })
     const roofHeight =
-      site === 'noodleHouse' ||
-      site === 'brewer' ||
-      site === 'teaIsle' ||
-      site === 'hill' ||
-      site === 'school'
-        ? height * 1.32
-        : height
+      site === 'noodleHouse' || site === 'binderHome' || site === 'roastery' || site === 'joinery'
+        ? new T.Box3().setFromObject(model).max.y
+        : site === 'brewer' || site === 'teaIsle' || site === 'hill' || site === 'school'
+          ? height * 1.32
+          : height
     const point = new T.Vector3(x, tree ? height * 0.68 : roofHeight * 0.5, y)
     const bounds = new T.Box3().setFromCenterAndSize(
       point,
@@ -127,8 +130,10 @@ export function landscape(f: Flavor, w: World, backdrop = false) {
       group.add(floor)
     },
   }
-  if (outdoors(w)) districtTown(kit, w)
-  else closeDistrict(kit, w)
+  if (outdoors(w)) {
+    districtTown(kit, w)
+    life.shore(group)
+  } else closeDistrict(kit, w)
   const mat = new T.MeshLambertMaterial()
   for (const [geo, batch] of props) {
     const mesh = new T.InstancedMesh(geo, mat, batch.length)
@@ -139,7 +144,10 @@ export function landscape(f: Flavor, w: World, backdrop = false) {
     mesh.castShadow = mesh.receiveShadow = true
     group.add(mesh)
   }
+  life.update(w, true)
   group.updateMatrixWorld()
+  const boat = life.layers.get('pods')
+  if (boat) hits.push(Object.assign(life.target, { bounds: new T.Box3().setFromObject(boat) }))
   if (!backdrop)
     for (const m of group.children) {
       if (m.userData.site)
@@ -151,6 +159,7 @@ export function landscape(f: Flavor, w: World, backdrop = false) {
   return {
     group,
     hits,
+    life,
     buildings,
     placeRoom(site: Address) {
       const shop = buildings.get(site)

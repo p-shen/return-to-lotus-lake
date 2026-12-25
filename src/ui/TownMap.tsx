@@ -1,3 +1,5 @@
+import { landing } from '../sim/lakeside'
+import { lakeArt, lakeCrops } from '../square/lakeArt'
 import { shopOpen, hours, occupants } from '../sim/townLife'
 import { townGrowth } from '../sim/pastimes'
 import { isBuilding, growthSpots, type GrowthKey } from '../square/architecture/plan'
@@ -132,6 +134,23 @@ export function TownMap({ w }: { w: World }) {
           alt="Lotus Lake. Breakfast by the north ferry, the cinema up the hill, a stone bridge to the west and Willow promenade to the east."
         />
         <svg aria-hidden viewBox="0 0 1536 1024">
+          {lakeCrops
+            .filter((c) => !c.market)
+            .map((crop) => {
+              const id = lakeArt(w, crop)
+              return (
+                id && (
+                  <image
+                    key={id}
+                    href={'/art/' + id + '.webp'}
+                    x={crop.x}
+                    y={crop.y}
+                    width={crop.width}
+                    height={crop.height}
+                  />
+                )
+              )
+            })}
           {(Object.keys(growthSpots) as GrowthKey[])
             .filter((key) => townGrowth(w)[key])
             .map((key) => {
@@ -234,6 +253,7 @@ export function TownMap({ w }: { w: World }) {
               ? 'Lotus pond'
               : neighborhood(place.approach)}
             {stars.includes(id) && ' · ✦ Story'}
+            {id === 'northFerry' && landing(w) && ' · Fresh lotus seeds until 14:00'}
             {isBuilding(id) && ' · ' + (shopOpen(w, id) ? 'Open ' : 'Closed · ') + hours(id)}
           </small>
           <p>

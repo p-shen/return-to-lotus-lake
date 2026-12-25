@@ -10,7 +10,7 @@ const places = {
   town: townBuildings,
   courtyard: [['counter', 189, 138, 343, 185, 213]],
   market: [
-    ['joinery', 162, 147, 269, 157, 201],
+    ['joinery', 162, 147, 269, 157, 168.84],
     ['noodleHouse', 489, 142, 236, 163, 224],
     ['roastery', 802, 146, 253, 155, 209],
   ],

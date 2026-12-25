@@ -1,3 +1,6 @@
+import { landing } from '../sim/lakeside'
+import { prices } from '../sim/cart'
+import { spendable } from '../sim/purchase'
 import { characterArt } from '../square/characters/assets'
 import { act, panel, followGuide } from '../game/session'
 import type { World } from '../sim/model'
@@ -225,6 +228,7 @@ export function Ferry({ w, pier }: { w: World; pier: Pier }) {
   const arrival =
     last && last.day === w.day && last.started + sailTicks === w.tick && last.from !== pier
   const reason = timeProblem(w, sailTicks)
+  const pods = pier === 'northFerry' && landing(w)
   const north = pier === 'northFerry'
   const paper = last?.repeat
     ? 'There are two boats on the step when you land. This time, yours has made it all the way across.'
@@ -271,6 +275,29 @@ export function Ferry({ w, pier }: { w: World; pier: Pier }) {
             </button>
           </div>
         </>
+      )}
+      {pods && (
+        <div className="landing-sale">
+          <p>
+            {pods === 'unload'
+              ? 'A basket thumps onto the planks. “Here, try one. Still cool from the lake.”'
+              : pods === 'split'
+                ? 'The seller bends a lotus head in two. “Push from underneath. See how they pop right out?”'
+                : 'A little heap of shells has reached the leg of the stool. “Last basket. I’m off at two.”'}
+          </p>
+          <button
+            className="soft"
+            disabled={spendable(w) < prices.seeds}
+            onClick={() => act({ type: 'market', item: 'seeds' })}
+          >
+            Buy lotus seeds · {prices.seeds} coins
+          </button>
+          <small role="status">
+            {' '}
+            {w.town!.cart.seeds + w.town!.land.basket.seeds} in stock
+            {spendable(w) < prices.seeds ? ' · Not enough spare coins' : ''}
+          </small>
+        </div>
       )}
       <WalkOn />
     </div>

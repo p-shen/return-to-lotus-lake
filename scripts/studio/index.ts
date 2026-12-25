@@ -1,3 +1,7 @@
+import { foldingTick } from '../../src/sim/lakeside'
+import { lakeCrops, lakeName } from '../../src/square/lakeArt'
+import { minute } from '../../src/content'
+import { release } from '../../src/square/release'
 import { wardrobeSheets } from '../../src/square/characters/assets'
 import { findDesign } from '../../src/square/characters/designs'
 import * as T from 'three'
@@ -181,7 +185,15 @@ function visit(id: string) {
 const overlays = (Object.keys(growthSpots) as GrowthKey[]).flatMap((key) =>
   seasons.map((season) => ({ id: 'growth-' + key + '-' + season, key, season })),
 )
+const shore = lakeCrops.flatMap((crop) =>
+  (crop.site === 'pods' ? ['unload', 'split', 'shells'] : ['out', 'fold']).map((pose) => ({
+    id: lakeName(crop, pose),
+    crop,
+    pose,
+  })),
+)
 export const names = [
+  ...shore.map((o) => o.id),
   ...overlays.map((o) => o.id),
   ...buildings.map((id) => 'room-' + id),
   ...scenes,
@@ -200,6 +212,28 @@ export function render(name: string) {
   const [, collection, subject] = name.split('/')
   dress(subject ? (collection === 'shared' ? designs[0] : findDesign(collection)) : undefined)
   const id = subject ?? name
+  const detail = shore.find((o) => o.id === id)
+  if (detail) {
+    const { crop, pose } = detail
+    const { x, y, width, height, site, market } = crop
+    const w = world(market ? 'market' : 'lotus-town')
+    w.tick = minute * (pose === 'shells' ? 360 : pose === 'split' ? 180 : 15)
+    const { life, group } = landscape(f, w)
+    if (pose === 'fold' && site !== 'pods') {
+      w.tick = foldingTick(w, site) + 4 * minute
+      life.update(w, true)
+    }
+    const layer = life.layers.get(site)!
+    stage.attach(layer)
+    release(group)
+    const tilt = market ? 59 : 62
+    return photo(width * 3, height * 3, width, {
+      x: x + width / 2,
+      z: y + height / 2,
+      tilt,
+      depth: height * Math.sin((tilt * Math.PI) / 180),
+    }).toDataURL('image/webp', 0.98)
+  }
   const overlay = overlays.find((o) => o.id === id)
   if (overlay) {
     const { key, season } = overlay

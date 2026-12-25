@@ -4,9 +4,9 @@
 
 [Top three](#the-three-to-try-together) · [Ballots](#five-independent-ballots) · [All 100](#the-catalogue) · [Current town](town-walk.md)
 
-![Current Camphor Square with the chess table, joinery, noodle shop and ferry](screens/living-square.png)
+![Earlier Camphor Square with the chess table, joinery, noodle shop and ferry](screens/living-square.png)
 
-*The existing town at 06:15. All changes below are proposals.*
+*Camphor Square at 06:15 before the vote. The player approved the three winners for implementation. [See the updated street and landing](town-walk.md#market-lane-and-the-lotus-harvest). The other 97 ideas remain proposals.*
 
 The brief is a modern lakeside town that might feel familiar to Chinese millennials coming home. My working idea is to layer traces of childhood around 1995–2010 into a present-day town. Those dates and the new scenes are creative choices. The player chose the Lotus Porcelain look, simple green roofs, contemporary clothes and a 49° camera.
 

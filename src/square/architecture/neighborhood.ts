@@ -1,18 +1,6 @@
+import { walkUp } from './row'
 import type { Address } from '../../sim/streets'
-import {
-  type Studio,
-  wood,
-  oak,
-  dark,
-  cream,
-  gold,
-  teal,
-  deep,
-  red,
-  pink,
-  indigo,
-  jade,
-} from './form'
+import { type Studio, wood, oak, dark, cream, gold, teal, red, pink, indigo, jade } from './form'
 import { cloth, props } from './props'
 
 // Small objects are repeated in the corresponding rooms so a street clue
@@ -149,10 +137,6 @@ export function neighborhood(a: Studio, site: Address, label: string, w: number)
     for (const y of [0.61, 0.78, 0.941]) c(wood, x, height * y, z, 0.85, 0.113)
     c(dark, x, height, z, 0.921, 0.135)
   }
-  function banner(x: number, col: number) {
-    clothPanel(x, 1.83, 2.044, 0.762, 1.589, col, true)
-    b(wood, x, 2.639, 2.044, 0.971, 0.052, 0.074)
-  }
   if (site !== 'pavilion') {
     const trim = home
       ? teal
@@ -285,16 +269,6 @@ export function neighborhood(a: Studio, site: Address, label: string, w: number)
         for (let k = -1; k <= 1; k++)
           pot(s * side + 0.678 * k, 1.071, 1.712, 0.743, k ? teal : indigo)
       break
-    case 'roastery':
-      roof(0, 3.061, -1.11, w + 0.936, 6.287, 1.143)
-      chimney(-2.504, -2.68, 5.374, deep)
-      for (const s of [-1, 1]) banner(s * side, wood)
-      // Brass drum on iron feet.
-      for (const s of [-1, 1]) b(dark, 1.321 + s * 0.568, 3.784, -0.569, 0.132, 0.783, 0.168)
-      c(oak, 1.321, 4.478, -0.569, 1.17, 1.766, 1.17, 0, 0, Math.PI / 2)
-      for (const s of [-1, 1])
-        c(gold, 1.321 + s * 0.657, 4.478, -0.569, 1.192, 0.166, 1.192, 0, 0, Math.PI / 2)
-      break
     case 'bindery':
       roof(0, 3.064, -1.11, 6.673, w + 0.652, 1.505, Math.PI / 2)
       books(0, 3.061, 1.891, 6)
@@ -350,7 +324,7 @@ export function neighborhood(a: Studio, site: Address, label: string, w: number)
         b(cream, side + (k - 2) * 0.327, 1.371, 1.842, 0.109, 0.677, 0.13, 0, 0, -0.546)
       break
     case 'binderHome':
-      roof(0, 3.076, -1.168, 6.25, w + 0.714, 1.312, Math.PI / 2)
+      walkUp(a, w, true)
       books(-side, 1.062, 1.795, 5)
       plant(side, 1.061, 1.761, 0.665, indigo)
       break

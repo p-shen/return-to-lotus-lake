@@ -61,7 +61,7 @@ function wind() {
       branches.length = 0
       world = land
       land?.traverse((mesh) => {
-        if (mesh.userData.tree || mesh.userData.laundry)
+        if (mesh.userData.tree)
           branches.push({ mesh, rotation: mesh.rotation.clone() })
       })
     }
@@ -71,8 +71,7 @@ function wind() {
         ? 0
         : (storm ? 1.75 : 1) *
           (0.72 * Math.sin(t * 1.21 + ripple) + 0.28 * Math.sin(t * 2.75 + ripple))
-      if (mesh.userData.tree) mesh.rotation.z = rotation.z + 0.021 * wave
-      else mesh.rotation.x = rotation.x + 0.21 * wave
+      mesh.rotation.z = rotation.z + 0.021 * wave
       mesh.updateMatrix()
     }
   }

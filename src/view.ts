@@ -1,3 +1,4 @@
+import { lakeside } from './game/lakeside'
 import { characterArt, wardrobe, outfit } from './square/characters/assets'
 import { townScenery } from './game/village'
 import { flatWildlife } from './game/wildlife'
@@ -21,6 +22,7 @@ class Lake extends Phaser.Scene {
   private drawBeds!: ReturnType<typeof plants>
   private drawNeighbors!: ReturnType<typeof neighbors>
   private drawAwning!: ReturnType<typeof awning>
+  private drawShore!: ReturnType<typeof lakeside>
   private drawTown!: ReturnType<typeof townScenery>
   private drawWildlife!: ReturnType<typeof flatWildlife>
   private drawMap!: ReturnType<typeof scenery>
@@ -50,6 +52,7 @@ class Lake extends Phaser.Scene {
     }
     this.cameras.main.setZoom(2).centerOn(480, 270)
     this.drawMap = scenery(this)
+    this.drawShore = lakeside(this)
     this.drawTown = townScenery(this)
     this.drawWildlife = flatWildlife(this)
     this.drawMarket = marketStreet(this)
@@ -88,6 +91,7 @@ class Lake extends Phaser.Scene {
         this.drawNeighbors(current())
         this.drawBeds(w)
       }
+      this.drawShore(w)
       this.drawCast(w, settings.reduced)
       this.drawWildlife(w, settings.reduced)
       if (outdoors(current())) this.drawTown(current(), settings.reduced)

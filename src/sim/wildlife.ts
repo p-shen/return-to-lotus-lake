@@ -62,7 +62,7 @@ export function wildlife(w: World, reduced: boolean): Flock {
     cat(1124, 926, 0, 0.96)
     sparrows(595, 585, 0, 0.92)
     sparrows(802, 257, 0, 0.88)
-    brood(261, 697, 0, 0.92, 53)
+    brood(261, 718, 0, 0.92, 53)
     const fed = w.town?.pastimes.ducks?.day === w.day && w.town.pastimes.ducks.choice === 0
     if (fed) brood(1196, 803, 0, 1, 32)
     else brood(1302, 759, 0, 1, 63)

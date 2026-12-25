@@ -375,7 +375,7 @@ export const closeDistrict: Decorate = ({ box, pole, orb, house, tree, f, group,
     return
   }
   pave(8, 49, 938, 344)
-  house('joinery', 162, 147, 269, 157, 201, '木 作')
+  house('joinery', 162, 147, 269, 157, 168.84, '木 作')
   house('noodleHouse', 489, 142, 236, 163, 224, '米 粉')
   house('roastery', 802, 146, 253, 155, 209, '焙 坊')
   for (let j = 0; j < 5; j++) {

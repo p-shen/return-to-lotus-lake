@@ -7,6 +7,7 @@ import { shopOpen } from './townLife'
 import { afterGathering, tell, type TaleAction } from './tales'
 import { grandmaPlace, catchUp, type VisitAction } from './routines'
 import { arrange, deliver, type DeliveryAction } from './delivery'
+import { landing } from './lakeside'
 import { market, type MarketAction } from './cart'
 import { kitchen, type KitchenAction } from './cook'
 import { gather, type TableAction } from './table'
@@ -421,6 +422,8 @@ export function apply(w: World, a: Action): World {
         : { ...waitFor({ ...fitted, panel: '' }, w.tick + 10 * minute), panel: 'supplier' }
     }
     case 'market':
+      if (at === 'northFerry' && w.panel === at && a.item === 'seeds' && landing(w))
+        return market(w, a)
       return at === 'supplier' ? market(w, a) : w
     case 'buy':
       return at === 'supplier' ? buy(w, a.item, a.count) : w

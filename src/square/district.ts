@@ -210,7 +210,7 @@ function surface({ floor, f, box, pole, orb, backdrop }: Kit, keys: number, seas
     )
   }
   for (const [cx, cy] of [
-    [235, 695],
+    [224, 725],
     [275, 797],
     [619, 733],
     [840, 677],

@@ -225,7 +225,7 @@ function homes(art: Studio, season: Season) {
     for (let x of [6.933, 12.905]) o(red, x, 3.549, 6.3, 4.367, 3.817, 8.127)
   })
 }
-function washing(season: Season) {
+export function washing(season: Season) {
   const a = studio()
   const { b } = a
   for (let k = 0; k < 3; k++) {
@@ -240,7 +240,6 @@ function washing(season: Season) {
   }
   const model = a.finish()
   model.position.set(494, 30.21, 928)
-  model.userData.laundry = true
   return model
 }
 
@@ -308,7 +307,7 @@ export const neighborhood: Decorate = (kit, w) => {
   furniture(a)
   corners(a, season)
   homes(a, season)
-  kit.group.add(a.finish(), washing(season))
+  kit.group.add(a.finish())
   if (!kit.backdrop) {
     const improvements = paintGrowth(townGrowth(w), season)
     kit.group.add(...improvements.children.slice())

@@ -1,14 +1,36 @@
 # A walk through Lotus Lake
 
-December 18, 2026
+Updated December 25, 2026
 
 ## Direction and prototype choices
 
 The player kept the [combined design](map-studies.md) with courtyard shortcuts and passenger ferries, chose a mix of cutaways and larger rooms, and asked to remove the Long Table. The east crossing is now Willow promenade. Shared meals moved to Lan’s noodle house. The hours, prices, visit lengths, unlock dates and dialogue below are prototype choices. These are fictional encounters.
 
-![Camphor Square with the town wardrobe and simplified green roofs](screens/living-square.png)
+![Market Lane, from the brick workshop to the bookbinder’s balcony](screens/market-balconies.png)
 
 The main [town](http://127.0.0.1:4173/?town) now opens in Lotus Porcelain at 49°. The player chose Linen & Tea around town and First Shift for the courtyard. [See the character models and outfit rules](character-studies.md). The earlier camera trial below remains available separately.
+
+## Market Lane and the lotus harvest
+
+The player chose [three ideas from the town ballot](modern-town-ballot.md) for the playable town. Walk east from the camphor tree or open **G** and choose **Two Stools Noodles**. The brick and timber joinery sits low beside Lan’s cream mosaic tiles and blue sliding windows. Copper Drum has a glass shopfront, steel framing and a roof terrace. All three keep green tiles.
+
+Look up for a red peony quilt above the noodle shop, a bamboo sleeping mat at Copper Drum and a blue and white school tracksuit at the bookbinder’s home. On dry days, residents take them in one at a time. The clothesline across the water follows suit.
+
+**North ferry** is west of the square. In summer, click the shallow skiff or walk onto the pier and press **E**. Seeds go straight into the same kitchen stock as a supplier purchase. The seller uses the usual two-coin price and leaves reserved wages alone. Riding the passenger ferry stays free.
+
+| Prototype time | What to look for |
+| --- | --- |
+| 06:00 | Fresh lotus heads arriving by boat |
+| 08:00 | The seller splitting pods beside a bowl of peeled seeds |
+| 11:30 | Split pods and shells around the stool |
+| 14:00 | The skiff leaves for the day |
+| 15:30 before rain or snow, otherwise 18:00 | Neighbors start bringing in the laundry, nine minutes apart. It stays indoors on wet days. |
+
+![Early summer unloading beside the passenger ferry](screens/pod-landing.png)
+
+The [clock rules](../../src/sim/lakeside.ts) use the saved day and tick. The 3D view animates the work. The [flat view](http://127.0.0.1:4173/?town&view=flat) and map switch between matching stills rendered from the same models. No additional save fields or quests are required. The summer harvest draws on the player’s recollection of abundant lotus seeds. The vendor, timings and household details are fictional.
+
+**December 25 verification.** `pnpm exec tsc --noEmit --noUnusedLocals --noUnusedParameters`, `pnpm exec vitest run test --maxWorkers=2 --testTimeout=60000` (331 tests) and `pnpm build` passed. Vite still reports large bundles. Playwright against the production preview on port 4173 passed all 88 existing Chrome checks. After moving the roastery plants onto the terrace and adding a map hint, the final build passed 16 checks across the courts, living town, market and streets suites, including two new skiff click tests. Manual checks covered the roof fade, the cleared pier, and empty rails after sleeping through to a rainy day. The seller’s hours and the visibility of the laundry at normal walking speed still need player feedback.
 
 ## A first walk
 
